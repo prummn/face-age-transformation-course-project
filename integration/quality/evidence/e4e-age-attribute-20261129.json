@@ -1,0 +1,339 @@
+{
+  "date": "2026-11-29",
+  "run": "deployment/training-runs/e4e-age-attribute-20261129-020952",
+  "parent_run": "deployment/training-runs/e4e-schedule-cpu-20261128-094856",
+  "source_commit_before_new_changes": "4fa4d2740364d23f2e351aa208aa576088c82568",
+  "upstream_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+  "training": false,
+  "task": {
+    "job_id": "j-1795918217-523910",
+    "phase": "Succeeded",
+    "message": "RJob succeeded"
+  },
+  "active_project_tasks_after": [],
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1,
+    "peak_bytes": 2695798272
+  },
+  "worker_seconds": 196.00825517624617,
+  "portraits": 6,
+  "outputs": 234,
+  "color_outputs": 234,
+  "native_output": [
+    1024,
+    1024
+  ],
+  "channels": {
+    "goatee": [
+      [
+        6,
+        421
+      ]
+    ],
+    "sideburns": [
+      [
+        8,
+        237
+      ]
+    ],
+    "gender": [
+      [
+        6,
+        6
+      ]
+    ]
+  },
+  "model_specs": [
+    {
+      "name": "e4e_ffhq_encode.pt",
+      "bytes": 1201649680,
+      "sha256": "2ace1d9a8c05c10a399bcd500b8dda118f759ff1aac89dbdab7435f2136a0999",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/e4e_ffhq_encode.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "sfe_editor_light.pt",
+      "bytes": 649325957,
+      "sha256": "ced3e79813ec6ff1418404576cc43e3c92849ab124ec87cd72be42dcb25311ea",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/sfe_editor_light.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "stylegan2-ffhq-config-f.pt",
+      "bytes": 381462551,
+      "sha256": "bae494ef77e32a9cd1792a81a3c167692a0e64f6bcd8b06592ff42917e2ed46e",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/stylegan2-ffhq-config-f.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    }
+  ],
+  "attribute_comparisons": {
+    "source_beard": {
+      "conditions": 12,
+      "missing_identity": 0,
+      "identity_mean_change": 0.017078024645646412,
+      "identity_worst_change": -0.010702311992645264,
+      "identity_drop_gt002": 0,
+      "mean_absolute_age_change": 2.3234500885009766
+    },
+    "source_beard_presentation": {
+      "conditions": 12,
+      "missing_identity": 0,
+      "identity_mean_change": 0.016943355401357014,
+      "identity_worst_change": -0.01705572009086609,
+      "identity_drop_gt002": 0,
+      "mean_absolute_age_change": 2.3794577916463218
+    }
+  },
+  "age_retrieval": {
+    "sparse_proxy_mae": 7.565728868756976,
+    "dense_proxy_mae": 2.158863203866141,
+    "sparse_within5": 23,
+    "dense_within5": 38,
+    "targets": 42,
+    "curves": [
+      {
+        "name": "ffhq_61580",
+        "adjacent_proxy_reversals": 0,
+        "max_negative_adjacent_proxy_jump": 8.148128509521484
+      },
+      {
+        "name": "ffhq_67140",
+        "adjacent_proxy_reversals": 0,
+        "max_negative_adjacent_proxy_jump": 30.102432250976562
+      },
+      {
+        "name": "ffhq_60764",
+        "adjacent_proxy_reversals": 0,
+        "max_negative_adjacent_proxy_jump": 15.004487991333008
+      },
+      {
+        "name": "ffhq_68335",
+        "adjacent_proxy_reversals": 1,
+        "max_negative_adjacent_proxy_jump": 5.6992950439453125
+      },
+      {
+        "name": "ffhq_64376",
+        "adjacent_proxy_reversals": 0,
+        "max_negative_adjacent_proxy_jump": 2.475902557373047
+      },
+      {
+        "name": "ffhq_64919",
+        "adjacent_proxy_reversals": 0,
+        "max_negative_adjacent_proxy_jump": 3.1697654724121094
+      }
+    ],
+    "calibration_and_scoring_same_estimator": true,
+    "independently_validated_age_control": false
+  },
+  "same_device_zero_controls": 12,
+  "cross_device_max_pixel_error": 1,
+  "frozen_parameters_unchanged": true,
+  "repeatability_exact": true,
+  "manual_review": {
+    "completed": true,
+    "blinded": false,
+    "scope": "All6 full faces at scale10 across3 routes; native384 mouth crops for61580/67140; selected dense middle transitions for4 older inputs. Not a population efficacy rate.",
+    "observations": [
+      {
+        "name": "ffhq_61580",
+        "scale": 10,
+        "result": "Baseline grows a clear white moustache. Source beard-channel retention removes most of the dense white moustache, with some upper-lip residue; the extra presentation channel does not demonstrate a clear visual advantage."
+      },
+      {
+        "name": "ffhq_67140",
+        "scale": 10,
+        "result": "Baseline grows a clear white moustache; the two source beard handles visibly suppress it. Other source appearance drift is not fixed."
+      },
+      {
+        "name": "ffhq_68335",
+        "scale": 10,
+        "result": "Source beard handles reduce the added white moustache, with residue; not proof of preserving genuine original facial hair."
+      },
+      {
+        "name": "ffhq_67140",
+        "scales": [
+          -3.5,
+          -3.25,
+          -3,
+          -2.75,
+          -2.5
+        ],
+        "result": "Intermediate inputs morph continuously but retain white hair and a mixture of juvenile and older features. MiVOLO jumps from14.3 to44.4 between-3.25/-3; score matching alone would not establish natural adult age."
+      },
+      {
+        "name": "ffhq_60764",
+        "scales": [
+          -5,
+          -4.75,
+          -4.5,
+          -4,
+          -3
+        ],
+        "result": "The dense sequence supplies intermediate appearances absent from the sparse page, but gray hair remains and identity differs from source."
+      },
+      {
+        "name": "ffhq_64376",
+        "scale": 10,
+        "result": "No obvious new full beard in baseline or source-handle candidates; non-mouth aging appears broadly similar at contact-sheet scale."
+      }
+    ],
+    "unresolved": [
+      "Numerical age control is not solved by nearest-estimator retrieval.",
+      "Published beard handles do not completely cover moustache/hair identity or prove global disentanglement.",
+      "No source with confirmed substantial beard was tested as preservation control.",
+      "No default route promoted."
+    ]
+  },
+  "browser_validation": {
+    "status": 200,
+    "cases": 6,
+    "age_choices_per_case": 7,
+    "all_positive_attribute_conditions": true,
+    "dense_controls": true,
+    "scores_match_saved": true,
+    "native_mouth384": true,
+    "native_download_sha256_matches": true,
+    "native_download_size": [
+      1024,
+      1024
+    ],
+    "mobile_width": 390,
+    "no_horizontal_overflow": true,
+    "errors": []
+  },
+  "default_changed": false,
+  "no_automatic_promotion": true,
+  "review_url": "http://localhost:16512/age-e4e-age-attribute-review/",
+  "sources": [
+    {
+      "name": "ffhq_61580",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/andypowe11/33851932353/",
+        "photo_title": "DSC_1088",
+        "author": "Andy Powell",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2017-05-14",
+        "date_crawled": "2018-10-10"
+      },
+      "reference_sha256": "9ad3f341db653bd14c3396fd76181bcaaae705b6b92cdf92ee9e671dda00a629",
+      "age_interval": [
+        50,
+        69
+      ],
+      "publisher_gender": "female"
+    },
+    {
+      "name": "ffhq_67140",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/duyloc/26878285989/",
+        "photo_title": "DSC_9656",
+        "author": "Lộc Phạm",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2017-11-26",
+        "date_crawled": "2018-10-10"
+      },
+      "reference_sha256": "6c3e7d3bb3da9adcf36d684c573228870771674d996b4bc3b09184b72dce76ab",
+      "age_interval": [
+        70,
+        120
+      ],
+      "publisher_gender": "female"
+    },
+    {
+      "name": "ffhq_60764",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/vastateparksstaff/5798075905/",
+        "photo_title": "Strawberry sundae at the Strawberry Festival",
+        "author": "Virginia State Parks",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2011-06-05",
+        "date_crawled": "2018-10-10"
+      },
+      "reference_sha256": "481eacfa34bb430ab7655beef6bd73bab36e6006efada05543611816b45dcf18",
+      "age_interval": [
+        70,
+        120
+      ],
+      "publisher_gender": "male"
+    },
+    {
+      "name": "ffhq_68335",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/pearlharboranniversary/23483658462/",
+        "photo_title": "IMG_3442",
+        "author": "Pearl Harbor",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2015-12-07",
+        "date_crawled": "2018-10-10"
+      },
+      "reference_sha256": "f22172802e0d5a8c04f4069cf10d22d6b149b1b90ee2301bee1e4ec0839e9ed1",
+      "age_interval": [
+        70,
+        120
+      ],
+      "publisher_gender": "male"
+    },
+    {
+      "name": "ffhq_64376",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+        "photo_title": "20170715_113832__KRW0375_FullKR",
+        "author": "KRWonders",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2017-08-10",
+        "date_crawled": "2018-10-10"
+      },
+      "reference_sha256": "481aab21dd8d7a6f394b9f57c57b2bbeb1f9d4f74a35619a81e117c23632ac4b",
+      "age_interval": [
+        20,
+        29
+      ],
+      "publisher_gender": "female"
+    },
+    {
+      "name": "ffhq_64919",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/44328737@N08/37888253166/",
+        "photo_title": "IMG_0072",
+        "author": "Mỹ thuật trẻ",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2017-10-26",
+        "date_crawled": "2018-10-10"
+      },
+      "reference_sha256": "6d0580d7afb3a377a550a3c12d898b3a9b77f9385dbc9b339f794c588c596210",
+      "age_interval": [
+        40,
+        49
+      ],
+      "publisher_gender": "male"
+    }
+  ]
+}
