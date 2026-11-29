@@ -1,0 +1,1808 @@
+{
+  "study": "Native numerical target-age GAN feasibility; direct conditions, no nearest-age retrieval",
+  "date": "2026-11-29",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "models": {
+    "fran": {
+      "name": "large-aging-model.h5",
+      "implementation": "Unofficial PyTorch reproduction of Disney FRAN; not official Disney weights",
+      "repository": "https://github.com/ry-lu/pytorch-face-reaging-network",
+      "revision": "915d5acdc0fa15adda1b3a593d5188fc87a6e5c3",
+      "url": "https://huggingface.co/spaces/penpen/age-transformation/resolve/a92710155b3fded79fb71a16018107b7de4856ea/large-aging-model.h5",
+      "space_revision": "a92710155b3fded79fb71a16018107b7de4856ea",
+      "bytes": 125655853,
+      "sha256": "43d0ef49753d1c8841c8331d7181c3bb06a1f5dc45aabb71b854dfd7eb94b275",
+      "license": "MIT, declared by the linked public Space and upstream code; no independent audit of training-data rights",
+      "native_size": 512,
+      "conditioning": "RGB plus source_age/100 and target_age/100 spatial maps",
+      "normalization_caveat": "Current training notebook/dataset uses [-1,1]; published Space uses [0,1] and training-mode BatchNorm. Checkpoint training configuration is not supplied; evaluate compatibility controls separately."
+    },
+    "hrfae": {
+      "name": "checkpoint",
+      "repository": "https://github.com/InterDigitalInc/HRFAE",
+      "revision": "57ad93567009ec3888f2c594a958127ade3e3209",
+      "url": "https://partage.imt.fr/index.php/s/7DzqFHQggfJDw79/download",
+      "bytes": 51624007,
+      "sha256": "62c01b39aceefeec2c1e450337d856528e7a554bde9dde84304f3bbf943be991",
+      "publisher_digest_available": false,
+      "certificate_sha256": "a82652cfef811fb7d83e15d5e733444a5033221a757139e134ced117ebed874b",
+      "certificate_expiry": "2026-11-28T09:41:12Z",
+      "download_note": "Ordinary TLS failed on leaf expiry. Credential-free public download pinned to previously inspected official-host leaf certificate; no global TLS change. SHA256 is locally computed, not an author-published digest.",
+      "license": "InterDigital Limited Software Evaluation License; academic evaluation only; no redistribution of software or checkpoint.",
+      "native_size": 1024,
+      "documented_target_range": [
+        20,
+        70
+      ],
+      "code_target_range": [
+        20,
+        69
+      ],
+      "coverage_note": "Pinned source datasets.py and random_age exclude the configured upper bound70. Saved age70 column is weak and75 nearly zero. Full checkpoint training ledger is not supplied; this is not proof of every historical training sample."
+    }
+  },
+  "runs": [
+    {
+      "run": "native-age-fran-20261129-030551",
+      "receipt": {
+        "job_id": "j-1795921559-634846",
+        "name": "face-age-native-age-fran-20261129-030551",
+        "run_dir": "/root/face-age-transformation-course-project/deployment/training-runs/native-age-fran-20261129-030551",
+        "gpus": 1,
+        "submitted_at": "2026-11-29T03:05:59.906047+00:00"
+      },
+      "platform": {
+        "job_id": "j-1795921559-634846",
+        "phase": "Succeeded",
+        "allocated_gpus": 1,
+        "own_active_tasks": []
+      },
+      "device": {
+        "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+        "torch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "gpu": "NVIDIA H200",
+        "device_count": 1,
+        "memory_bytes": 150393585664
+      },
+      "generated_records": 90,
+      "review_outputs": 90,
+      "worker_seconds": 22.761591212823987,
+      "model_load_seconds": 0.4218937736004591,
+      "warmups": [
+        {
+          "variant": "training_norm_eval",
+          "seconds": 0.3610599599778652
+        },
+        {
+          "variant": "space_norm_eval",
+          "seconds": 0.020317770540714264
+        },
+        {
+          "variant": "space_norm_batchstats",
+          "seconds": 0.02958628349006176
+        }
+      ],
+      "peak_memory_bytes": 638842368,
+      "summary": {
+        "training_norm_eval": {
+          "outputs": 30,
+          "targets": 24,
+          "missing_age": 0,
+          "target_proxy_mae": 26.125834941864014,
+          "in_range_target_proxy_mae": 26.125834941864014,
+          "extrapolation_targets": 0,
+          "source_cosine_mean": 0.999463214086258,
+          "same_age_source_mae": 0.40230030483669704,
+          "inference_median_seconds": 0.02027482260018587,
+          "request_median_seconds": 0.1975316908210516,
+          "max_clipped_fraction": 0.02028147503733635
+        },
+        "space_norm_eval": {
+          "outputs": 30,
+          "targets": 24,
+          "missing_age": 0,
+          "target_proxy_mae": 26.069973468780518,
+          "in_range_target_proxy_mae": 26.069973468780518,
+          "extrapolation_targets": 0,
+          "source_cosine_mean": 0.9992830570107353,
+          "same_age_source_mae": 1.1600666046142578,
+          "inference_median_seconds": 0.020269528962671757,
+          "request_median_seconds": 0.19796746410429478,
+          "max_clipped_fraction": 0.039882659912109375
+        },
+        "space_norm_batchstats": {
+          "outputs": 30,
+          "targets": 24,
+          "missing_age": 0,
+          "target_proxy_mae": 18.313971996307373,
+          "in_range_target_proxy_mae": 18.313971996307373,
+          "extrapolation_targets": 0,
+          "source_cosine_mean": 0.9484013622192657,
+          "same_age_source_mae": 1.7236508263481989,
+          "inference_median_seconds": 0.01989749725908041,
+          "request_median_seconds": 0.1975480979308486,
+          "max_clipped_fraction": 0.014620463363826275
+        }
+      },
+      "frozen_verification": {
+        "before": "ce23c095cb96926a90f812056c865d0a4c14c9e6483b3387d7b880c2944fc3f8",
+        "after": "ce23c095cb96926a90f812056c865d0a4c14c9e6483b3387d7b880c2944fc3f8",
+        "equal": true,
+        "repeats": [
+          {
+            "variant": "training_norm_eval",
+            "equal": true
+          },
+          {
+            "variant": "space_norm_eval",
+            "equal": true
+          },
+          {
+            "variant": "space_norm_batchstats",
+            "equal": true
+          }
+        ]
+      },
+      "browser": {
+        "status": 200,
+        "cases": 6,
+        "variants": 3,
+        "target_conditions": [
+          20,
+          40,
+          60,
+          75
+        ],
+        "same_age_control": true,
+        "scores_match_saved": true,
+        "every_card_matches_direct_target_output": true,
+        "raw_color_toggle": true,
+        "all_displayed_native_png_size": [
+          512,
+          512
+        ],
+        "native_download_sha256_matches": true,
+        "mobile_width": 390,
+        "no_document_horizontal_overflow": true,
+        "errors": []
+      },
+      "publication": {
+        "public_path": "/age-native-target-review/",
+        "page_sha256": "2351814aae49f7d5079e0d8f5f890d2b0b8609333286027f176d3237b71b1d21",
+        "report_sha256": "43c4e11e53583245ea80fabe72c76f4fd4c149669687059b24811f4774e71b7c",
+        "model_sha256": "43d0ef49753d1c8841c8331d7181c3bb06a1f5dc45aabb71b854dfd7eb94b275"
+      },
+      "manual_review": {
+        "completed": true,
+        "reviewer": "Codex direct image inspection, not an age ground-truth annotator",
+        "verdict": "本次公开 FRAN 权重未通过：冻结 BN 几乎不随目标变化；公开演示的单图 BN 只有有限变化，高龄源图仍显老、年轻源图的75岁仍不足老，尚不能替代当前方案。",
+        "inspected": [
+          "preview-training_norm_eval.jpg",
+          "preview-space_norm_eval.jpg",
+          "preview-space_norm_batchstats.jpg",
+          "preview-other-three.jpg"
+        ],
+        "observations": {
+          "ffhq_67140": "20/40 targets retain white hair and clearly old facial features; some smoothing, not a convincing young/middle-age face.",
+          "ffhq_60764": "20/40 targets retain white hair and old appearance; weak change. Source-age proxy56 is also uncertain and not true age.",
+          "ffhq_64376": "75 target adds lines and under-eye changes, but overall remains far short of a convincing elderly face.",
+          "ffhq_61580": "Target changes mostly local skin/eye texture; 20/40 appear similar, broad age-span unmet.",
+          "ffhq_68335": "20/40 remain elderly despite local smoothing; source hat, white hair, pose and background retained.",
+          "ffhq_64919": "Some progressive facial lines, but20 still mature and75 does not convincingly establish requested high age."
+        },
+        "limitations": [
+          "Contact sheets establish conspicuous failures, not exact ages or population accuracy.",
+          "Only six previously seen development portraits; possible training overlap and conservative identity-group overlap.",
+          "No claim of general FRAN-paper failure: this is an unofficial public checkpoint with incomplete training metadata.",
+          "No obvious new glasses or large moustaches in these six examples; no validated attribute guarantee.",
+          "No blind human age ratings or longitudinal ground truth."
+        ]
+      },
+      "report_sha256": "43c4e11e53583245ea80fabe72c76f4fd4c149669687059b24811f4774e71b7c",
+      "artifact_validation_sha256": "c23d4da6953e6b8b24c9f78ca569f0e25177d3cafa8548ecea8b278f5b591669"
+    },
+    {
+      "run": "native-age-hrfae-20261129-031828",
+      "receipt": {
+        "job_id": "j-1795922314-592150",
+        "name": "face-age-native-age-hrfae-20261129-031828",
+        "run_dir": "/root/face-age-transformation-course-project/deployment/training-runs/native-age-hrfae-20261129-031828",
+        "gpus": 1,
+        "submitted_at": "2026-11-29T03:18:34.752250+00:00"
+      },
+      "platform": {
+        "job_id": "j-1795922314-592150",
+        "phase": "Succeeded",
+        "allocated_gpus": 1,
+        "own_active_tasks": []
+      },
+      "device": {
+        "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+        "torch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "gpu": "NVIDIA H200",
+        "device_count": 1,
+        "memory_bytes": 150393585664
+      },
+      "generated_records": 36,
+      "review_outputs": 36,
+      "worker_seconds": 47.4813114348799,
+      "model_load_seconds": 0.20943091809749603,
+      "warmups": [
+        {
+          "variant": "hrfae_eval",
+          "seconds": 0.2878442034125328
+        }
+      ],
+      "peak_memory_bytes": 1536510464,
+      "summary": {
+        "hrfae_eval": {
+          "outputs": 36,
+          "targets": 30,
+          "missing_age": 0,
+          "target_proxy_mae": 16.601564153035483,
+          "in_range_target_proxy_mae": 15.566034528944227,
+          "extrapolation_targets": 12,
+          "source_cosine_mean": 0.8640925761005056,
+          "same_age_source_mae": 7.544611401028103,
+          "inference_median_seconds": 0.025350107811391354,
+          "request_median_seconds": 1.1613943725824356,
+          "max_clipped_fraction": 0.10471789538860321
+        }
+      },
+      "frozen_verification": {
+        "before": "e8756331cc00859a2b40a9fc1928145dd9ce2d0dbfb12fb728d38b6a78c96947",
+        "after": "e8756331cc00859a2b40a9fc1928145dd9ce2d0dbfb12fb728d38b6a78c96947",
+        "equal": true,
+        "repeats": [
+          {
+            "variant": "hrfae_eval",
+            "equal": true
+          }
+        ]
+      },
+      "browser": {
+        "status": 200,
+        "cases": 6,
+        "variants": 1,
+        "target_conditions": [
+          20,
+          40,
+          60,
+          70,
+          75
+        ],
+        "same_age_control": true,
+        "scores_match_saved": true,
+        "every_card_matches_direct_target_output": true,
+        "raw_color_toggle": true,
+        "all_displayed_native_png_size": [
+          1024,
+          1024
+        ],
+        "native_download_sha256_matches": true,
+        "mobile_width": 390,
+        "no_document_horizontal_overflow": true,
+        "errors": []
+      },
+      "publication": {
+        "public_path": "/age-hrfae-target-review/",
+        "page_sha256": "321ddea96c562f434d54542abfc7dc230f739a4d7f7e9dda365710253aa9a8a0",
+        "report_sha256": "b986d03204360d9dc7ca768dc4b229832bda8bc53b30908b0054745415fca502",
+        "review_report_sha256": "b986d03204360d9dc7ca768dc4b229832bda8bc53b30908b0054745415fca502",
+        "model_sha256": "62c01b39aceefeec2c1e450337d856528e7a554bde9dde84304f3bbf943be991"
+      },
+      "manual_review": {
+        "completed": true,
+        "verdict": "HRFAE 在有效目标20–69内有年龄变化，但高龄源图年轻化与年轻源图高龄化仍不足；70／75条件覆盖不足，不晋升为演示默认。",
+        "inspected": [
+          "preview-raw.jpg",
+          "preview-official-histogram.jpg",
+          "preview-other-three.jpg"
+        ],
+        "observations": {
+          "ffhq_67140": "20/40 retain clearly old features and white hair, with spot/eyebrow and eye changes; no convincing20-year-old output.",
+          "ffhq_60764": "Some rejuvenation, but20 remains mature/white-haired and local artifacts appear.",
+          "ffhq_64376": "Age60 adds texture, but overall remains far short of elderly;70/75 revert toward younger appearance.",
+          "ffhq_61580": "20/40/60 visibly change facial fullness/lines;70/75 revert younger. This is a favorable development case, not a population claim.",
+          "ffhq_68335": "20 remains mature despite smoothing, eye/eyebrow changes;70/75 younger than60.",
+          "ffhq_64919": "20/40/60 age progression visible, but70/75 reversal reproduced."
+        },
+        "limitations": [
+          "Six already seen development portraits, no independent age ground truth or blinded human age scores.",
+          "Native1024 output is not proof of native high-frequency skin realism.",
+          "Original histogram is a postprocessing control, not model-generated texture evidence.",
+          "The code coverage audit is supported by saved column norms but no full checkpoint training ledger exists."
+        ],
+        "upstream_attribution": "HRFAE is an InterDigital product"
+      },
+      "report_sha256": "b986d03204360d9dc7ca768dc4b229832bda8bc53b30908b0054745415fca502",
+      "artifact_validation_sha256": "08aac2a6bc5835fb7a846083b98022785e11f68dd4d3d45516b2c9c2f5c53918"
+    },
+    {
+      "run": "native-age-hrfae-coverage-20261129-032354",
+      "receipt": {
+        "job_id": "j-1795922642-599476",
+        "name": "face-age-native-age-hrfae-coverage-20261129-032354",
+        "run_dir": "/root/face-age-transformation-course-project/deployment/training-runs/native-age-hrfae-coverage-20261129-032354",
+        "gpus": 1,
+        "submitted_at": "2026-11-29T03:24:02.800427+00:00"
+      },
+      "platform": {
+        "job_id": "j-1795922642-599476",
+        "phase": "Succeeded",
+        "allocated_gpus": 1,
+        "own_active_tasks": []
+      },
+      "device": {
+        "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+        "torch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "gpu": "NVIDIA H200",
+        "device_count": 1,
+        "memory_bytes": 150393585664
+      },
+      "generated_records": 30,
+      "review_outputs": 60,
+      "worker_seconds": 40.57808429002762,
+      "model_load_seconds": 0.24286469398066401,
+      "warmups": [
+        {
+          "variant": "hrfae_eval",
+          "seconds": 0.27034888369962573
+        }
+      ],
+      "peak_memory_bytes": 1536510464,
+      "summary": {
+        "hrfae_eval": {
+          "outputs": 60,
+          "targets": 54,
+          "missing_age": 0,
+          "target_proxy_mae": 15.631321801079643,
+          "in_range_target_proxy_mae": 14.91031129019601,
+          "extrapolation_targets": 12,
+          "source_cosine_mean": 0.8555735149526696,
+          "same_age_source_mae": 7.544611401028103,
+          "inference_median_seconds": 0.025387540459632874,
+          "request_median_seconds": 1.1614465084858239,
+          "max_clipped_fraction": 0.10471789538860321
+        }
+      },
+      "frozen_verification": {
+        "before": "e8756331cc00859a2b40a9fc1928145dd9ce2d0dbfb12fb728d38b6a78c96947",
+        "after": "e8756331cc00859a2b40a9fc1928145dd9ce2d0dbfb12fb728d38b6a78c96947",
+        "equal": true,
+        "repeats": []
+      },
+      "browser": {
+        "status": 200,
+        "cases": 6,
+        "variants": 1,
+        "target_conditions": [
+          20,
+          30,
+          40,
+          50,
+          60,
+          65,
+          69,
+          70,
+          75
+        ],
+        "same_age_control": true,
+        "scores_match_saved": true,
+        "every_card_matches_direct_target_output": true,
+        "raw_color_toggle": true,
+        "all_displayed_native_png_size": [
+          1024,
+          1024
+        ],
+        "native_download_sha256_matches": true,
+        "mobile_width": 390,
+        "no_document_horizontal_overflow": true,
+        "errors": []
+      },
+      "publication": {
+        "public_path": "/age-hrfae-covered-review/",
+        "page_sha256": "7fae8a91a1f2ac0b2094f07c282e926b24897f84ccf4c692b4ddb32a901d29ac",
+        "report_sha256": "df9624173b6e7663379712195fd1e86ac254219938822b27f48df8c8059ade6a",
+        "review_report_sha256": "c247bbea59c04c9db8f0199aa7c8477c084d0d3c683dbf7c3dfdcab928270524",
+        "model_sha256": "62c01b39aceefeec2c1e450337d856528e7a554bde9dde84304f3bbf943be991"
+      },
+      "manual_review": {
+        "completed": true,
+        "verdict": "HRFAE 在有效目标20–69内有年龄变化，但高龄源图年轻化与年轻源图高龄化仍不足；70／75条件覆盖不足，不晋升为演示默认。",
+        "observations": {
+          "ffhq_67140": "20/40 retain clearly old features and white hair, with spot/eyebrow and eye changes; no convincing20-year-old output.",
+          "ffhq_60764": "Some rejuvenation, but20 remains mature/white-haired and local artifacts appear.",
+          "ffhq_64376": "Age60 adds texture, but overall remains far short of elderly;70/75 revert toward younger appearance.",
+          "ffhq_61580": "20/40/60 visibly change facial fullness/lines;70/75 revert younger. This is a favorable development case, not a population claim.",
+          "ffhq_68335": "20 remains mature despite smoothing, eye/eyebrow changes;70/75 younger than60.",
+          "ffhq_64919": "20/40/60 age progression visible, but70/75 reversal reproduced."
+        },
+        "limitations": [
+          "Six already seen development portraits, no independent age ground truth or blinded human age scores.",
+          "Native1024 output is not proof of native high-frequency skin realism.",
+          "Original histogram is a postprocessing control, not model-generated texture evidence.",
+          "The code coverage audit is supported by saved column norms but no full checkpoint training ledger exists."
+        ],
+        "upstream_attribution": "HRFAE is an InterDigital product",
+        "inspected_parent": [
+          "preview-raw.jpg",
+          "preview-official-histogram.jpg",
+          "preview-other-three.jpg"
+        ],
+        "inspected": [
+          "preview-covered.jpg"
+        ],
+        "covered_visual_cases": [
+          "ffhq_67140",
+          "ffhq_60764",
+          "ffhq_64376"
+        ],
+        "covered_findings": "65/69 increase aging again within learned coverage; young64376 still not convincingly elderly, old67140 still not convincingly young. Original70/75 retained and marked outside effective coverage."
+      },
+      "report_sha256": "df9624173b6e7663379712195fd1e86ac254219938822b27f48df8c8059ade6a",
+      "artifact_validation_sha256": "673b750400b6f813781575aec002576cadf336c7abe4f3ba3360ba1619a87559"
+    }
+  ],
+  "fran_curves": [
+    {
+      "name": "ffhq_61580",
+      "variant": "training_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        54.162757873535156,
+        54.208892822265625,
+        54.114463806152344,
+        54.1732177734375
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.08745320638020833,
+          "age_delta": 0.04613494873046875
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.05687077840169271,
+          "age_delta": -0.09442901611328125
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.13174057006835938,
+          "age_delta": 0.05875396728515625
+        }
+      ]
+    },
+    {
+      "name": "ffhq_67140",
+      "variant": "training_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        81.59101104736328,
+        81.5323257446289,
+        81.47978973388672,
+        81.47017669677734
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.08056894938151042,
+          "age_delta": -0.058685302734375
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.0961901346842448,
+          "age_delta": -0.0525360107421875
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.07817713419596355,
+          "age_delta": -0.009613037109375
+        }
+      ]
+    },
+    {
+      "name": "ffhq_60764",
+      "variant": "training_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        69.04546356201172,
+        69.32524108886719,
+        69.02322387695312,
+        69.15339660644531
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.09679158528645833,
+          "age_delta": 0.27977752685546875
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.0716552734375,
+          "age_delta": -0.3020172119140625
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.09533309936523438,
+          "age_delta": 0.1301727294921875
+        }
+      ]
+    },
+    {
+      "name": "ffhq_68335",
+      "variant": "training_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        85.61849975585938,
+        85.50077056884766,
+        85.62024688720703,
+        85.63617706298828
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.1101531982421875,
+          "age_delta": -0.11772918701171875
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.11924489339192708,
+          "age_delta": 0.119476318359375
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.0708325703938802,
+          "age_delta": 0.01593017578125
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64376",
+      "variant": "training_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        24.86493682861328,
+        24.922821044921875,
+        24.58962631225586,
+        24.806781768798828
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.03950627644856771,
+          "age_delta": 0.05788421630859375
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.0682665506998698,
+          "age_delta": -0.3331947326660156
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.0796496073404948,
+          "age_delta": 0.21715545654296875
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64919",
+      "variant": "training_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        48.897621154785156,
+        48.8311653137207,
+        49.109867095947266,
+        48.918087005615234
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.09419886271158855,
+          "age_delta": -0.06645584106445312
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.055736541748046875,
+          "age_delta": 0.2787017822265625
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.06820424397786458,
+          "age_delta": -0.19178009033203125
+        }
+      ]
+    },
+    {
+      "name": "ffhq_61580",
+      "variant": "space_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        54.34712219238281,
+        54.23967361450195,
+        54.34836196899414,
+        54.195396423339844
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.21482467651367188,
+          "age_delta": -0.10744857788085938
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.0794525146484375,
+          "age_delta": 0.1086883544921875
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.14948527018229166,
+          "age_delta": -0.15296554565429688
+        }
+      ]
+    },
+    {
+      "name": "ffhq_67140",
+      "variant": "space_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        81.65245819091797,
+        81.2202377319336,
+        81.227294921875,
+        81.52423095703125
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.23191324869791666,
+          "age_delta": -0.432220458984375
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.17160161336263022,
+          "age_delta": 0.00705718994140625
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.20642725626627603,
+          "age_delta": 0.29693603515625
+        }
+      ]
+    },
+    {
+      "name": "ffhq_60764",
+      "variant": "space_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        69.00849914550781,
+        69.19172668457031,
+        68.78933715820312,
+        68.80389404296875
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.2136255900065104,
+          "age_delta": 0.1832275390625
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.08677164713541667,
+          "age_delta": -0.4023895263671875
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.16262308756510416,
+          "age_delta": 0.014556884765625
+        }
+      ]
+    },
+    {
+      "name": "ffhq_68335",
+      "variant": "space_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        85.03510284423828,
+        85.66936492919922,
+        85.6893310546875,
+        85.1454086303711
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.20001983642578125,
+          "age_delta": 0.6342620849609375
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.1290283203125,
+          "age_delta": 0.01996612548828125
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.1601435343424479,
+          "age_delta": -0.5439224243164062
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64376",
+      "variant": "space_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        24.872905731201172,
+        24.876327514648438,
+        24.859424591064453,
+        25.006458282470703
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.13658523559570312,
+          "age_delta": 0.003421783447265625
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.14374923706054688,
+          "age_delta": -0.016902923583984375
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.13385899861653647,
+          "age_delta": 0.14703369140625
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64919",
+      "variant": "space_norm_eval",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        48.90008544921875,
+        49.254798889160156,
+        48.932621002197266,
+        49.065731048583984
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.19619878133138022,
+          "age_delta": 0.35471343994140625
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 0.08682886759440105,
+          "age_delta": -0.3221778869628906
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.21769587198893228,
+          "age_delta": 0.13311004638671875
+        }
+      ]
+    },
+    {
+      "name": "ffhq_61580",
+      "variant": "space_norm_batchstats",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        44.30746841430664,
+        48.94477844238281,
+        56.60108947753906,
+        59.39902877807617
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.9633344014485677,
+          "age_delta": 4.637310028076172
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 2.2766749064127603,
+          "age_delta": 7.65631103515625
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.8774986267089844,
+          "age_delta": 2.7979393005371094
+        }
+      ]
+    },
+    {
+      "name": "ffhq_67140",
+      "variant": "space_norm_batchstats",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        62.801639556884766,
+        63.32012939453125,
+        71.62010955810547,
+        80.65119934082031
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.30673472086588544,
+          "age_delta": 0.5184898376464844
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 1.4717000325520833,
+          "age_delta": 8.299980163574219
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 2.2802441914876304,
+          "age_delta": 9.031089782714844
+        }
+      ]
+    },
+    {
+      "name": "ffhq_60764",
+      "variant": "space_norm_batchstats",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        63.39398956298828,
+        64.39817810058594,
+        69.18624114990234,
+        71.16575622558594
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.6263821919759115,
+          "age_delta": 1.0041885375976562
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 2.3505465189615884,
+          "age_delta": 4.788063049316406
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 1.1466992696126301,
+          "age_delta": 1.9795150756835938
+        }
+      ]
+    },
+    {
+      "name": "ffhq_68335",
+      "variant": "space_norm_batchstats",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        72.2073745727539,
+        72.98006439208984,
+        83.04658508300781,
+        87.20346069335938
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 0.40318044026692706,
+          "age_delta": 0.7726898193359375
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 2.0631993611653647,
+          "age_delta": 10.066520690917969
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 1.6543070475260417,
+          "age_delta": 4.1568756103515625
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64376",
+      "variant": "space_norm_batchstats",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        21.827613830566406,
+        33.659271240234375,
+        41.59330749511719,
+        42.225311279296875
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 3.0277328491210938,
+          "age_delta": 11.831657409667969
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 1.0693753560384114,
+          "age_delta": 7.9340362548828125
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.31687164306640625,
+          "age_delta": 0.6320037841796875
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64919",
+      "variant": "space_norm_batchstats",
+      "targets": [
+        20,
+        40,
+        60,
+        75
+      ],
+      "ages": [
+        37.00770568847656,
+        44.210758209228516,
+        54.50381851196289,
+        58.42438507080078
+      ],
+      "distinct_raw_outputs": 4,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 40,
+          "pixel_mae": 1.5134518941243489,
+          "age_delta": 7.203052520751953
+        },
+        {
+          "from_target": 40,
+          "to_target": 60,
+          "pixel_mae": 2.3476765950520835,
+          "age_delta": 10.293060302734375
+        },
+        {
+          "from_target": 60,
+          "to_target": 75,
+          "pixel_mae": 0.9072710673014323,
+          "age_delta": 3.9205665588378906
+        }
+      ]
+    }
+  ],
+  "hrfae_curves": [
+    {
+      "name": "ffhq_61580",
+      "variant": "hrfae_eval",
+      "targets": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        69,
+        70,
+        75
+      ],
+      "ages": [
+        23.85095977783203,
+        30.926300048828125,
+        39.08037567138672,
+        54.862701416015625,
+        58.32499694824219,
+        60.1480827331543,
+        62.514129638671875,
+        49.735477447509766,
+        49.40536880493164
+      ],
+      "distinct_raw_outputs": 9,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 30,
+          "pixel_mae": 4.020744323730469,
+          "age_delta": 7.075340270996094
+        },
+        {
+          "from_target": 30,
+          "to_target": 40,
+          "pixel_mae": 1.1200091044108074,
+          "age_delta": 8.154075622558594
+        },
+        {
+          "from_target": 40,
+          "to_target": 50,
+          "pixel_mae": 2.7366154988606772,
+          "age_delta": 15.782325744628906
+        },
+        {
+          "from_target": 50,
+          "to_target": 60,
+          "pixel_mae": 1.4658514658610027,
+          "age_delta": 3.4622955322265625
+        },
+        {
+          "from_target": 60,
+          "to_target": 65,
+          "pixel_mae": 0.8478498458862305,
+          "age_delta": 1.8230857849121094
+        },
+        {
+          "from_target": 65,
+          "to_target": 69,
+          "pixel_mae": 1.520395278930664,
+          "age_delta": 2.366046905517578
+        },
+        {
+          "from_target": 69,
+          "to_target": 70,
+          "pixel_mae": 4.6010236740112305,
+          "age_delta": -12.77865219116211
+        },
+        {
+          "from_target": 70,
+          "to_target": 75,
+          "pixel_mae": 0.07257906595865886,
+          "age_delta": -0.330108642578125
+        }
+      ]
+    },
+    {
+      "name": "ffhq_67140",
+      "variant": "hrfae_eval",
+      "targets": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        69,
+        70,
+        75
+      ],
+      "ages": [
+        67.72837829589844,
+        66.17786407470703,
+        67.72100067138672,
+        78.13298034667969,
+        82.78496551513672,
+        84.70408630371094,
+        87.0520248413086,
+        73.22215270996094,
+        72.8781509399414
+      ],
+      "distinct_raw_outputs": 9,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 30,
+          "pixel_mae": 3.95731512705485,
+          "age_delta": -1.5505142211914062
+        },
+        {
+          "from_target": 30,
+          "to_target": 40,
+          "pixel_mae": 1.177737553914388,
+          "age_delta": 1.5431365966796875
+        },
+        {
+          "from_target": 40,
+          "to_target": 50,
+          "pixel_mae": 2.686138153076172,
+          "age_delta": 10.411979675292969
+        },
+        {
+          "from_target": 50,
+          "to_target": 60,
+          "pixel_mae": 1.3444922765096028,
+          "age_delta": 4.651985168457031
+        },
+        {
+          "from_target": 60,
+          "to_target": 65,
+          "pixel_mae": 0.8225374221801758,
+          "age_delta": 1.9191207885742188
+        },
+        {
+          "from_target": 65,
+          "to_target": 69,
+          "pixel_mae": 1.5318142573038738,
+          "age_delta": 2.3479385375976562
+        },
+        {
+          "from_target": 69,
+          "to_target": 70,
+          "pixel_mae": 4.3304017384847,
+          "age_delta": -13.829872131347656
+        },
+        {
+          "from_target": 70,
+          "to_target": 75,
+          "pixel_mae": 0.06815338134765625,
+          "age_delta": -0.34400177001953125
+        }
+      ]
+    },
+    {
+      "name": "ffhq_60764",
+      "variant": "hrfae_eval",
+      "targets": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        69,
+        70,
+        75
+      ],
+      "ages": [
+        40.302520751953125,
+        50.47861099243164,
+        54.590946197509766,
+        65.96717834472656,
+        70.41134643554688,
+        72.17059326171875,
+        74.82427978515625,
+        60.83720779418945,
+        60.85831069946289
+      ],
+      "distinct_raw_outputs": 9,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 30,
+          "pixel_mae": 3.322464942932129,
+          "age_delta": 10.176090240478516
+        },
+        {
+          "from_target": 30,
+          "to_target": 40,
+          "pixel_mae": 1.217892011006673,
+          "age_delta": 4.112335205078125
+        },
+        {
+          "from_target": 40,
+          "to_target": 50,
+          "pixel_mae": 2.9398110707600913,
+          "age_delta": 11.376232147216797
+        },
+        {
+          "from_target": 50,
+          "to_target": 60,
+          "pixel_mae": 1.5244503021240234,
+          "age_delta": 4.4441680908203125
+        },
+        {
+          "from_target": 60,
+          "to_target": 65,
+          "pixel_mae": 0.8405895233154297,
+          "age_delta": 1.759246826171875
+        },
+        {
+          "from_target": 65,
+          "to_target": 69,
+          "pixel_mae": 1.5676247278849285,
+          "age_delta": 2.6536865234375
+        },
+        {
+          "from_target": 69,
+          "to_target": 70,
+          "pixel_mae": 4.717123985290527,
+          "age_delta": -13.987071990966797
+        },
+        {
+          "from_target": 70,
+          "to_target": 75,
+          "pixel_mae": 0.0741580327351888,
+          "age_delta": 0.0211029052734375
+        }
+      ]
+    },
+    {
+      "name": "ffhq_68335",
+      "variant": "hrfae_eval",
+      "targets": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        69,
+        70,
+        75
+      ],
+      "ages": [
+        55.4911003112793,
+        60.311973571777344,
+        68.31459045410156,
+        81.62049865722656,
+        83.97492980957031,
+        85.14119720458984,
+        86.64645385742188,
+        76.82575225830078,
+        76.5394058227539
+      ],
+      "distinct_raw_outputs": 9,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 30,
+          "pixel_mae": 3.6246862411499023,
+          "age_delta": 4.820873260498047
+        },
+        {
+          "from_target": 30,
+          "to_target": 40,
+          "pixel_mae": 1.2786986033121746,
+          "age_delta": 8.002616882324219
+        },
+        {
+          "from_target": 40,
+          "to_target": 50,
+          "pixel_mae": 2.812842686971029,
+          "age_delta": 13.305908203125
+        },
+        {
+          "from_target": 50,
+          "to_target": 60,
+          "pixel_mae": 1.3708782196044922,
+          "age_delta": 2.35443115234375
+        },
+        {
+          "from_target": 60,
+          "to_target": 65,
+          "pixel_mae": 0.8085184097290039,
+          "age_delta": 1.1662673950195312
+        },
+        {
+          "from_target": 65,
+          "to_target": 69,
+          "pixel_mae": 1.5089842478434246,
+          "age_delta": 1.5052566528320312
+        },
+        {
+          "from_target": 69,
+          "to_target": 70,
+          "pixel_mae": 4.332175572713216,
+          "age_delta": -9.820701599121094
+        },
+        {
+          "from_target": 70,
+          "to_target": 75,
+          "pixel_mae": 0.06787045796712239,
+          "age_delta": -0.286346435546875
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64376",
+      "variant": "hrfae_eval",
+      "targets": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        69,
+        70,
+        75
+      ],
+      "ages": [
+        19.802257537841797,
+        22.656890869140625,
+        24.041332244873047,
+        39.40467071533203,
+        44.17363739013672,
+        45.284156799316406,
+        46.09782409667969,
+        30.359167098999023,
+        30.13383674621582
+      ],
+      "distinct_raw_outputs": 9,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 30,
+          "pixel_mae": 2.944808006286621,
+          "age_delta": 2.854633331298828
+        },
+        {
+          "from_target": 30,
+          "to_target": 40,
+          "pixel_mae": 0.9102935791015625,
+          "age_delta": 1.3844413757324219
+        },
+        {
+          "from_target": 40,
+          "to_target": 50,
+          "pixel_mae": 2.1824048360188804,
+          "age_delta": 15.363338470458984
+        },
+        {
+          "from_target": 50,
+          "to_target": 60,
+          "pixel_mae": 1.2143452962239583,
+          "age_delta": 4.7689666748046875
+        },
+        {
+          "from_target": 60,
+          "to_target": 65,
+          "pixel_mae": 0.7421398162841797,
+          "age_delta": 1.1105194091796875
+        },
+        {
+          "from_target": 65,
+          "to_target": 69,
+          "pixel_mae": 1.4196672439575195,
+          "age_delta": 0.8136672973632812
+        },
+        {
+          "from_target": 69,
+          "to_target": 70,
+          "pixel_mae": 3.845923105875651,
+          "age_delta": -15.738656997680664
+        },
+        {
+          "from_target": 70,
+          "to_target": 75,
+          "pixel_mae": 0.060900370279947914,
+          "age_delta": -0.22533035278320312
+        }
+      ]
+    },
+    {
+      "name": "ffhq_64919",
+      "variant": "hrfae_eval",
+      "targets": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        65,
+        69,
+        70,
+        75
+      ],
+      "ages": [
+        26.403919219970703,
+        32.66490936279297,
+        39.049903869628906,
+        52.40743637084961,
+        56.91353225708008,
+        59.43524932861328,
+        62.503631591796875,
+        47.40004348754883,
+        47.12144470214844
+      ],
+      "distinct_raw_outputs": 9,
+      "adjacent": [
+        {
+          "from_target": 20,
+          "to_target": 30,
+          "pixel_mae": 3.6110452016194663,
+          "age_delta": 6.260990142822266
+        },
+        {
+          "from_target": 30,
+          "to_target": 40,
+          "pixel_mae": 1.003726641337077,
+          "age_delta": 6.3849945068359375
+        },
+        {
+          "from_target": 40,
+          "to_target": 50,
+          "pixel_mae": 2.483417828877767,
+          "age_delta": 13.357532501220703
+        },
+        {
+          "from_target": 50,
+          "to_target": 60,
+          "pixel_mae": 1.3487415313720703,
+          "age_delta": 4.506095886230469
+        },
+        {
+          "from_target": 60,
+          "to_target": 65,
+          "pixel_mae": 0.802189826965332,
+          "age_delta": 2.521717071533203
+        },
+        {
+          "from_target": 65,
+          "to_target": 69,
+          "pixel_mae": 1.4613332748413086,
+          "age_delta": 3.0683822631835938
+        },
+        {
+          "from_target": 69,
+          "to_target": 70,
+          "pixel_mae": 4.216649055480957,
+          "age_delta": -15.103588104248047
+        },
+        {
+          "from_target": 70,
+          "to_target": 75,
+          "pixel_mae": 0.06607214609781902,
+          "age_delta": -0.2785987854003906
+        }
+      ]
+    }
+  ],
+  "coverage_audit": {
+    "checked": true,
+    "source_revision": "57ad93567009ec3888f2c594a958127ade3e3209",
+    "dataset_filter": "range(age_min,age_max) excludes70 when config20..70",
+    "jitter": "np.random.randint(-1,1) is -1 or0, yielding possible source19..69",
+    "target_sampler": "For diff25, low branch random_(source+25,70) excludes70; source45 middle branch remaps70 to20; high branch excludes source-25.",
+    "source_condition_range": [
+      19,
+      69
+    ],
+    "generated_target_range": [
+      20,
+      69
+    ],
+    "untrained_one_hot_targets": [
+      70,
+      75
+    ],
+    "checkpoint_coverage_confirmation_pending": false,
+    "scope": "Code-derived coverage. No training ledger bundled with checkpoint; inspect saved age columns separately. This does not change any requested age or output.",
+    "original_results_retained": true,
+    "checkpoint_column_l2": {
+      "69": 1.1080658435821533,
+      "70": 0.013111567124724388,
+      "75": 0.0
+    },
+    "interpretation": "75 is numerically near zero;70 has very weak signal compared with69. Consistent with code coverage, not proof of every historical training sample."
+  },
+  "age_column_statistics": {
+    "columns": {
+      "19": {
+        "l2": 0.031522199511528015,
+        "minimum": -0.01601054146885872,
+        "maximum": 0.018120450899004936
+      },
+      "20": {
+        "l2": 1.4801279306411743,
+        "minimum": -0.5835335850715637,
+        "maximum": 0.78432697057724
+      },
+      "30": {
+        "l2": 0.6876475214958191,
+        "minimum": -0.14823207259178162,
+        "maximum": 0.4865952134132385
+      },
+      "40": {
+        "l2": 0.3582855761051178,
+        "minimum": -0.060917191207408905,
+        "maximum": 0.27852126955986023
+      },
+      "50": {
+        "l2": 0.2837437689304352,
+        "minimum": -0.10528288036584854,
+        "maximum": 0.1827625036239624
+      },
+      "60": {
+        "l2": 0.5870923399925232,
+        "minimum": -0.13336871564388275,
+        "maximum": 0.4255858063697815
+      },
+      "65": {
+        "l2": 0.7420355677604675,
+        "minimum": -0.1643606275320053,
+        "maximum": 0.5129398703575134
+      },
+      "69": {
+        "l2": 1.1080658435821533,
+        "minimum": -0.47872450947761536,
+        "maximum": 0.657210648059845
+      },
+      "70": {
+        "l2": 0.013111567124724388,
+        "minimum": -0.0059405784122645855,
+        "maximum": 0.007658130023628473
+      },
+      "75": {
+        "l2": 0.0,
+        "minimum": -2.5908607306901543e-41,
+        "maximum": 2.48842581294801e-41
+      },
+      "90": {
+        "l2": 0.0,
+        "minimum": -2.4910882800302273e-41,
+        "maximum": 2.3771627148806197e-41
+      }
+    },
+    "untrained_pair_distance": 0.013111567124724388,
+    "trained_to_untrained_distance": 1.0993410348892212
+  },
+  "merge_audit": {
+    "parent": "/root/face-age-transformation-course-project/deployment/training-runs/native-age-hrfae-20261129-031828",
+    "reused": 30,
+    "parent_report_sha256": "b986d03204360d9dc7ca768dc4b229832bda8bc53b30908b0054745415fca502",
+    "original_report_sha256": "df9624173b6e7663379712195fd1e86ac254219938822b27f48df8c8059ade6a",
+    "same_age_controls_exact": true,
+    "same_checkpoint": true,
+    "targets": [
+      20,
+      30,
+      40,
+      50,
+      60,
+      65,
+      69,
+      70,
+      75
+    ],
+    "no_retrieval": true
+  },
+  "sources": [
+    {
+      "name": "ffhq_61580",
+      "reference_sha256": "9ad3f341db653bd14c3396fd76181bcaaae705b6b92cdf92ee9e671dda00a629",
+      "identity_group": "expanded_73c2e083e4e933fc",
+      "source_age": 45,
+      "source_age_method": "Frozen shared ConvNeXt-T FairFace expected age, rounded SAM condition; not chronological age",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/andypowe11/33851932353/",
+        "photo_title": "DSC_1088",
+        "author": "Andy Powell",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2017-05-14",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "name": "ffhq_67140",
+      "reference_sha256": "6c3e7d3bb3da9adcf36d684c573228870771674d996b4bc3b09184b72dce76ab",
+      "identity_group": "expanded_6b86b273ff34fce1",
+      "source_age": 73,
+      "source_age_method": "Frozen shared ConvNeXt-T FairFace expected age, rounded SAM condition; not chronological age",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/duyloc/26878285989/",
+        "photo_title": "DSC_9656",
+        "author": "Lộc Phạm",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2017-11-26",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "name": "ffhq_60764",
+      "reference_sha256": "481eacfa34bb430ab7655beef6bd73bab36e6006efada05543611816b45dcf18",
+      "identity_group": "expanded_0f78540965a86402",
+      "source_age": 56,
+      "source_age_method": "Frozen shared ConvNeXt-T FairFace expected age, rounded SAM condition; not chronological age",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/vastateparksstaff/5798075905/",
+        "photo_title": "Strawberry sundae at the Strawberry Festival",
+        "author": "Virginia State Parks",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2011-06-05",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "name": "ffhq_68335",
+      "reference_sha256": "f22172802e0d5a8c04f4069cf10d22d6b149b1b90ee2301bee1e4ec0839e9ed1",
+      "identity_group": "expanded_b312d5fbcfab403a",
+      "source_age": 68,
+      "source_age_method": "Frozen shared ConvNeXt-T FairFace expected age, rounded SAM condition; not chronological age",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/pearlharboranniversary/23483658462/",
+        "photo_title": "IMG_3442",
+        "author": "Pearl Harbor",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2015-12-07",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "name": "ffhq_64376",
+      "reference_sha256": "481aab21dd8d7a6f394b9f57c57b2bbeb1f9d4f74a35619a81e117c23632ac4b",
+      "identity_group": "expanded_90b5bc7f03c840b2",
+      "source_age": 26,
+      "source_age_method": "Frozen shared ConvNeXt-T FairFace expected age, rounded SAM condition; not chronological age",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+        "photo_title": "20170715_113832__KRW0375_FullKR",
+        "author": "KRWonders",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2017-08-10",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "name": "ffhq_64919",
+      "reference_sha256": "6d0580d7afb3a377a550a3c12d898b3a9b77f9385dbc9b339f794c588c596210",
+      "identity_group": "expanded_6b86b273ff34fce1",
+      "source_age": 51,
+      "source_age_method": "Frozen shared ConvNeXt-T FairFace expected age, rounded SAM condition; not chronological age",
+      "source_metadata": {
+        "photo_url": "https://www.flickr.com/photos/44328737@N08/37888253166/",
+        "photo_title": "IMG_0072",
+        "author": "Mỹ thuật trẻ",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2017-10-26",
+        "date_crawled": "2018-10-10"
+      }
+    }
+  ],
+  "gpu_limit": 1,
+  "concurrent_jobs": false,
+  "total_worker_seconds": 110.8209869377315,
+  "total_generated_records": 156,
+  "duplicate_same_age_controls": 6,
+  "unique_raw_conditions": 150,
+  "age_proxy_is_ground_truth": false,
+  "independent_holdout": false,
+  "new_training": false,
+  "default_model_changed": false,
+  "promotion": false,
+  "static_review_only": true,
+  "upstream_attribution": "HRFAE is an InterDigital product"
+}

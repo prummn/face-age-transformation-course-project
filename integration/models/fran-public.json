@@ -1,0 +1,14 @@
+{
+  "name": "large-aging-model.h5",
+  "implementation": "Unofficial PyTorch reproduction of Disney FRAN; not official Disney weights",
+  "repository": "https://github.com/ry-lu/pytorch-face-reaging-network",
+  "revision": "915d5acdc0fa15adda1b3a593d5188fc87a6e5c3",
+  "url": "https://huggingface.co/spaces/penpen/age-transformation/resolve/a92710155b3fded79fb71a16018107b7de4856ea/large-aging-model.h5",
+  "space_revision": "a92710155b3fded79fb71a16018107b7de4856ea",
+  "bytes": 125655853,
+  "sha256": "43d0ef49753d1c8841c8331d7181c3bb06a1f5dc45aabb71b854dfd7eb94b275",
+  "license": "MIT, declared by the linked public Space and upstream code; no independent audit of training-data rights",
+  "native_size": 512,
+  "conditioning": "RGB plus source_age/100 and target_age/100 spatial maps",
+  "normalization_caveat": "Current training notebook/dataset uses [-1,1]; published Space uses [0,1] and training-mode BatchNorm. Checkpoint training configuration is not supplied; evaluate compatibility controls separately."
+}

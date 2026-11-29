@@ -1,0 +1,20 @@
+{
+  "name": "checkpoint",
+  "repository": "https://github.com/InterDigitalInc/HRFAE",
+  "revision": "57ad93567009ec3888f2c594a958127ade3e3209",
+  "url": "https://partage.imt.fr/index.php/s/7DzqFHQggfJDw79/download",
+  "bytes": 51624007,
+  "sha256": "62c01b39aceefeec2c1e450337d856528e7a554bde9dde84304f3bbf943be991",
+  "publisher_digest_available": false,
+  "certificate_sha256": "a82652cfef811fb7d83e15d5e733444a5033221a757139e134ced117ebed874b",
+  "certificate_expiry": "2026-11-28T09:41:12Z",
+  "download_note": "Ordinary TLS failed on leaf expiry. Credential-free public download pinned to previously inspected official-host leaf certificate; no global TLS change. SHA256 is locally computed, not an author-published digest.",
+  "license": "InterDigital Limited Software Evaluation License; academic evaluation only; no redistribution of software or checkpoint.",
+  "native_size": 1024,
+  "documented_target_range": [
+    20,
+    70
+  ],
+  "code_target_range": [20, 69],
+  "coverage_note": "Pinned source datasets.py and random_age exclude the configured upper bound70. Saved age70 column is weak and75 nearly zero. Full checkpoint training ledger is not supplied; this is not proof of every historical training sample."
+}

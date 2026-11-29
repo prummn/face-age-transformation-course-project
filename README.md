@@ -6,6 +6,8 @@
 
 **最新方案直观看效果**：[单页年龄轨迹说明](integration/quality/20261129_e4e单页年龄轨迹.md)，转发后打开 `http://localhost:16512/age-e4e-timeline/`。选一个人，同时看原照和7档e4e渐进−12结果，支持轮播、原始／保色和整组高清下载。Scale表示变化强度，没有固定对应年龄；每图另标独立参考估龄。复用29张开发图的真实输出，无需GPU。
 
+**数值目标年龄的新模型实测**：[FRAN／HRFAE与训练覆盖缺口](integration/quality/20261129_原生目标年龄GAN复现核查.md)。两份真实GAN均已单卡验证；HRFAE补齐20–69有效范围的单人年龄轨迹，另保留70／75失败，发现上界覆盖问题。两者均未达到替换要求；`/age-hrfae-covered-review/`与`/age-native-target-review/`可看全部直接目标、原始／保色和原生下载，无需GPU，不冒充新训练成果。
+
 **本机运行 Codex、远端用仪电 GPU**：见[SSH与GPU任务操作交接](integration/本机Codex连接仪电GPU操作交接.md)，含可直接交给本机 Codex 的提示词、`ssh yicloud`、单卡任务提交/日志/停止及浏览器转发。复用服务器现有资产，不需要在服务器启动 Codex。
 
 11月26日已完成[冻结生成器的W+残差／高龄局部GAN对照](integration/quality/20261126_Wplus残差与高龄局部对抗.md)：单卡、两臂各2,000步、35图开发回归，1,050张原始／保色1024PNG，未见可确认纹理收益，不晋升；结果页`/age-latent-editor-review/`。另完成[补充数据来源与IMDB-WIKI元数据／像素试采](integration/quality/20261126_补充年龄数据集来源核查.md)：1,077条发布高龄大脸框仅是候选，抽取7张裁剪图实际脸区仅187–253像素，0张新增入训。亚洲高龄高清缺口仍未补足。
