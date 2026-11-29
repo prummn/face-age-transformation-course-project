@@ -23,6 +23,7 @@ def main():
         if time.monotonic()>deadline:raise TimeoutError('No evaluation report')
         time.sleep(2)
     report=json.loads((final if final.exists() else partial).read_text())
+    routes=report.get('routes',ROUTES);baseline_route=report.get('baseline_route','fixed_mapping')
     model=ROOT/'deployment/asia-adaptation/20261123/mivolo_v2_age.onnx'
     if sha256(model)!=MODEL_SHA256:raise ValueError('Changed independent age model')
     options=ort.SessionOptions();options.intra_op_num_threads=2;options.inter_op_num_threads=1
@@ -101,24 +102,25 @@ def main():
         curves.append(curve)
     aggregate=[]
     for split in ['known_development','controller_validation']:
-        for route in ROUTES:
+        for route in routes:
             rows=[o for o in scored if o['split']==split and o['route']==route and o['condition']!='same']
             valid=[o for o in rows if o['apparent_age'] is not None and o['source_cosine'] is not None]
-            corresponding=[(o,by_output[o['name'],'fixed_mapping',o['condition']]) for o in valid]
+            corresponding=[(o,by_output[o['name'],baseline_route,o['condition']]) for o in valid]
             aggregate.append(dict(split=split,route=route,portraits=len({o['name'] for o in rows}),outputs=len(rows),valid=len(valid),
                 proxy_mae=statistics.mean(abs(o['apparent_age']-o['target']) for o in valid),
                 source_cosine=statistics.mean(o['source_cosine'] for o in valid),
                 mean_span20to75=statistics.mean(c['span20to75'] for c in curves if c['split']==split and c['route']==route and c['span20to75'] is not None),
-                identity_change_vs_fixed=statistics.mean(o['source_cosine']-b['source_cosine'] for o,b in corresponding if b['source_cosine'] is not None),
+                baseline_route=baseline_route,
+                identity_change_vs_baseline=statistics.mean(o['source_cosine']-b['source_cosine'] for o,b in corresponding if b['source_cosine'] is not None),
                 identity_drops_over02=sum(o['source_cosine']-b['source_cosine']<-.02 for o,b in corresponding if b['source_cosine'] is not None),
                 missing_faces=len(rows)-len(valid)))
     # Local sheets show every route and every target, never the best age score.
     folder=run/'internal-sheets';folder.mkdir(exist_ok=True)
     for row in report['records']:
-        name=row['name'];conditions=['same']+sorted([k for k in by_curve[name,ROUTES[0]] if k!='same'],key=int)
+        name=row['name'];conditions=['same']+sorted([k for k in by_curve[name,routes[0]] if k!='same'],key=int)
         cell=220;label=160;stride=cell+40
-        sheet=Image.new('RGB',(label+(len(conditions)+1)*cell,len(ROUTES)*stride),(245,245,242));draw=ImageDraw.Draw(sheet)
-        for ri,route in enumerate(ROUTES):
+        sheet=Image.new('RGB',(label+(len(conditions)+1)*cell,len(routes)*stride),(245,245,242));draw=ImageDraw.Draw(sheet)
+        for ri,route in enumerate(routes):
             draw.text((6,ri*stride+6),route.replace('_','\n'),fill='black')
             source_age=sources[name]['reference']['age'];entries=[('ref',run/'evaluation'/name/'reference.png',source_age)]+[(c,run/'evaluation'/by_curve[name,route][c]['native'],by_curve[name,route][c]['apparent_age']) for c in conditions]
             for ci,(title,path,age) in enumerate(entries):

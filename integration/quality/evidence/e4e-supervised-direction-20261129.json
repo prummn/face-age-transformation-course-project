@@ -1,0 +1,2851 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "run": "e4e-supervised-direction-20261129-054417",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "source_base_commit": "d0a1c3a2de0138db16cc8adaf99d8e919d655b32",
+  "method": "Frozen e4e/StyleGAN2; continuous real-photo age-distribution head; source-attribute StyleSpace retention; paired three-group control versus bounded rank4/group conditional direction.",
+  "production_default_changed": false,
+  "new_recommended_gallery": false,
+  "automatic_promotion": false,
+  "generator_training": false,
+  "job": {
+    "checked_at": "2026-11-29T06:02:05.196261+00:00",
+    "job_id": "j-1795931153-995644",
+    "name": "face-age-e4e-supervised-direction-20261129-054417",
+    "phase": "Succeeded",
+    "stop_time": "2026-11-29T05:57:48Z",
+    "own_active_face_age_jobs": 0,
+    "active_names": [],
+    "gpu_count": 1,
+    "replicas": 1,
+    "pool": "fdj_gpu_taskpool"
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "sampling": {
+    "updates_per_arm": 1200,
+    "unique_sources_per_arm": 407,
+    "source_age_bin_updates": {
+      "[20, 29]": 242,
+      "[30, 39]": 252,
+      "[70, 120]": 244,
+      "[40, 49]": 230,
+      "[50, 69]": 232
+    },
+    "target_counts": {
+      "40": 378,
+      "75": 434,
+      "50": 417,
+      "20": 346,
+      "30": 413,
+      "60": 412
+    },
+    "identical_for_two_arms": true,
+    "identical_to_parent": true
+  },
+  "training": {
+    "ldl_layers": {
+      "seconds": 190.841141121462,
+      "steps": 1200,
+      "unique_sources": 407,
+      "parameters": 76126
+    },
+    "ldl_direction": {
+      "seconds": 192.21885935403407,
+      "steps": 1200,
+      "unique_sources": 407,
+      "parameters": 149866
+    }
+  },
+  "age_data": {
+    "archive_sha256": "0dcebf92031e43b987d78fb3621ab7f0bcb3af62aaf8871de060681c1f08db77",
+    "initial_qc_rejections": {
+      "blur": 738,
+      "exact_label_conflict": 336,
+      "multiple_faces": 161
+    },
+    "qc_passed": 12087,
+    "rejected_initial_grouping": {
+      "reason": "0.4 transitive graph collapsed10697 images; no GPU training on this split",
+      "split": {
+        "train": {
+          "images": 476,
+          "groups": 465,
+          "age_counts": {
+            "9": 1,
+            "13": 5,
+            "17": 7,
+            "18": 6,
+            "19": 4,
+            "20": 6,
+            "21": 6,
+            "22": 6,
+            "23": 11,
+            "24": 10,
+            "25": 5,
+            "26": 11,
+            "53": 7,
+            "27": 18,
+            "28": 6,
+            "29": 12,
+            "30": 14,
+            "31": 11,
+            "32": 23,
+            "33": 17,
+            "34": 13,
+            "35": 11,
+            "36": 20,
+            "51": 9,
+            "38": 11,
+            "39": 10,
+            "40": 8,
+            "42": 9,
+            "43": 8,
+            "46": 7,
+            "47": 10,
+            "48": 6,
+            "50": 7,
+            "54": 13,
+            "55": 11,
+            "56": 11,
+            "57": 10,
+            "60": 4,
+            "66": 4,
+            "67": 5,
+            "69": 4,
+            "71": 3,
+            "77": 3,
+            "11": 1,
+            "14": 2,
+            "15": 2,
+            "16": 1,
+            "49": 6,
+            "45": 10,
+            "41": 5,
+            "37": 16,
+            "44": 6,
+            "52": 7,
+            "58": 2,
+            "59": 7,
+            "61": 3,
+            "62": 2,
+            "63": 5,
+            "65": 3,
+            "68": 1,
+            "70": 2,
+            "72": 1,
+            "73": 3,
+            "74": 2,
+            "75": 1,
+            "76": 2,
+            "78": 1,
+            "79": 1,
+            "80": 1
+          },
+          "age65plus": 37,
+          "under18": 19
+        },
+        "val": {
+          "images": 515,
+          "groups": 499,
+          "age_counts": {
+            "10": 1,
+            "13": 2,
+            "16": 4,
+            "17": 5,
+            "18": 6,
+            "19": 7,
+            "20": 3,
+            "21": 5,
+            "22": 5,
+            "37": 12,
+            "23": 8,
+            "24": 7,
+            "39": 12,
+            "25": 12,
+            "43": 12,
+            "26": 10,
+            "27": 10,
+            "28": 17,
+            "29": 21,
+            "30": 10,
+            "31": 20,
+            "33": 20,
+            "32": 22,
+            "34": 11,
+            "35": 16,
+            "36": 16,
+            "38": 14,
+            "41": 12,
+            "42": 9,
+            "45": 10,
+            "47": 11,
+            "49": 9,
+            "50": 9,
+            "52": 7,
+            "54": 6,
+            "56": 12,
+            "63": 7,
+            "64": 2,
+            "65": 4,
+            "66": 5,
+            "67": 4,
+            "68": 5,
+            "69": 3,
+            "74": 7,
+            "75": 4,
+            "77": 4,
+            "78": 4,
+            "79": 1,
+            "12": 1,
+            "14": 2,
+            "15": 3,
+            "46": 11,
+            "53": 7,
+            "40": 5,
+            "44": 8,
+            "48": 7,
+            "51": 4,
+            "58": 3,
+            "55": 6,
+            "57": 7,
+            "59": 8,
+            "60": 3,
+            "61": 3,
+            "62": 6,
+            "70": 2,
+            "71": 1,
+            "73": 1,
+            "76": 3,
+            "80": 1
+          },
+          "age65plus": 49,
+          "under18": 18
+        }
+      }
+    },
+    "actual_grouping": {
+      "component_cosine_min": 0.6,
+      "perceptual_distance_max": 8,
+      "prior_direct_exclusion_min": 0.4,
+      "publisher_val_direct_exclusion_min": 0.5,
+      "perceptual_pair_cosine_prescreen_min": 0.4
+    },
+    "actual_split": {
+      "train": {
+        "images": 2908,
+        "groups": 2858,
+        "under18": 263,
+        "age65plus": 148,
+        "age_counts": {
+          "2": 1,
+          "3": 5,
+          "4": 6,
+          "5": 4,
+          "6": 11,
+          "7": 7,
+          "8": 21,
+          "9": 20,
+          "10": 9,
+          "11": 19,
+          "12": 19,
+          "13": 27,
+          "14": 24,
+          "15": 25,
+          "16": 23,
+          "17": 42,
+          "18": 42,
+          "19": 34,
+          "20": 43,
+          "21": 39,
+          "29": 131,
+          "22": 52,
+          "23": 57,
+          "24": 54,
+          "25": 80,
+          "27": 122,
+          "26": 96,
+          "33": 116,
+          "43": 47,
+          "28": 86,
+          "30": 71,
+          "31": 85,
+          "32": 127,
+          "46": 27,
+          "34": 91,
+          "35": 91,
+          "36": 88,
+          "37": 78,
+          "38": 66,
+          "39": 52,
+          "40": 40,
+          "41": 50,
+          "42": 52,
+          "44": 44,
+          "53": 29,
+          "45": 54,
+          "47": 44,
+          "48": 32,
+          "49": 43,
+          "50": 25,
+          "51": 31,
+          "52": 27,
+          "54": 30,
+          "55": 30,
+          "57": 39,
+          "56": 38,
+          "58": 14,
+          "59": 30,
+          "60": 20,
+          "61": 21,
+          "62": 8,
+          "63": 14,
+          "64": 7,
+          "65": 7,
+          "66": 12,
+          "67": 18,
+          "68": 6,
+          "69": 12,
+          "70": 8,
+          "71": 8,
+          "73": 12,
+          "74": 8,
+          "76": 9,
+          "77": 13,
+          "78": 13,
+          "79": 7,
+          "80": 7,
+          "72": 6,
+          "75": 2
+        }
+      },
+      "val": {
+        "images": 3664,
+        "groups": 3557,
+        "under18": 522,
+        "age65plus": 175,
+        "age_counts": {
+          "2": 16,
+          "3": 26,
+          "4": 25,
+          "5": 24,
+          "6": 36,
+          "9": 40,
+          "7": 37,
+          "8": 44,
+          "10": 29,
+          "11": 27,
+          "12": 31,
+          "13": 46,
+          "14": 38,
+          "15": 30,
+          "16": 33,
+          "17": 40,
+          "18": 48,
+          "24": 79,
+          "34": 87,
+          "50": 30,
+          "54": 40,
+          "57": 36,
+          "19": 40,
+          "36": 98,
+          "30": 86,
+          "20": 52,
+          "29": 159,
+          "26": 103,
+          "21": 48,
+          "22": 73,
+          "25": 89,
+          "23": 77,
+          "27": 147,
+          "43": 69,
+          "38": 67,
+          "28": 111,
+          "31": 121,
+          "39": 64,
+          "33": 136,
+          "53": 28,
+          "32": 126,
+          "35": 95,
+          "42": 83,
+          "37": 86,
+          "41": 81,
+          "47": 49,
+          "40": 54,
+          "48": 35,
+          "49": 48,
+          "45": 64,
+          "62": 16,
+          "44": 52,
+          "46": 43,
+          "51": 30,
+          "56": 40,
+          "52": 27,
+          "58": 14,
+          "59": 25,
+          "55": 35,
+          "60": 16,
+          "61": 19,
+          "63": 24,
+          "64": 17,
+          "65": 10,
+          "66": 11,
+          "67": 18,
+          "68": 12,
+          "69": 13,
+          "70": 13,
+          "71": 10,
+          "72": 5,
+          "73": 11,
+          "74": 12,
+          "75": 8,
+          "76": 7,
+          "77": 14,
+          "78": 17,
+          "79": 6,
+          "80": 8
+        }
+      }
+    },
+    "exclusion_index": 6799,
+    "rejections": {
+      "direct_or_component_prior_source_match": 4672,
+      "publisher_validation_protection": 706,
+      "near_duplicate_label_conflict": 133,
+      "exact_duplicate": 4
+    },
+    "manifest_sha256": {
+      "audit.json": "5971697bfdc45188b539476e24141b74da7bf6a5edcf2b72ca3e26fe3fcbf4f6",
+      "train.json": "4e0090ef174f4d5a6b9fbc03fd996d64494549898ab2892193406b0702d4ee63",
+      "val.json": "cf6ee8eea36c32516b096c51f2ca508bbcaad654f401ee19e30564af3fa711e3"
+    },
+    "packed_original_png_bytes": 1011123720,
+    "pack_sha256": "4e8e48aa8d5ea1c3031b423f959587fd0059d61622b362211949d4a20fdc251c",
+    "purpose": "Age recognition only; no AAF generator reconstruction or texture training; publisher labels not verified chronological ages; images/features not redistributed"
+  },
+  "gan_data": {
+    "eligible": {
+      "images": 613,
+      "groups": 613,
+      "age_bins": {
+        "[50, 69]": 263,
+        "[70, 120]": 76,
+        "[30, 39]": 119,
+        "[20, 29]": 125,
+        "[40, 49]": 30
+      },
+      "published_demographics": {
+        "Asian": 275,
+        "None": 338
+      },
+      "asian50plus": 26,
+      "published_genders": {
+        "male": 406,
+        "female": 207
+      }
+    },
+    "training": {
+      "images": 492,
+      "groups": 492,
+      "age_bins": {
+        "[20, 29]": 100,
+        "[30, 39]": 95,
+        "[40, 49]": 25,
+        "[50, 69]": 211,
+        "[70, 120]": 61
+      },
+      "published_demographics": {
+        "None": 271,
+        "Asian": 221
+      },
+      "asian50plus": 21,
+      "published_genders": {
+        "female": 173,
+        "male": 319
+      }
+    },
+    "controller_validation": {
+      "images": 121,
+      "groups": 121,
+      "age_bins": {
+        "[20, 29]": 25,
+        "[30, 39]": 24,
+        "[40, 49]": 5,
+        "[50, 69]": 52,
+        "[70, 120]": 15
+      },
+      "published_demographics": {
+        "None": 67,
+        "Asian": 54
+      },
+      "asian50plus": 5,
+      "published_genders": {
+        "female": 34,
+        "male": 87
+      }
+    },
+    "validation_evaluated": 10,
+    "validation_evaluated_demographics": {
+      "published_Asian": 9,
+      "unknown": 1
+    },
+    "split_note": "Conservative source/similarity groups and hashes disjoint from controller fitting. FFHQ may overlap generator pretraining; not population validation."
+  },
+  "age_head": {
+    "train_aaf": 2908,
+    "train_native": 492,
+    "aaf_validation": 3664,
+    "native_validation": 121,
+    "epochs": 40,
+    "selection": "fixed_final_epoch",
+    "aaf_mae": 5.390113353729248,
+    "aaf_fairface_mae": 5.890381813049316,
+    "older65_mae": 6.301620960235596,
+    "older65_fairface_mae": 11.979832649230957,
+    "adult_as_child_rate": 0.011787819676101208,
+    "native_interval_mae": 1.5727193355560303,
+    "native_fairface_interval_mae": 2.5898447036743164,
+    "child_validation_count": 522,
+    "child_mae": 3.6890878677368164,
+    "child_fairface_mae": 4.209903717041016,
+    "seconds": 1.6618940699845552,
+    "gate_passed": true
+  },
+  "acceptance": {
+    "primary": "Controller-validation publisher50+ sources to20/40; independent MiVOLO and SFace diagnostics",
+    "primary_age_mae_improvement_min": 1,
+    "identity_drop_max": 0.02,
+    "high_target_age_mae_increase_max": 1,
+    "high_target_span_ratio_min": 0.9,
+    "all_target_age_mae_increase_max": 0.5,
+    "face_failure_increase_max": 0,
+    "native_adult_stage_and_original_attributes_required": true,
+    "automatic_promotion": false
+  },
+  "numeric_screen": {
+    "groups": {
+      "old_layer": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.11237850189209,
+          "source_cosine": 0.5653669703209269,
+          "child_proxy_count": 6,
+          "critic_child_probability": 0.0891459995225432
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 9.919435977935791,
+          "source_cosine": 0.4972562210398272,
+          "child_proxy_count": 4,
+          "critic_child_probability": 0.39559802291114465
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 7.551340484619141,
+          "source_cosine": 0.5265695133354876,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0004914873008146969
+        },
+        "high_target_mean_gap": 11.21356201171875
+      },
+      "old_layer_attributes": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 6.940095472335815,
+          "source_cosine": 0.5665850124648432,
+          "child_proxy_count": 5,
+          "critic_child_probability": 0.08517038977360017
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 9.272397994995117,
+          "source_cosine": 0.495730031675332,
+          "child_proxy_count": 3,
+          "critic_child_probability": 0.37974740402842144
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 7.50499153137207,
+          "source_cosine": 0.5308377392317193,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.000490144523064373
+        },
+        "high_target_mean_gap": 11.253306579589843
+      },
+      "ldl_layers": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 9.734333753585815,
+          "source_cosine": 0.5753694472866494,
+          "child_proxy_count": 8,
+          "critic_child_probability": 0.11926095384126256
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 13.781327724456787,
+          "source_cosine": 0.46088237796793907,
+          "child_proxy_count": 5,
+          "critic_child_probability": 0.4405219822001527
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 10.923347473144531,
+          "source_cosine": 0.5684107140829291,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0003939873410217842
+        },
+        "high_target_mean_gap": 14.158304595947266
+      },
+      "ldl_direction": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.023176050186157,
+          "source_cosine": 0.6079345951890723,
+          "child_proxy_count": 3,
+          "critic_child_probability": 0.04510678480739898
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 6.560992002487183,
+          "source_cosine": 0.5032775220579029,
+          "child_proxy_count": 2,
+          "critic_child_probability": 0.21627732730667049
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 9.177431297302245,
+          "source_cosine": 0.6042476274472285,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0004440105250523629
+        },
+        "high_target_mean_gap": 15.862210464477538
+      }
+    },
+    "screens": [
+      {
+        "route": "old_layer_attributes",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": false,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": true,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 0.6470379829406738,
+        "primary_identity_change": -0.001526189364495223,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "ldl_layers",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": false,
+          "primary_identity": false,
+          "all_targets_age": false,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": -3.861891746520996,
+        "primary_identity_change": -0.03637384307188812,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "ldl_direction",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.3584439754486084,
+        "primary_identity_change": 0.0060213010180756865,
+        "status": "not_promoted_by_numeric_screen"
+      }
+    ],
+    "baseline_route": "old_layer",
+    "note": "No automatic promotion. MiVOLO estimates and source SFace are proxies. Same-target comparisons do not hold attained age/strength constant. Child-proxy counts are diagnostics; executor native visual review decides whether adult faces are plausible."
+  },
+  "aggregate": [
+    {
+      "split": "known_development",
+      "route": "old_layer",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 7.049058843542029,
+      "source_cosine": 0.5869663318198933,
+      "mean_span20to75": 47.40180799696181,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.0,
+      "identity_drops_over02": 0,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "old_layer_attributes",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 6.8493302663167315,
+      "source_cosine": 0.5913605703148663,
+      "mean_span20to75": 47.521614922417534,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.004394238494972962,
+      "identity_drops_over02": 0,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "ldl_layers",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 13.278236954300493,
+      "source_cosine": 0.5778073248874838,
+      "mean_span20to75": 45.36807632446289,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": -0.0091590069324096,
+      "identity_drops_over02": 18,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "ldl_direction",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 9.228409625865796,
+      "source_cosine": 0.6104695187115017,
+      "mean_span20to75": 47.08568827311198,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.023503186891608394,
+      "identity_drops_over02": 11,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "old_layer",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.11237850189209,
+      "source_cosine": 0.5653669703209269,
+      "mean_span20to75": 51.4126392364502,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.0,
+      "identity_drops_over02": 0,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "old_layer_attributes",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 6.940095472335815,
+      "source_cosine": 0.5665850124648432,
+      "mean_span20to75": 50.91562023162842,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.0012180421439162384,
+      "identity_drops_over02": 1,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "ldl_layers",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 9.734333753585815,
+      "source_cosine": 0.5753694472866494,
+      "mean_span20to75": 48.379289627075195,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.010002476965722509,
+      "identity_drops_over02": 9,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "ldl_direction",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.023176050186157,
+      "source_cosine": 0.6079345951890723,
+      "mean_span20to75": 46.61073341369629,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.04256762486814542,
+      "identity_drops_over02": 7,
+      "missing_faces": 0
+    }
+  ],
+  "curves": [
+    {
+      "name": "ffhq_61580",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 7.421367645263672,
+        "30": 14.516891479492188,
+        "40": 37.791500091552734,
+        "50": 49.056739807128906,
+        "60": 58.43721389770508,
+        "75": 69.45370483398438
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6733943029071208,
+        "30": 0.7344863367219958,
+        "40": 0.7849119065030734,
+        "50": 0.7923083194637032,
+        "60": 0.7092673786940862,
+        "75": 0.5157355895301234
+      },
+      "proxy_mae": 6.387097040812175,
+      "span20to75": 62.0323371887207,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 7.5154266357421875,
+        "30": 14.42098617553711,
+        "40": 38.675636291503906,
+        "50": 49.044525146484375,
+        "60": 57.95646667480469,
+        "75": 72.40900421142578
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.673745768722938,
+        "30": 0.7344600995631847,
+        "40": 0.785061102781848,
+        "50": 0.7927613394852207,
+        "60": 0.7102364162907746,
+        "75": 0.5119194494744466
+      },
+      "proxy_mae": 5.829659144083659,
+      "span20to75": 64.8935775756836,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 5.849720001220703,
+        "30": 8.028804779052734,
+        "40": 13.27783203125,
+        "50": 32.34037780761719,
+        "60": 47.76249313354492,
+        "75": 64.6915512084961
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6547321035541532,
+        "30": 0.6759580152064109,
+        "40": 0.7100816843712567,
+        "50": 0.7718164953874066,
+        "60": 0.7932204918032679,
+        "75": 0.6719983551347327
+      },
+      "proxy_mae": 17.174870173136394,
+      "span20to75": 58.84183120727539,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 8.498783111572266,
+        "30": 12.80801010131836,
+        "40": 18.901500701904297,
+        "50": 38.81324768066406,
+        "60": 47.98842239379883,
+        "75": 63.504669189453125
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6815815038403626,
+        "30": 0.7195545304204165,
+        "40": 0.7586453282357276,
+        "50": 0.7849385918701809,
+        "60": 0.7924734466108737,
+        "75": 0.7081483883012921
+      },
+      "proxy_mae": 14.080894470214844,
+      "span20to75": 55.00588607788086,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 4.252052307128906,
+        "30": 6.102500915527344,
+        "40": 14.493522644042969,
+        "50": 55.52458190917969,
+        "60": 64.55694580078125,
+        "75": 74.96484375
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.46786088731690356,
+        "30": 0.5591100612144615,
+        "40": 0.6170312775702427,
+        "50": 0.6732367204343697,
+        "60": 0.6679393856736111,
+        "75": 0.6729508595678964
+      },
+      "proxy_mae": 12.54476801554362,
+      "span20to75": 70.7127914428711,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 4.4209442138671875,
+        "30": 6.396217346191406,
+        "40": 23.95226287841797,
+        "50": 55.57275390625,
+        "60": 64.62890625,
+        "75": 74.4006576538086
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.480530074411167,
+        "30": 0.5648215196915682,
+        "40": 0.6174784822137145,
+        "50": 0.6747921994284205,
+        "60": 0.6660355675984063,
+        "75": 0.6776245511421495
+      },
+      "proxy_mae": 11.005263010660807,
+      "span20to75": 69.9797134399414,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 3.6987533569335938,
+        "30": 3.973072052001953,
+        "40": 5.247081756591797,
+        "50": 7.455131530761719,
+        "60": 50.691062927246094,
+        "75": 65.02771759033203
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.4460527831394091,
+        "30": 0.460029739472303,
+        "40": 0.5373991459847562,
+        "50": 0.5905356442604799,
+        "60": 0.6497364781672712,
+        "75": 0.6671880181301645
+      },
+      "proxy_mae": 23.1511967976888,
+      "span20to75": 61.32896423339844,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 5.767185211181641,
+        "30": 7.714073181152344,
+        "40": 12.754051208496094,
+        "50": 36.342506408691406,
+        "60": 53.018028259277344,
+        "75": 65.3524398803711
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.5266161193497977,
+        "30": 0.5555102775541094,
+        "40": 0.5944487125252789,
+        "50": 0.640784319701061,
+        "60": 0.6642022256997722,
+        "75": 0.6681059795993194
+      },
+      "proxy_mae": 15.675285975138346,
+      "span20to75": 59.58525466918945,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 13.31930923461914,
+        "30": 36.98295593261719,
+        "40": 50.57615661621094,
+        "50": 59.628761291503906,
+        "60": 67.01472473144531,
+        "75": 73.66734313964844
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.49321503837786107,
+        "30": 0.5610505618499302,
+        "40": 0.6185546976295058,
+        "50": 0.6541356496195716,
+        "60": 0.6285688879531472,
+        "75": 0.43254988139010236
+      },
+      "proxy_mae": 7.035991032918294,
+      "span20to75": 60.3480339050293,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 14.251331329345703,
+        "30": 37.65131378173828,
+        "40": 51.33171081542969,
+        "50": 59.71588134765625,
+        "60": 67.01089477539062,
+        "75": 73.45817565917969
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.5005945861270581,
+        "30": 0.5669687733624529,
+        "40": 0.6207442106440414,
+        "50": 0.6561327409664759,
+        "60": 0.6277168316509428,
+        "75": 0.43021890037904087
+      },
+      "proxy_mae": 7.166715621948242,
+      "span20to75": 59.206844329833984,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 4.880023956298828,
+        "30": 5.764797210693359,
+        "40": 9.234825134277344,
+        "50": 13.444271087646484,
+        "60": 45.69614791870117,
+        "75": 65.80443572998047
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.3627713025480137,
+        "30": 0.4095524871294981,
+        "40": 0.4591668796712659,
+        "50": 0.5012775798957603,
+        "60": 0.6001365207101155,
+        "75": 0.6420066589874716
+      },
+      "proxy_mae": 21.695916493733723,
+      "span20to75": 60.92441177368164,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 10.942081451416016,
+        "30": 16.474441528320312,
+        "40": 30.01603126525879,
+        "50": 38.14585876464844,
+        "60": 53.880062103271484,
+        "75": 65.52068328857422
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.43652100793618887,
+        "30": 0.4850653223827581,
+        "40": 0.5233727992011261,
+        "50": 0.5759785161735369,
+        "60": 0.6407024940907499,
+        "75": 0.6443535532414839
+      },
+      "proxy_mae": 10.003473599751791,
+      "span20to75": 54.5786018371582,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 21.857696533203125,
+        "30": 32.1317138671875,
+        "40": 41.71128463745117,
+        "50": 51.002803802490234,
+        "60": 63.10324478149414,
+        "75": 69.60501098632812
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5394435270198673,
+        "30": 0.5977060755064836,
+        "40": 0.6417653812297055,
+        "50": 0.6867482610620961,
+        "60": 0.6950972814661023,
+        "75": 0.6485088065413755
+      },
+      "proxy_mae": 2.5336221059163413,
+      "span20to75": 47.747314453125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 21.39322280883789,
+        "30": 31.557641983032227,
+        "40": 39.18531036376953,
+        "50": 50.94977569580078,
+        "60": 63.107032775878906,
+        "75": 70.04999542236328
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5533670383815643,
+        "30": 0.6052269886762545,
+        "40": 0.646664466684728,
+        "50": 0.6856023402876891,
+        "60": 0.695244807447494,
+        "75": 0.6535984885452726
+      },
+      "proxy_mae": 2.128727912902832,
+      "span20to75": 48.65677261352539,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 9.363155364990234,
+        "30": 12.84377670288086,
+        "40": 19.530410766601562,
+        "50": 30.301088333129883,
+        "60": 36.867698669433594,
+        "75": 59.221221923828125
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5003354205736945,
+        "30": 0.5140383666716216,
+        "40": 0.5503730853950624,
+        "50": 0.5855093898002979,
+        "60": 0.6427128322334732,
+        "75": 0.6899740997621532
+      },
+      "proxy_mae": 17.812108039855957,
+      "span20to75": 49.85806655883789,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 17.560867309570312,
+        "30": 21.652469635009766,
+        "40": 25.65460205078125,
+        "50": 28.62291717529297,
+        "60": 37.36735153198242,
+        "75": 59.19984436035156
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5450433040044125,
+        "30": 0.5583775639563964,
+        "40": 0.6027524546614857,
+        "50": 0.6514070180424458,
+        "60": 0.6902552501714401,
+        "75": 0.6917905053124858
+      },
+      "proxy_mae": 14.156991322835287,
+      "span20to75": 41.63897705078125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.35761260986328,
+        "30": 26.429584503173828,
+        "40": 34.34315872192383,
+        "50": 42.36298370361328,
+        "60": 54.554134368896484,
+        "75": 58.12970733642578
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.663986026640655,
+        "30": 0.689120075489494,
+        "40": 0.6141084049568479,
+        "50": 0.5012082115385927,
+        "60": 0.40797823870826366,
+        "75": 0.3547689859689419
+      },
+      "proxy_mae": 6.756340662638347,
+      "span20to75": 36.7720947265625,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.04090118408203,
+        "30": 26.43625259399414,
+        "40": 34.44089126586914,
+        "50": 42.34941101074219,
+        "60": 54.439453125,
+        "75": 58.0549430847168
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6636328377201464,
+        "30": 0.6902215272811798,
+        "40": 0.6131605813736626,
+        "50": 0.5089369928150307,
+        "60": 0.4192806120428812,
+        "75": 0.368901245942302
+      },
+      "proxy_mae": 6.719991683959961,
+      "span20to75": 37.014041900634766,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.635459899902344,
+        "30": 25.88007354736328,
+        "40": 33.785728454589844,
+        "50": 40.851924896240234,
+        "60": 47.291587829589844,
+        "75": 58.4788932800293
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6774461101796767,
+        "30": 0.6964771344384935,
+        "40": 0.6131142539724891,
+        "50": 0.507139313894395,
+        "60": 0.4604833217615543,
+        "75": 0.34337558595108775
+      },
+      "proxy_mae": 8.39120864868164,
+      "span20to75": 36.84343338012695,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.588336944580078,
+        "30": 26.207233428955078,
+        "40": 35.411476135253906,
+        "50": 43.59517288208008,
+        "60": 50.1127815246582,
+        "75": 64.95143127441406
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6730914659368299,
+        "30": 0.6957888912752339,
+        "40": 0.6746408164649087,
+        "50": 0.5633097170514759,
+        "60": 0.4795428005365451,
+        "75": 0.37331356634605406
+      },
+      "proxy_mae": 6.051706949869792,
+      "span20to75": 43.363094329833984,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 17.766220092773438,
+        "30": 26.909801483154297,
+        "40": 35.02216720581055,
+        "50": 43.366432189941406,
+        "60": 50.98466110229492,
+        "75": 61.532203674316406
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.3997774240574533,
+        "30": 0.5053621975439907,
+        "40": 0.572850707798639,
+        "50": 0.6099124261284429,
+        "60": 0.6086418520147636,
+        "75": 0.5242208173363376
+      },
+      "proxy_mae": 6.569752375284831,
+      "span20to75": 43.76598358154297,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 17.301143646240234,
+        "30": 27.204898834228516,
+        "40": 35.16232681274414,
+        "50": 42.910301208496094,
+        "60": 50.8353271484375,
+        "75": 61.570068359375
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.40552829693077713,
+        "30": 0.5019610975446688,
+        "40": 0.5694479502448586,
+        "50": 0.6106854905311301,
+        "60": 0.6102224616323824,
+        "75": 0.5315440548909824
+      },
+      "proxy_mae": 6.669322331746419,
+      "span20to75": 44.268924713134766,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 23.352001190185547,
+        "30": 30.583402633666992,
+        "40": 39.302974700927734,
+        "50": 46.29133987426758,
+        "60": 51.47420883178711,
+        "75": 62.271270751953125
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.4619902837338187,
+        "30": 0.5297582375295071,
+        "40": 0.5940710580951024,
+        "50": 0.6293060945543405,
+        "60": 0.5906280130324946,
+        "75": 0.5234981629582818
+      },
+      "proxy_mae": 4.932601610819499,
+      "span20to75": 38.91926956176758,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 21.88178253173828,
+        "30": 30.704132080078125,
+        "40": 39.7235221862793,
+        "50": 46.27125549316406,
+        "60": 52.5481071472168,
+        "75": 67.6556625366211
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.4923934611899835,
+        "30": 0.5562595142690896,
+        "40": 0.5996713029775408,
+        "50": 0.6246373453496108,
+        "60": 0.6277913750469613,
+        "75": 0.556335270931289
+      },
+      "proxy_mae": 3.564561208089193,
+      "span20to75": 45.77388000488281,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 21.87561798095703,
+        "30": 28.61425018310547,
+        "40": 39.019813537597656,
+        "50": 44.81068420410156,
+        "60": 51.87320327758789,
+        "75": 60.84703063964844
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.647260512565683,
+        "30": 0.7500145010523931,
+        "40": 0.7078863248862111,
+        "50": 0.5592568356720786,
+        "60": 0.47637812340480046,
+        "75": 0.37361092710274973
+      },
+      "proxy_mae": 5.285106023152669,
+      "span20to75": 38.971412658691406,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 21.952999114990234,
+        "30": 28.462627410888672,
+        "40": 39.25544357299805,
+        "50": 44.2410774230957,
+        "60": 54.17915344238281,
+        "75": 61.88091278076172
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.6475995234118881,
+        "30": 0.7477554058886318,
+        "40": 0.7115741293429523,
+        "50": 0.5652207140458013,
+        "60": 0.48879834119553633,
+        "75": 0.4136880805729255
+      },
+      "proxy_mae": 4.82229741414388,
+      "span20to75": 39.927913665771484,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 22.841297149658203,
+        "30": 26.644840240478516,
+        "40": 38.0233268737793,
+        "50": 42.798316955566406,
+        "60": 47.449310302734375,
+        "75": 62.2552490234375
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.6761261930008555,
+        "30": 0.744704223428783,
+        "40": 0.7181646190393363,
+        "50": 0.5829928042481489,
+        "60": 0.5199621565229501,
+        "75": 0.4185927392332911
+      },
+      "proxy_mae": 6.778375625610352,
+      "span20to75": 39.4139518737793,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 23.17401885986328,
+        "30": 27.55142593383789,
+        "40": 36.47246170043945,
+        "50": 43.2155647277832,
+        "60": 47.94486999511719,
+        "75": 66.4576644897461
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.7104954939045764,
+        "30": 0.7489455742910776,
+        "40": 0.7192224398152758,
+        "50": 0.6672951569648107,
+        "60": 0.5708081108507246,
+        "75": 0.4259228190098987
+      },
+      "proxy_mae": 6.088672002156575,
+      "span20to75": 43.28364562988281,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 21.927936553955078,
+        "30": 31.921422958374023,
+        "40": 38.44662094116211,
+        "50": 44.77861785888672,
+        "60": 54.339195251464844,
+        "75": 58.43367004394531
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6644771601549164,
+        "30": 0.6411638857780986,
+        "40": 0.5598912062760812,
+        "50": 0.4854799807750155,
+        "60": 0.43827270831285803,
+        "75": 0.4339519651343445
+      },
+      "proxy_mae": 5.4752092361450195,
+      "span20to75": 36.505733489990234,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 21.979167938232422,
+        "30": 31.994035720825195,
+        "40": 38.76715850830078,
+        "50": 44.05529022216797,
+        "60": 52.64333724975586,
+        "75": 55.70106506347656
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6640465332026757,
+        "30": 0.6379353297140266,
+        "40": 0.5734267936449795,
+        "50": 0.5073142012099479,
+        "60": 0.45284039056177083,
+        "75": 0.4201616240072327
+      },
+      "proxy_mae": 6.301058769226074,
+      "span20to75": 33.72189712524414,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 22.84888458251953,
+        "30": 29.48514175415039,
+        "40": 37.941261291503906,
+        "50": 42.90662384033203,
+        "60": 47.811092376708984,
+        "75": 56.034881591796875
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6665614211142361,
+        "30": 0.6545213505759003,
+        "40": 0.5726399204544568,
+        "50": 0.5029800168604277,
+        "60": 0.49121015368961474,
+        "75": 0.4165688946668985
+      },
+      "proxy_mae": 7.278313954671224,
+      "span20to75": 33.185997009277344,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 22.496841430664062,
+        "30": 29.922836303710938,
+        "40": 40.551239013671875,
+        "50": 48.27680969238281,
+        "60": 53.11052322387695,
+        "75": 68.5403823852539
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6650026660280753,
+        "30": 0.6572328769848983,
+        "40": 0.6094469168465929,
+        "50": 0.5711712132897683,
+        "60": 0.5413687812621332,
+        "75": 0.4167786170332813
+      },
+      "proxy_mae": 3.032921473185221,
+      "span20to75": 46.043540954589844,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 21.423099517822266,
+        "30": 27.47265625,
+        "40": 31.892004013061523,
+        "50": 34.48876953125,
+        "60": 46.26414108276367,
+        "75": 51.18367004394531
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.7003573034474802,
+        "30": 0.6957968469169137,
+        "40": 0.6476891331783068,
+        "50": 0.5572879605199844,
+        "60": 0.46001031526179126,
+        "75": 0.3798837844087739
+      },
+      "proxy_mae": 10.853643099466959,
+      "span20to75": 29.760570526123047,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "old_layer_attributes",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 20.86920928955078,
+        "30": 27.534080505371094,
+        "40": 32.08038330078125,
+        "50": 34.30738830566406,
+        "60": 45.04767990112305,
+        "75": 50.89405822753906
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6843151285641932,
+        "30": 0.6967528166337202,
+        "40": 0.6533469283408971,
+        "50": 0.5637345136778181,
+        "60": 0.48244147863579984,
+        "75": 0.39744897144512686
+      },
+      "proxy_mae": 11.000936508178711,
+      "span20to75": 30.02484893798828,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "ldl_layers",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 22.634376525878906,
+        "30": 26.83591079711914,
+        "40": 31.68352508544922,
+        "50": 33.34656524658203,
+        "60": 40.39999008178711,
+        "75": 51.63113784790039
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6768381743332824,
+        "30": 0.6958341202955158,
+        "40": 0.6535768832372948,
+        "50": 0.5647696830889795,
+        "60": 0.5270859865615788,
+        "75": 0.404575055481289
+      },
+      "proxy_mae": 12.289541244506836,
+      "span20to75": 28.996761322021484,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "ldl_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 23.247447967529297,
+        "30": 27.264102935791016,
+        "40": 30.481849670410156,
+        "50": 35.508506774902344,
+        "60": 44.84014892578125,
+        "75": 57.74576187133789
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6789865452591044,
+        "30": 0.6987885607714935,
+        "40": 0.6760801087904428,
+        "50": 0.5911305964560891,
+        "60": 0.5536850984461097,
+        "75": 0.4055876941585152
+      },
+      "proxy_mae": 10.401179631551107,
+      "span20to75": 34.498313903808594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 23.096519470214844,
+        "40": 38.45295715332031,
+        "60": 50.757049560546875,
+        "75": 56.7888069152832
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.7106046068851444,
+        "40": 0.5883500142675734,
+        "60": 0.41001375687574276,
+        "75": 0.43212212831709973
+      },
+      "proxy_mae": 8.024426460266113,
+      "span20to75": 33.69228744506836,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 23.03614044189453,
+        "40": 38.777732849121094,
+        "60": 50.247562408447266,
+        "75": 55.64998245239258
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.706066199746697,
+        "40": 0.5989413420473426,
+        "60": 0.42747463749603876,
+        "75": 0.4399369560083933
+      },
+      "proxy_mae": 8.340215682983398,
+      "span20to75": 32.61384201049805,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 24.707233428955078,
+        "40": 40.48759460449219,
+        "60": 49.07428741455078,
+        "75": 56.592647552490234
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.7059512381234105,
+        "40": 0.566107140515598,
+        "60": 0.44222554573206974,
+        "75": 0.44950470723115143
+      },
+      "proxy_mae": 8.631973266601562,
+      "span20to75": 31.885414123535156,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 24.560245513916016,
+        "40": 41.52787780761719,
+        "60": 52.24797058105469,
+        "75": 67.57461547851562
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.7103516094228598,
+        "40": 0.6016917614245996,
+        "60": 0.49104013385321166,
+        "75": 0.4373870345381493
+      },
+      "proxy_mae": 5.316384315490723,
+      "span20to75": 43.01436996459961,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.598968505859375,
+        "40": 30.29769515991211,
+        "60": 48.6363639831543,
+        "75": 55.10712432861328
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.724191393354977,
+        "40": 0.6744351346083569,
+        "60": 0.5237984342790074,
+        "75": 0.4291672578324195
+      },
+      "proxy_mae": 10.389446258544922,
+      "span20to75": 34.508155822753906,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.782798767089844,
+        "40": 30.328125,
+        "60": 47.30350875854492,
+        "75": 55.77136993408203
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7295521579239221,
+        "40": 0.6593507698647023,
+        "60": 0.5257482118808541,
+        "75": 0.4401175430005895
+      },
+      "proxy_mae": 10.594948768615723,
+      "span20to75": 34.98857116699219,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.78890609741211,
+        "40": 29.3806209564209,
+        "60": 42.46466827392578,
+        "75": 54.95614242553711
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7196585844511605,
+        "40": 0.6598556531879549,
+        "60": 0.5723668903718548,
+        "75": 0.43523517796126165
+      },
+      "proxy_mae": 12.24686861038208,
+      "span20to75": 34.167236328125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.637996673583984,
+        "40": 29.675018310546875,
+        "60": 44.9890251159668,
+        "75": 59.518653869628906
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7304090265543741,
+        "40": 0.688086190997421,
+        "60": 0.5955029424353043,
+        "75": 0.5286191622804648
+      },
+      "proxy_mae": 10.363824844360352,
+      "span20to75": 38.88065719604492,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 24.273136138916016,
+        "40": 41.154930114746094,
+        "60": 55.0228271484375,
+        "75": 64.84525299072266
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7545516734624929,
+        "40": 0.7807734238586854,
+        "60": 0.652829828385574,
+        "75": 0.5668020331582715
+      },
+      "proxy_mae": 5.139996528625488,
+      "span20to75": 40.57211685180664,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 23.95205307006836,
+        "40": 41.44721221923828,
+        "60": 55.46653747558594,
+        "75": 64.55128479003906
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7551442786751857,
+        "40": 0.7817441899159161,
+        "60": 0.6499993352458147,
+        "75": 0.5572593739169494
+      },
+      "proxy_mae": 5.09536075592041,
+      "span20to75": 40.5992317199707,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 24.260417938232422,
+        "40": 39.5257568359375,
+        "60": 50.54518508911133,
+        "75": 64.69102478027344
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7498034603319386,
+        "40": 0.7841286881150269,
+        "60": 0.6962256467624752,
+        "75": 0.5687938781515782
+      },
+      "proxy_mae": 6.124612808227539,
+      "span20to75": 40.430606842041016,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 24.342639923095703,
+        "40": 38.45249938964844,
+        "60": 52.17967987060547,
+        "75": 66.9415283203125
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7625799039635905,
+        "40": 0.7835530934980948,
+        "60": 0.7668219957846483,
+        "75": 0.6064049943126943
+      },
+      "proxy_mae": 5.442233085632324,
+      "span20to75": 42.5988883972168,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 15.385066986083984,
+        "40": 41.6633186340332,
+        "60": 59.508487701416016,
+        "75": 72.77134704589844
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5221840596869887,
+        "40": 0.6058632691833173,
+        "60": 0.46354151018878553,
+        "75": 0.33378751126167927
+      },
+      "proxy_mae": 2.2496042251586914,
+      "span20to75": 57.38628005981445,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 15.951377868652344,
+        "40": 41.29261016845703,
+        "60": 60.010101318359375,
+        "75": 72.68671417236328
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5232671911047935,
+        "40": 0.5815709038909969,
+        "60": 0.46738110908249536,
+        "75": 0.36315088796438394
+      },
+      "proxy_mae": 1.9161548614501953,
+      "span20to75": 56.73533630371094,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 14.729011535644531,
+        "40": 29.88835334777832,
+        "60": 53.00663375854492,
+        "75": 66.73995208740234
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5184881957714766,
+        "40": 0.5940718300780974,
+        "60": 0.5552985270641317,
+        "75": 0.4231772889690146
+      },
+      "proxy_mae": 7.659012317657471,
+      "span20to75": 52.01094055175781,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 18.661148071289062,
+        "40": 34.23707962036133,
+        "60": 52.35798645019531,
+        "75": 70.534423828125
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5266929950651353,
+        "40": 0.5679275086606563,
+        "60": 0.5602407339125504,
+        "75": 0.43108137795917506
+      },
+      "proxy_mae": 4.802340507507324,
+      "span20to75": 51.87327575683594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 12.179573059082031,
+        "40": 42.893184661865234,
+        "60": 57.83015823364258,
+        "75": 68.45748138427734
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.48513990833431914,
+        "40": 0.7533812320504896,
+        "60": 0.5330442481110979,
+        "75": 0.3699057620145388
+      },
+      "proxy_mae": 4.85649299621582,
+      "span20to75": 56.27790832519531,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 12.131103515625,
+        "40": 42.97773361206055,
+        "60": 57.9818229675293,
+        "75": 69.36518859863281
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.48504540360666376,
+        "40": 0.7517414461081525,
+        "60": 0.5416772982878817,
+        "75": 0.3762338789013271
+      },
+      "proxy_mae": 4.624904632568359,
+      "span20to75": 57.23408508300781,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 13.260589599609375,
+        "40": 40.48390197753906,
+        "60": 54.63613510131836,
+        "75": 69.59122467041016
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.5285073598612016,
+        "40": 0.7455002152608676,
+        "60": 0.6563491048280715,
+        "75": 0.39302771091041394
+      },
+      "proxy_mae": 4.498988151550293,
+      "span20to75": 56.33063507080078,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 16.763164520263672,
+        "40": 43.0179328918457,
+        "60": 53.88988494873047,
+        "75": 70.59293365478516
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.5930224233168105,
+        "40": 0.7626070974960296,
+        "60": 0.7022878536884285,
+        "75": 0.4962092189456013
+      },
+      "proxy_mae": 4.192987442016602,
+      "span20to75": 53.829769134521484,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 29.407546997070312,
+        "40": 47.34053039550781,
+        "60": 58.93952178955078,
+        "75": 67.8877944946289
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7452900481833868,
+        "40": 0.7604740139329733,
+        "60": 0.6324406967101895,
+        "75": 0.5533711842678328
+      },
+      "proxy_mae": 6.230190277099609,
+      "span20to75": 38.480247497558594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 29.662809371948242,
+        "40": 47.361785888671875,
+        "60": 58.91631317138672,
+        "75": 67.75861358642578
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7506498327352724,
+        "40": 0.7577317449370391,
+        "60": 0.630318283831426,
+        "75": 0.5420710662625177
+      },
+      "proxy_mae": 6.337417125701904,
+      "span20to75": 38.09580421447754,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 12.623329162597656,
+        "40": 30.664613723754883,
+        "60": 46.82701110839844,
+        "75": 57.703041076660156
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.6455867257627357,
+        "40": 0.7418454946044132,
+        "60": 0.7552524046230735,
+        "75": 0.6471320156337197
+      },
+      "proxy_mae": 11.795501232147217,
+      "span20to75": 45.0797119140625,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 22.09771728515625,
+        "40": 33.50502014160156,
+        "60": 45.80763244628906,
+        "75": 60.07308578491211
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7166816919859493,
+        "40": 0.762607779769578,
+        "60": 0.7684704443873771,
+        "75": 0.6795947839641876
+      },
+      "proxy_mae": 9.427994728088379,
+      "span20to75": 37.97536849975586,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 8.144805908203125,
+        "40": 26.214988708496094,
+        "60": 53.715553283691406,
+        "75": 69.26689910888672
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.5929516819446936,
+        "40": 0.7076405060926798,
+        "60": 0.750324614749525,
+        "75": 0.6450527971387288
+      },
+      "proxy_mae": 9.414438247680664,
+      "span20to75": 61.122093200683594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 8.614933013916016,
+        "40": 26.642715454101562,
+        "60": 53.77367401123047,
+        "75": 68.70915985107422
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.601079868666725,
+        "40": 0.7083789976632002,
+        "60": 0.7506021004223463,
+        "75": 0.6287414692354727
+      },
+      "proxy_mae": 9.314879417419434,
+      "span20to75": 60.0942268371582,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 10.796623229980469,
+        "40": 27.004871368408203,
+        "60": 50.7821159362793,
+        "75": 66.07645416259766
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.6393851073335126,
+        "40": 0.7076634612308275,
+        "60": 0.7563758473095328,
+        "75": 0.6476439654539055
+      },
+      "proxy_mae": 10.084983825683594,
+      "span20to75": 55.27983093261719,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 14.123336791992188,
+        "40": 29.640981674194336,
+        "60": 49.69911193847656,
+        "75": 66.43738555908203
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.6812408316595568,
+        "40": 0.7222538012229693,
+        "60": 0.7509416681037308,
+        "75": 0.7146620329760618
+      },
+      "proxy_mae": 8.77479600906372,
+      "span20to75": 52.314048767089844,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 19.269969940185547,
+        "40": 32.81096649169922,
+        "60": 53.9294548034668,
+        "75": 64.79725646972656
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4849694861989664,
+        "40": 0.6435559981565993,
+        "60": 0.49250708594492504,
+        "75": 0.3422314246168713
+      },
+      "proxy_mae": 6.048088073730469,
+      "span20to75": 45.527286529541016,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 19.537242889404297,
+        "40": 33.22549057006836,
+        "60": 53.985809326171875,
+        "75": 65.42511749267578
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4731146009434741,
+        "40": 0.6345106884356997,
+        "60": 0.48399113137051086,
+        "75": 0.34864015528834624
+      },
+      "proxy_mae": 5.706584930419922,
+      "span20to75": 45.887874603271484,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 16.171886444091797,
+        "40": 27.248538970947266,
+        "60": 44.684654235839844,
+        "75": 60.47616195678711
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.44357321928006077,
+        "40": 0.5539724530663831,
+        "60": 0.6554090064947169,
+        "75": 0.44052377725892355
+      },
+      "proxy_mae": 11.604689598083496,
+      "span20to75": 44.30427551269531,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 19.514888763427734,
+        "40": 28.534442901611328,
+        "60": 43.872314453125,
+        "75": 61.73536682128906
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4705989298516699,
+        "40": 0.5772509948262851,
+        "60": 0.6554201561523596,
+        "75": 0.5408774115477788
+      },
+      "proxy_mae": 10.335746765136719,
+      "span20to75": 42.22047805786133,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 6.514011383056641,
+        "40": 17.92367172241211,
+        "60": 70.61494445800781,
+        "75": 85.25018310546875
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.347839414688908,
+        "40": 0.4852793413440894,
+        "60": 0.6583011457254335,
+        "75": 0.6001712001509072
+      },
+      "proxy_mae": 14.106861114501953,
+      "span20to75": 78.73617172241211,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 6.696380615234375,
+        "40": 19.538986206054688,
+        "60": 70.8473892211914,
+        "75": 85.06359100341797
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.34628639892404567,
+        "40": 0.4889846827395342,
+        "60": 0.6557391810271785,
+        "75": 0.6134884337022991
+      },
+      "proxy_mae": 13.668903350830078,
+      "span20to75": 78.3672103881836,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 6.2424774169921875,
+        "40": 9.986827850341797,
+        "60": 55.06486892700195,
+        "75": 73.95313262939453
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.35210362270342854,
+        "40": 0.43965056585562007,
+        "60": 0.6096053908890343,
+        "75": 0.651918571684893
+      },
+      "proxy_mae": 12.438173294067383,
+      "span20to75": 67.71065521240234,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 10.371772766113281,
+        "40": 36.90161895751953,
+        "60": 61.25316619873047,
+        "75": 74.24305725097656
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.455641672379997,
+        "40": 0.5637914064535361,
+        "60": 0.6362022245155082,
+        "75": 0.6510182673177705
+      },
+      "proxy_mae": 3.6841793060302734,
+      "span20to75": 63.87128448486328,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 11.846603393554688,
+        "40": 42.08050537109375,
+        "60": 63.75261306762695,
+        "75": 79.67044830322266
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.3095895392765452,
+        "40": 0.4062238006161357,
+        "60": 0.5746823046754926,
+        "75": 0.5672953423056306
+      },
+      "proxy_mae": 4.664240837097168,
+      "span20to75": 67.82384490966797,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "old_layer_attributes",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 14.388065338134766,
+        "40": 42.822998046875,
+        "60": 62.84332275390625,
+        "75": 78.92808532714844
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.2905826840676522,
+        "40": 0.4229023319623247,
+        "60": 0.5788056768638308,
+        "75": 0.5953780548457288
+      },
+      "proxy_mae": 3.8015851974487305,
+      "span20to75": 64.54001998901367,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "ldl_layers",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 9.184677124023438,
+        "40": 23.113475799560547,
+        "60": 47.889442443847656,
+        "75": 65.77826690673828
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.27203859357409377,
+        "40": 0.2786720006995861,
+        "60": 0.42699731983345024,
+        "75": 0.5851515044953092
+      },
+      "proxy_mae": 12.25853443145752,
+      "span20to75": 56.593589782714844,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "ldl_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 26.609661102294922,
+        "40": 35.03468322753906,
+        "60": 48.871028900146484,
+        "75": 66.13885498046875
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.2168641631056562,
+        "40": 0.33857837696355236,
+        "60": 0.4948973805336179,
+        "75": 0.57727273173595
+      },
+      "proxy_mae": 7.891273498535156,
+      "span20to75": 39.52919387817383,
+      "missing_faces": 0
+    }
+  ],
+  "primary_portraits": [
+    "ffhq_28002",
+    "ffhq_01974",
+    "ffhq_06532",
+    "ffhq_08951"
+  ],
+  "diagnostic_models": {
+    "mivolo": {
+      "sha256": "2db5e05be33b3f120518a86f29a4a65eb0a01c2967219b8787a7dead9b796951",
+      "source": "https://huggingface.co/Sam-Apostel/mivolo-v2-age-onnx/tree/8eb4cd8f5dd4bd28df2c9a43b24bc54d6d139d36",
+      "used_for_training": false
+    },
+    "sface": {
+      "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+      "used_for_training_loss": false,
+      "used_for_data_exclusion": true
+    },
+    "yunet": {
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    }
+  },
+  "base_models": [
+    {
+      "name": "e4e_ffhq_encode.pt",
+      "bytes": 1201649680,
+      "sha256": "2ace1d9a8c05c10a399bcd500b8dda118f759ff1aac89dbdab7435f2136a0999",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/e4e_ffhq_encode.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "sfe_editor_light.pt",
+      "bytes": 649325957,
+      "sha256": "ced3e79813ec6ff1418404576cc43e3c92849ab124ec87cd72be42dcb25311ea",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/sfe_editor_light.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "stylegan2-ffhq-config-f.pt",
+      "bytes": 381462551,
+      "sha256": "bae494ef77e32a9cd1792a81a3c167692a0e64f6bcd8b06592ff42917e2ed46e",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/stylegan2-ffhq-config-f.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    }
+  ],
+  "sfe_role": "Only runtime wrapper/weights loaded; no SFE forward/features used. e4e inversion and StyleGAN2 decoding produce outputs.",
+  "checkpoints": {
+    "continuous_age_head.pt": {
+      "bytes": 669888,
+      "sha256": "2438c5ab8121448809d34e60a044cf82e42abb91a438cd49d13ac967cbf1a425",
+      "distribution": "local research checkpoint, not released or promoted"
+    },
+    "ldl_layers.pt": {
+      "bytes": 307429,
+      "sha256": "5cd49f048ba0cdcec31e914961822087d1736ffed663ce63cc8925ffe70f323a",
+      "distribution": "local research checkpoint, not released or promoted"
+    },
+    "ldl_direction.pt": {
+      "bytes": 603730,
+      "sha256": "179743fae279deb845b0b8d9b7f9b81230729912536b11b2f18339a533eced2b",
+      "distribution": "local research checkpoint, not released or promoted"
+    }
+  },
+  "source_sha256": {
+    "integration/e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "integration/quality/e4e_supervision_study.py": "5eab54ad1bc8d4efec5816c259cc1a126c6013a2cb55f1434705157a19c2b24a",
+    "integration/quality/run_e4e_supervision.sh": "ae3f8dfc50f8c00cbb46aec969882d46783a3c5ddca5283fda9d45182eb40966",
+    "integration/quality/prepare_aaf_age_supervision.py": "af10e7c90a88686ae1094eced2b7c841d7c86cf0794eb93c628bcd3cf44385a9",
+    "integration/quality/regroup_aaf_age_supervision.py": "4d81c044690c67ac3ef7f42d68723c7f47241dc75d2954a4959c0e2f019a7190",
+    "integration/quality/summarize_e4e_supervision.py": "35326d6e8fa0e0cb2986c51cb8edf860d7e2ac6df6e174f0328da49e083ddc17",
+    "integration/quality/assess_e4e_controller.py": "f7899cd25b7102f615fb9590f30eaecc0ddbf620e062b7af97f49add9b904196",
+    "integration/quality/e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "integration/e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b"
+  },
+  "assessment_code": {
+    "path": "integration/quality/assess_e4e_controller.py",
+    "sha256": "f7899cd25b7102f615fb9590f30eaecc0ddbf620e062b7af97f49add9b904196",
+    "follow": true,
+    "reused_cache_sha256": "63319fdc8bc63ecd1f01e77ed38ab3a9c6438546c9199b4482755653a37e937a"
+  },
+  "verification": {
+    "pngs_sha256_decoded_native1024": 452,
+    "missing_faces": 0,
+    "same_anchor_count": 76,
+    "same_anchor_all_exact": true,
+    "prior_baseline_count": 113,
+    "prior_baseline_all_pixels_exact": true,
+    "preflight": {
+      "stylespace_zero_exact": true,
+      "old_baseline_maximum": 0.0,
+      "old_baseline_mean": 0.0,
+      "paired_initial_outputs_exact": true
+    },
+    "backward": {
+      "ldl_layers": {
+        "finite": true,
+        "gradient_abs_sum": 261.0998460650444,
+        "frozen_gradients": false
+      },
+      "ldl_direction": {
+        "finite": true,
+        "gradient_abs_sum": 262.2437726855278,
+        "frozen_gradients": false
+      }
+    },
+    "frozen": {
+      "before": "ab95bf079c8d45388891c27dcf36e270b7ccfeb665fbe7aeff4f011c0db10437",
+      "after": "ab95bf079c8d45388891c27dcf36e270b7ccfeb665fbe7aeff4f011c0db10437",
+      "equal": true
+    },
+    "runtime_source_current_equals_executed": {
+      "integration/e4e_conditional_editor.py": true,
+      "integration/quality/e4e_supervision_study.py": true,
+      "integration/quality/run_e4e_supervision.sh": true,
+      "integration/quality/e4e_controller_study.py": true,
+      "integration/e4e_age_controller.py": true
+    }
+  },
+  "timings": {
+    "worker_total_seconds": 696.8144869878888,
+    "peak_torch_allocated_bytes": 5976660992,
+    "warm_decode_mean_seconds": {
+      "old_layer": 0.03765729371359391,
+      "old_layer_attributes": 0.037991397709181876,
+      "ldl_layers": 0.037976962176308166,
+      "ldl_direction": 0.03849575353736898
+    },
+    "note": "Worker total includes model/data checks, feature extraction, cache, fitting, training, generation and file saves; excludes earlier CPU preparation, platform queue and independent CPU scoring. Warm decode only: no inversion/preparation/PNG/network; no online API timing this study."
+  },
+  "local_artifact_sha256": {
+    "experiment.json": "f7fdb667779b5ed6cde83fe74c6bbfb34b37d7f30f9c3948f5b792d2222c1181",
+    "evaluation/report.json": "a5ab02be10fc95502f5cd0e852622c35d1924064776ca6f46d017b7dff8c761f",
+    "assessment.json": "c7857e49c00fc6e3d5af364531e300f9e8e9c718391fc66f64c931e3d302952a",
+    "numeric-screen.json": "403b1dc56b47a88c5a0084ed548f61fd374bc1c7d48c65fc2803f12ce2e9039d",
+    "decision.json": "d5a8deded0a7013b45575ded22fb1180e15564ae0f2a026d2a2051b35994c49e",
+    "worker.log": "89e47b9ebe43fefb242eb021115b2348237e9de058d0f47e807cca90aa76663e",
+    "assessment.log": "7356875ff9b8e632e4a6eb8d9e21e795ec7b75355e82345168767e18c7add336"
+  },
+  "decision": {
+    "date": "2026-11-29",
+    "run": "e4e-supervised-direction-20261129-054417",
+    "promoted": false,
+    "production_changed": false,
+    "new_recommended_gallery": false,
+    "reason": "Conditional direction improves the predefined older-source-to-adult proxy subgroup, but high-target age regression exceeds the preregistered limit and native adult-stage/attribute review fails.",
+    "numeric_screen": "numeric-screen.json",
+    "visual_review": {
+      "portraits": 7,
+      "scope": "Diagnostic selected trajectories, four routes, plus native crops for64376; not exhaustive19-person human scoring.",
+      "reviews": [
+        {
+          "name": "ffhq_67140",
+          "finding": "30/40 remain implausibly childlike with gray hair; direction does not resolve adult-stage failure."
+        },
+        {
+          "name": "ffhq_60764",
+          "finding": "Direction improves adult structure relative to ldl_layers, but20 remains childlike and gray hair/age mismatch persists."
+        },
+        {
+          "name": "ffhq_06532",
+          "finding": "40 more mature than old route,20 clearly childlike. Independent estimate36.9 for40 cannot substitute for visual acceptance."
+        },
+        {
+          "name": "ffhq_64376",
+          "finding": "Visible adult aging trajectory; native60/75 eye/nose/skin crops still show regular fine wrinkles and smoothing; texture improvement unproven."
+        },
+        {
+          "name": "ffhq_02181",
+          "finding": "Some source structure retained at high targets, but20/40 differentiation and natural target-age credibility remain limited."
+        },
+        {
+          "name": "ffhq_65817",
+          "finding": "Source glasses still lost at60/75 with direction; sparse attribute channels insufficient."
+        },
+        {
+          "name": "ffhq_01974",
+          "finding": "Direction preserves visible glasses at75 in this example; does not generalize to other glasses source."
+        }
+      ],
+      "uses_restoration_or_blending": false
+    },
+    "next": "Isolate source-anchor change from age-supervision change under the exact prior anchor before spending on larger/longer conditional editors.",
+    "reserve_images_opened": 0,
+    "checkpoints_local_only": [
+      "continuous_age_head.pt",
+      "ldl_layers.pt",
+      "ldl_direction.pt"
+    ]
+  },
+  "limitations": [
+    "AAF publisher labels are not verified chronological ages, and low-resolution/age-label domain shifts remain.",
+    "41 reserve images remain unopened. AAF-vs-reserve cross-dataset identity exclusion cannot be verified from existing metadata; no future identity-blind claim without audit.",
+    "Source W+ inversion, fixed generator prior, sparse attribute channels and a frozen feature extractor can remain limiting.",
+    "Positive layer coefficients do not guarantee age monotonicity after an additional conditional direction.",
+    "Small development/controller-validation sample; FFHQ may overlap generator pretraining. Not population-wide or chronological-age evaluation.",
+    "Same requested targets do not hold attained age/strength constant. Improved identity proxies can partly reflect weaker aging.",
+    "Age-head overall AAF improvement is0.50027 years, barely passing its preregistered gate. Cached-feature fit time is not total training time.",
+    "Head/loss/anchor/attribute changes are bundled in ldl_layers versus old_layer; only the two newly trained arms isolate added conditional direction.",
+    "SFace is used for source exclusion as well as diagnostic identity. Source grouping is heuristic, with unresolved AAF versus reserve identity overlap.",
+    "No images, face embeddings, W+ codes, private photos or AAF data are included in this public evidence. Checkpoints remain local."
+  ]
+}

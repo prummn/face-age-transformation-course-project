@@ -163,7 +163,10 @@ def submit(run):
     j,c=client();active=j.list_jobs(c,j.models.ListJobsReq(Project='fdj-infra',ZoneId='cn-shanghai-a',JobNames='face-age',Self=True,Limit=100,Phases='Pending,Running,Inqueue,Starting,Stopping'))
     if active.Items:raise RuntimeError('One-card limit: existing face-age allocation')
     name='face-age-'+run.name
-    payload=dict(Name=name,Project='fdj-infra',ZoneId='cn-shanghai-a',QuotaGroup='fdj_gpu_taskpool',Priority='3',UsePrivateMachine=False,AutoDeleteDuration='168h',TaskSpecs={'train':dict(Command=['bash',str(run/'source/run_e4e_controller.sh'),str(ROOT),str(run)],Env={},Image=IMAGE,Replicas=1,CPU='4',Memory='48Gi',GPU='1',Internet=False,MaxRunningDuration='35m',MaxWaitDuration='10m',RestartPolicy='Never',MountGPFS='gpfs://gpfs2/haobinzhang:/root')})
+    exp=json.loads((run/'experiment.json').read_text())
+    launcher=exp.get('worker_launcher','run_e4e_controller.sh')
+    if Path(launcher).name!=launcher:raise ValueError('Launcher must be a basename')
+    payload=dict(Name=name,Project='fdj-infra',ZoneId='cn-shanghai-a',QuotaGroup='fdj_gpu_taskpool',Priority='3',UsePrivateMachine=False,AutoDeleteDuration='168h',TaskSpecs={'train':dict(Command=['bash',str(run/'source'/launcher),str(ROOT),str(run)],Env={},Image=IMAGE,Replicas=1,CPU='4',Memory='48Gi',GPU='1',Internet=False,MaxRunningDuration='35m',MaxWaitDuration='10m',RestartPolicy='Never',MountGPFS='gpfs://gpfs2/haobinzhang:/root')})
     write_json(run/'request.json',payload)
     request=payload|{'TaskSpecs':{k:j.models.CreateJobReqTaskSpec(**v) for k,v in payload['TaskSpecs'].items()}}
     try:result=j.create_job(c,j.models.CreateJobReq(**request))
