@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/RameenAbdal/StyleFlow",
+  "revision": "53a8c54c7f93fc97e1a8dc5893947e4c9df77d58",
+  "license": "CC BY-NC-SA 4.0; academic research only (upstream README)",
+  "assets": [
+    {
+      "path": "flow_weight/modellarge10k.pt",
+      "bytes": 6783940,
+      "sha256": "fe11583a6181540eb687f3abd1559566c2aec481c864b4b098b45945070d2ffc",
+      "git_blob": "94fd23b8d3e51d1921309694bc51ee9ead122961",
+      "url": "https://raw.githubusercontent.com/RameenAbdal/StyleFlow/53a8c54c7f93fc97e1a8dc5893947e4c9df77d58/flow_weight/modellarge10k.pt"
+    },
+    {
+      "path": "data/sg2latents.pickle",
+      "bytes": 36906626,
+      "sha256": "2319697eea1cf2841ccacc46ba1ac6d0ba9a17f6612a432e4a2bc31e7be4a563",
+      "git_blob": "65a9c9f49e228e149a7ce3a09a5afcfa489a7670",
+      "url": "https://raw.githubusercontent.com/RameenAbdal/StyleFlow/53a8c54c7f93fc97e1a8dc5893947e4c9df77d58/data/sg2latents.pickle"
+    },
+    {
+      "path": "data/attributes.npy",
+      "bytes": 64128,
+      "sha256": "6b144bcea7df2f8af27f602cb54e60fdb9fab567cc87c3544c81dff530026bed",
+      "git_blob": "418b3719cea50dcbf2ad668cb8cca1e2bfc68c5c",
+      "url": "https://raw.githubusercontent.com/RameenAbdal/StyleFlow/53a8c54c7f93fc97e1a8dc5893947e4c9df77d58/data/attributes.npy"
+    },
+    {
+      "path": "data/light.npy",
+      "bytes": 36128,
+      "sha256": "cfe21f120329fdf4caa028ef30e0621149da28da300a2a54021d570352b89b3c",
+      "git_blob": "155e0aae4ca4227cd17ada259549a1d4dac23be0",
+      "url": "https://raw.githubusercontent.com/RameenAbdal/StyleFlow/53a8c54c7f93fc97e1a8dc5893947e4c9df77d58/data/light.npy"
+    }
+  ],
+  "paper": "https://doi.org/10.1145/3447648",
+  "status": "Internal compatibility experiment, not a recommended live model.",
+  "hash_source": "Local SHA256 plus Git blob identity at pinned upstream revision; no separately published SHA256 claim."
+}
