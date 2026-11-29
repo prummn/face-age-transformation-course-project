@@ -80,6 +80,8 @@ def recorded_job(job, ctx, job_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['start', 'status', 'stop', 'gateway'])
+    parser.add_argument('--engine', choices=['sam','e4e_minus12'], default='sam',
+                        help='Explicit preview engine; e4e uses strength rather than target age')
     parser.add_argument('--quality', choices=['original', 'anchor', 'constrained', 'texture', 'texture_robust', 'original_delta'], default='original',
                         help='Explicit opt-in to slower per-photo W+ optimization; original weights stay unchanged')
     parser.add_argument('--max-running-duration', default='24h',
@@ -130,6 +132,8 @@ def main():
                     time.sleep(2)
                     result = recorded_job(job, ctx, state['job_id'])
             if result.Phase in ['Running', 'Pending', 'Inqueue', 'Starting']:
+                if state.get('engine', 'sam') != args.engine:
+                    raise RuntimeError('Active demo uses a different engine; stop it before changing engines')
                 if state.get('quality', 'original') != args.quality:
                     raise RuntimeError('Active demo uses a different quality profile; stop it before changing profiles')
                 if state.get('stable_numerics', False) != args.stable_numerics:
@@ -144,14 +148,21 @@ def main():
             if active.Items:
                 names = ', '.join(f'{x.Name} ({x.JobId}, {x.Phase})' for x in active.Items)
                 raise RuntimeError('One-card limit: wait for these face-age tasks to finish: ' + names)
+            asset_checks = None
+            if args.engine == 'e4e_minus12':
+                from e4e_live import verify_assets
+                print('Verifying reused e4e weights and runtime before GPU allocation', flush=True)
+                asset_checks = verify_assets()
             stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
             run_dir = DEPLOY / 'runs' / stamp
             run_dir.mkdir(parents=True)
+            if asset_checks is not None:
+                save(run_dir/'e4e-assets.json', asset_checks)
             name = 'face-age-demo-' + stamp
             command = shlex.join(['bash', str(ROOT / 'integration/run_yicloud_worker.sh'), str(ROOT), str(run_dir)])
             payload = dict(Name=name, Project='fdj-infra', ZoneId='cn-shanghai-a',
                 QuotaGroup='fdj_gpu_taskpool', Priority='3', UsePrivateMachine=False, AutoDeleteDuration='168h',
-                TaskSpecs={'inference':dict(Command=['bash','-c',command], Env={'FACE_AGE_QUALITY':args.quality,'FACE_AGE_STABLE_NUMERICS':'1' if args.stable_numerics else '0'}, Image=IMAGE,
+                TaskSpecs={'inference':dict(Command=['bash','-c',command], Env={'FACE_AGE_ENGINE':args.engine,'FACE_AGE_QUALITY':args.quality,'FACE_AGE_STABLE_NUMERICS':'1' if args.stable_numerics else '0'}, Image=IMAGE,
                     Replicas=1, CPU='4', Memory='32Gi', GPU='1', Internet=False,
                     MaxRunningDuration=args.max_running_duration, MaxWaitDuration='10m', RestartPolicy='Never',
                     MountGPFS='gpfs://gpfs2/haobinzhang:/root')})
@@ -169,7 +180,7 @@ def main():
             state = dict(job_id=result.JobId, name=name, run_dir=str(run_dir), image=IMAGE,
                          code_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
                          submitted_at=datetime.now(timezone.utc).isoformat(), max_running_duration=args.max_running_duration,
-                         quality=args.quality, stable_numerics=args.stable_numerics)
+                         quality=args.quality, engine=args.engine, stable_numerics=args.stable_numerics)
             save(run_dir / 'receipt.json', state)
             save(STATE, state)
             print('Submitted dedicated GPU job', result.JobId)

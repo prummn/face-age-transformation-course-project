@@ -42,8 +42,8 @@ function renderMirrorFrame(){
  host.classList.toggle('camera-reflection',S.source==='camera'&&S.facing==='user');
  const age=Number.isFinite(S.age)?S.age:null,source=S.ageInfo?.source;
  const reference=age===null?'当前年龄未设置':source==='model'?`参考估龄约 ${age} 岁`:source==='demo'?`演示占位 ${age} 岁`:`当前 ${age} 岁（手动）`;
- $('#mirrorAge').textContent=page.t===null?'此刻':`目标 ${page.t} 岁`;
- $('#mirrorAgeReference').textContent=reference+' · 年龄外观模拟';
+ $('#mirrorAge').textContent=page.t===null?'此刻':targetLabel(page.t);
+ $('#mirrorAgeReference').textContent=reference+(strengthMode()?' · e4e · 强度不是指定年龄':' · 年龄外观模拟');
  if(S.source==='camera'&&S.stream){
   if(mirrorFrameIndex!==S.pageIndex){previousTarget=liveTarget;liveTarget=page.t;changedAt=performance.now();}
   mirrorFrameIndex=S.pageIndex;$('#mirrorNext').style.opacity=0;

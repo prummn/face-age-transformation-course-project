@@ -1,0 +1,258 @@
+{
+  "date": "2026-11-29",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "source_base_commit": "c1ce0959222a771c829004a66e4d461990333599",
+  "run": "20261129-105745",
+  "job_id": "j-1795949866-128299",
+  "engine": "e4e / StyleGAN2",
+  "recipe": "projected-e4e-minus12",
+  "explicit_preview": true,
+  "sam_default_changed": false,
+  "training": false,
+  "gpu": 1,
+  "replicas": 1,
+  "max_running_duration": "1h",
+  "source_sha256": {
+    "integration/backend.py": "9301360f74072d1c2878e4aeebb9cd39a076a0d7edcdba90c90d5ab91c4caf69",
+    "integration/e4e_live.py": "9fd9e1de5a1ce813f1ae96220eaf15691979a00f35c281c272133edc11e1c884",
+    "integration/deploy_yicloud.py": "df841d67ae0fb2846567e31c62bd2c2f90c46b619d740256657bf50840a364d9",
+    "integration/run_yicloud_worker.sh": "d73638cfc4ada28e875507a1b71f14a54281b448788883b469864cb51a2a6b98",
+    "原型/age-api.js": "645c1cbb5a82feea701ff879eeb3138f215bb56579d6720c12701b2fbca67be2",
+    "原型/age-mirror.js": "6d757277192315eedac634b2d4127d27be611b8a24bb92bca8994040561b9521",
+    "原型/人脸年龄变换原型_v5.html": "73a74c84c4c25af7364891135c649ab525b3b2bebd600a783769e685eda310bc",
+    "integration/verify_e4e_live.py": "494d7163b7960a9a3f3f6aa081920af590b3aee75b273fae4b085c9d413a8db3"
+  },
+  "verified_assets": {
+    "deployment/gan-models/stylefeatureeditor/e4e_ffhq_encode.pt": "2ace1d9a8c05c10a399bcd500b8dda118f759ff1aac89dbdab7435f2136a0999",
+    "deployment/gan-models/stylefeatureeditor/sfe_editor_light.pt": "ced3e79813ec6ff1418404576cc43e3c92849ab124ec87cd72be42dcb25311ea",
+    "deployment/gan-models/stylefeatureeditor/stylegan2-ffhq-config-f.pt": "bae494ef77e32a9cd1792a81a3c167692a0e64f6bcd8b06592ff42917e2ed46e",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/eyeglasses.npy": "227c8edae45f8cf06a0578e8422ef2dc59de6fb741d55280746a63fd40d2936c",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/reference_filter.py": "c2cad790d29a6ed4e18913186195ec6fb4246633b6f05d22b6bbd0625efb2ade",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/LICENSE": "8e56d0978e2f499d0b7f2741f452c8cc94658cb530dcb6916e6e90b13629e43d",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/STYLEGANEX_LICENSE.md": "c5cdad6be69f31800b6e6c1a19869f2cad0eebaa3cfb12f1f20acb8e063ab77d",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/inference_only.py": "3336321812758018637827367b17e41a26c4c49199c13680be4074dda37d37c0",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/official_latent_editor.txt": "48832e493cc5b5be3f7f406392237a4824cf101be58af3026f664819dddf14ca",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/official_model_utils.txt": "115a7e2367e894457d4563b326caf2f7139122faecab86f78da0144aaf442765",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/stylespace.py": "749714e0fa798c6cf2308352ea18dbe98931c497c487d2b5e19be40d923aa503",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/age.pt": "50074516b1629707d89b5e43d6b8abd1792212fa3b961a87a11323d6a5222ae0",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/model.py": "937e9e6620f32e922f9b1115b3b7d4799eeae275f5b94f52a99f353143d55881",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/encoders/model_irse.py": "6c3445d4bd9596b074a6259cf122e786edaa67710a199ee294d885e9ba0f23ba",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/encoders/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/encoders/psp_encoders.py": "fafebaff1cc617495bdcfeea1868095c2ed038bcb822482b5e18b233c0476640",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/encoders/feature_resnet.py": "c44517629b0777b194841df88ac9512f823790ffcb16cf8865b1caf5ea00c876",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/encoders/helpers.py": "11668dc8e7fe500668a511bdaefc22d788efdc912b15b1a3ee5ee5ff933764e6",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/upfirdn2d_kernel.cu": "b1dd3b18c7732cbbe8f0a23f1e62ea6cc657366d45bb884d16b8e744239d3e26",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/upfirdn2d.py": "01a8fdd3a615ce2504e34ba5d7005c31b08bfe7367a5fc5ea6cfd4cb62426acf",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/__init__.py": "d3bdebb6b1ea35ab8e7dd14af32919f11ae630ab9154d4c84f839397b98b2bf6",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/fused_act.py": "58f52e84832f96aab487d63daa295c010113cbda59149912f9a2b2f1b1e43e7b",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/fused_bias_act.cpp": "7a71b629f1c0e5ff1076410082d318390b56dad1ec8455501bd6fa15869351d8",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/upfirdn2d.cpp": "3893aa4137b1e565e74997d72f49cbdf2860ed12a435f142e119c653224c8a88",
+    "deployment/training-runs/e4e-glasses-20261128-074728/upstream/models/psp/stylegan2/op/fused_bias_act_kernel.cu": "bd58d9c2eaf85aa1e12cb8bd6d6ee14e19d13303d2e8eae9a0e25efeb4441cad",
+    "deployment/model-files/face-age/models/faceattr/convnext_t_fairface.pt": "fa5045966c9033df842096c8143885ad43ac8af23e4cdc2cc529743940e48fd3",
+    "deployment/model-files/face-age/models/yunet/face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+  },
+  "native_trajectory_parity": {
+    "checks": [
+      {
+        "scale": 0,
+        "maximum": 1.0,
+        "mean": 0.00010236104329427083
+      },
+      {
+        "scale": 7.5,
+        "maximum": 1.0,
+        "mean": 0.00010426839192708333
+      }
+    ],
+    "exact": false,
+    "note": "CPU/CUDA tolerance; no upload/alignment parity claim"
+  },
+  "api": {
+    "health": {
+      "ready": true,
+      "engine": "e4e / StyleGAN2",
+      "device": "NVIDIA H200",
+      "model": "projected-e4e-minus12 (strength control; no age compensation)",
+      "native_size": 1024,
+      "version": "1.4.0",
+      "status": "ready",
+      "detail": null,
+      "active_sessions": 0,
+      "session_ttl_seconds": 1800,
+      "numerics": "stable",
+      "control": {
+        "kind": "strength",
+        "min": -10,
+        "max": 10,
+        "defaults": [
+          -10,
+          -5,
+          0,
+          2.5,
+          5,
+          7.5,
+          10
+        ],
+        "target_age_supported": false
+      },
+      "features": {
+        "source_color_preservation": true,
+        "raw_model_output": true
+      }
+    },
+    "photo": "ffhq_64376 (KRWonders; CC BY2.0)",
+    "prepare_seconds": 0.5827271402813494,
+    "reference_age": {
+      "age": 25,
+      "source": "model",
+      "model": "FairFace",
+      "regression": null,
+      "probabilities": null
+    },
+    "outputs": [
+      {
+        "scale": -10,
+        "request_seconds": 0.9288013190962374,
+        "model_seconds": 0.089,
+        "raw_sha256": "5b8e65578da2307cc71aa91f280b9644dbba35c7d5ea02435183aabb72e9856d",
+        "color_sha256": "5b8e65578da2307cc71aa91f280b9644dbba35c7d5ea02435183aabb72e9856d"
+      },
+      {
+        "scale": -5,
+        "request_seconds": 0.8030521771870553,
+        "model_seconds": 0.039,
+        "raw_sha256": "65e6c8a587140c0aa03f35a9b760f531d8adc1a336b6136c7ed6434d92278f4d",
+        "color_sha256": "65e6c8a587140c0aa03f35a9b760f531d8adc1a336b6136c7ed6434d92278f4d"
+      },
+      {
+        "scale": 0,
+        "request_seconds": 0.8048556647263467,
+        "model_seconds": 0.039,
+        "raw_sha256": "db0052d2ae6d408c29b60ce9e8c179e6709bbf0c5a19e8aa3047cc906d5c27ba",
+        "color_sha256": "db0052d2ae6d408c29b60ce9e8c179e6709bbf0c5a19e8aa3047cc906d5c27ba"
+      },
+      {
+        "scale": 2.5,
+        "request_seconds": 0.8043631357140839,
+        "model_seconds": 0.039,
+        "raw_sha256": "d1b298c9a5a03b7a6c5571b35ec1ef36d36a9b36a1b3aceb3b2c4b4361aebadf",
+        "color_sha256": "d1b298c9a5a03b7a6c5571b35ec1ef36d36a9b36a1b3aceb3b2c4b4361aebadf"
+      },
+      {
+        "scale": 5,
+        "request_seconds": 0.8041535560041666,
+        "model_seconds": 0.039,
+        "raw_sha256": "36abb234f7dd06d1a4e446ad0090fd282f747d9ae4756d25240c8a15bd9d2aea",
+        "color_sha256": "36abb234f7dd06d1a4e446ad0090fd282f747d9ae4756d25240c8a15bd9d2aea"
+      },
+      {
+        "scale": 7.5,
+        "request_seconds": 0.7789153498597443,
+        "model_seconds": 0.039,
+        "raw_sha256": "2fa3d50ba59ae7805af972e3195ea328b93b10cb643ef2d7fa84d52f5b985c72",
+        "color_sha256": "2fa3d50ba59ae7805af972e3195ea328b93b10cb643ef2d7fa84d52f5b985c72"
+      },
+      {
+        "scale": 10,
+        "request_seconds": 0.7595174321904778,
+        "model_seconds": 0.038,
+        "raw_sha256": "af35706788c058de2971cab3cec31fc98681247f43f5559b475d1fc481bec31f",
+        "color_sha256": "af35706788c058de2971cab3cec31fc98681247f43f5559b475d1fc481bec31f"
+      }
+    ],
+    "invalid_controls_rejected": [
+      {
+        "target_age": 75
+      },
+      {
+        "target_scale": 11
+      },
+      {
+        "target_scale": 2.5,
+        "target_age": 40
+      },
+      {
+        "target_scale": 0,
+        "enhance": true
+      }
+    ],
+    "deleted_session_status": 410,
+    "inflight_delete_statuses": [
+      410,
+      410,
+      410
+    ],
+    "passed": true
+  },
+  "browser": {
+    "passed": true,
+    "state": {
+      "mode": "mirror",
+      "targets": [
+        -10,
+        -5,
+        0,
+        2.5,
+        5,
+        7.5,
+        10
+      ],
+      "pages": 8,
+      "model": "projected-e4e-minus12 (strength control; no age compensation)",
+      "playing": true,
+      "raw": "raw"
+    },
+    "carousel": true,
+    "compare": true,
+    "color_toggle": true,
+    "native_download": [
+      1024,
+      1024
+    ],
+    "mobile_width": 390,
+    "clear": true,
+    "errors": []
+  },
+  "camera": {
+    "passed": true,
+    "state": {
+      "source": "camera",
+      "stream": true,
+      "mode": "mirror",
+      "targets": [
+        -10,
+        -5,
+        0,
+        2.5,
+        5,
+        7.5,
+        10
+      ],
+      "pages": 8,
+      "playing": true,
+      "reflection": true
+    },
+    "input": "Prerecorded FFHQ64376 public portrait as camera; real detection, alignment and e4e inference. Not a physical webcam test or head-motion accuracy validation.",
+    "clear_stops_stream_and_session": true,
+    "errors": []
+  },
+  "initial_browser_failure": "Unset raw-view default was found, initialized during new e4e photo preparation, and final browser checks passed.",
+  "artifact_sha256": {
+    "e4e-assets.json": "7312c622bbae0f4aa016323d66252b9e84bfbcd8829710fee4b5b5969a2a6193",
+    "e4e-parity.json": "b7b8d9155e9f2f445ca054f4a7a4a48af35babc41f8e0484a7d0277faba583dd",
+    "device.json": "0ffbb7ae889dc317c48612886df0483a047cd91977695f0962bed7cc059dec3b",
+    "serving-source-sha256.json": "0244871b7f6d321a7b77810ce1bca108fe46415dbdc394484e39d15822f987b7",
+    "acceptance/api.json": "d973ad1211153db318ba3c905162c1dd6a8df986824db7caa6b91e843a789ebc",
+    "acceptance/browser.json": "6e90761574ff39624412c4aff0d6264efe68583335c372c1b62d3953bb0c80f1",
+    "acceptance/camera.json": "df9918fabd04f889c96cb15299164d4c751e7fc64864eecb141f14d738645678"
+  },
+  "limitations": [
+    "Editing strength is not target age.",
+    "Camera input is a prerecorded public photo; physical webcam permission, lighting and motion accuracy need user trial.",
+    "Native parity checks use an already aligned reference; uploaded/camera re-alignment is a distinct input.",
+    "Earlier selected quality baseline still has identity, glasses, beard and elderly-young-stage failures."
+  ]
+}

@@ -27,10 +27,13 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 VERSION = "1.4.0"
 QUALITY_PROFILE = os.environ.get("FACE_AGE_QUALITY", "original")
+ENGINE_PROFILE = os.environ.get("FACE_AGE_ENGINE", "sam")
+if ENGINE_PROFILE not in ("sam", "e4e_minus12"):
+    raise ValueError("Unknown FACE_AGE_ENGINE")
 if os.environ.get("FACE_AGE_STABLE_NUMERICS") == "1":
     # Must be configured before the first CUDA BLAS operation in model loading.
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -45,6 +48,9 @@ MAX_PIXELS = 24_000_000
 SESSION_TTL = 30 * 60
 MAX_SESSIONS = 8
 ENGINE_NAME = "SAM / StyleGAN2"
+if ENGINE_PROFILE == "e4e_minus12":
+    ENGINE_NAME = "e4e / StyleGAN2"
+    MODEL_NAME = "projected-e4e-minus12 (strength control; no age compensation)"
 LOG = logging.getLogger("face_age_api")
 
 
@@ -64,10 +70,20 @@ class PrepareRequest(BaseModel):
 
 class TransformRequest(BaseModel):
     session_id: str = Field(min_length=16, max_length=128)
-    target_age: int = Field(ge=5, le=90, strict=True)
+    target_age: Optional[int] = Field(default=None, ge=5, le=90, strict=True)
+    target_scale: Optional[float] = Field(default=None, ge=-10, le=10, allow_inf_nan=False)
     request_id: Optional[str | int] = None
     enhance: bool = False
     preserve_color: bool = True
+
+    @model_validator(mode="after")
+    def require_matching_control(self):
+        if ENGINE_PROFILE == "e4e_minus12":
+            if self.target_scale is None or self.target_age is not None or self.enhance:
+                raise ValueError("e4e requires target_scale and native output; target_age is unsupported")
+        elif self.target_age is None or self.target_scale is not None:
+            raise ValueError("SAM requires target_age; target_scale is unsupported")
+        return self
 
 
 @dataclass
@@ -412,7 +428,13 @@ class SamePersonEngine:
 
 
 store = SessionStore()
-engine = SamePersonEngine()
+if ENGINE_PROFILE == "e4e_minus12":
+    from e4e_live import E4ELiveMixin
+    class E4ELiveEngine(E4ELiveMixin, SamePersonEngine):
+        pass
+    engine = E4ELiveEngine()
+else:
+    engine = SamePersonEngine()
 queue_slots = threading.BoundedSemaphore(8)
 
 
@@ -491,6 +513,8 @@ async def invalid_request(request, exc):
         detail = "目标年龄必须是 5 至 90 岁之间的整数。"
     elif "session_id" in fields:
         detail = "本次照片会话无效，请重新选择照片。"
+    if ENGINE_PROFILE == "e4e_minus12":
+        detail = "当前e4e使用−10至10的编辑强度，不接收目标年龄或超分参数。"
     return JSONResponse({"detail": detail}, status_code=422, headers={"Cache-Control": "no-store"})
 
 
@@ -502,7 +526,7 @@ async def unexpected_error(request, exc):
 
 @app.get("/api/health")
 def health():
-    return {"ready": engine.ready, "engine": ENGINE_NAME, "device": engine.device_label, "model": MODEL_NAME, "native_size": 1024, "version": VERSION, "status": "ready" if engine.ready else ("failed" if engine.error else "loading"), "detail": engine.error, "active_sessions": store.count(), "session_ttl_seconds": SESSION_TTL, "numerics": "stable" if getattr(getattr(engine,"quality_refiner",None),"stable_numerics",False) else "legacy", "features": {"source_color_preservation": True, "raw_model_output": True}}
+    return {"ready": engine.ready, "engine": ENGINE_NAME, "device": engine.device_label, "model": MODEL_NAME, "native_size": 1024, "version": VERSION, "status": "ready" if engine.ready else ("failed" if engine.error else "loading"), "detail": engine.error, "active_sessions": store.count(), "session_ttl_seconds": SESSION_TTL, "numerics": "stable" if ENGINE_PROFILE == "e4e_minus12" or getattr(getattr(engine,"quality_refiner",None),"stable_numerics",False) else "legacy", "control": {"kind": "strength", "min": -10, "max": 10, "defaults": [-10,-5,0,2.5,5,7.5,10], "target_age_supported": False} if ENGINE_PROFILE == "e4e_minus12" else {"kind":"target_age","target_age_supported":True}, "features": {"source_color_preservation": True, "raw_model_output": True}}
 
 
 @app.post("/api/prepare")
@@ -530,7 +554,8 @@ def transform(payload: TransformRequest):
     engine.ensure_ready()
     with admitted():
         item = store.get(payload.session_id)
-        native, output, elapsed, kind, warning = engine.transform(item, payload.target_age, payload.enhance, lambda: store.check(payload.session_id, item))
+        control = payload.target_scale if ENGINE_PROFILE == "e4e_minus12" else payload.target_age
+        native, output, elapsed, kind, warning = engine.transform(item, control, payload.enhance, lambda: store.check(payload.session_id, item))
         store.check(payload.session_id, item)
         # Keep the model output available. This bounded chroma correction is an
         # optional presentation step, not a newly trained model or super-resolution.
@@ -543,6 +568,8 @@ def transform(payload: TransformRequest):
             output = corrected_native
         color_elapsed = time.monotonic()-color_started
         response = {"image": image_data_url(output), "raw_image": image_data_url(native), "width": output.shape[1], "height": output.shape[0], "request_id": payload.request_id, "meta": {"engine": ENGINE_NAME, "model": MODEL_NAME, "target_age": payload.target_age, "elapsed_seconds": round(elapsed, 3), "output_kind": kind, "alignment": "sam_ffhq", "color_preservation": color_meta, "postprocess_seconds": round(color_elapsed,3), "raw_model_size": 1024}}
+        if ENGINE_PROFILE == "e4e_minus12":
+            response["meta"].update(target_scale=payload.target_scale, control_kind="strength", target_age_supported=False)
         if kind == "super_resolution":
             response["native_image"] = image_data_url(corrected_native)
         if warning:

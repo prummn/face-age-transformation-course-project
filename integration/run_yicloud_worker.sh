@@ -8,6 +8,8 @@ exec >> "$run_dir/worker.log" 2>&1
 export PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 export FACE_AGE_BASE="$repo_dir/deployment/model-files/face-age"
 export FACE_AGE_DEVICE=cuda:0
+export FACE_AGE_ENGINE="${FACE_AGE_ENGINE:-sam}"
+export FACE_AGE_RUN_DIR="$run_dir"
 export FACE_AGE_QUALITY="${FACE_AGE_QUALITY:-original}"
 if [[ "${FACE_AGE_STABLE_NUMERICS:-0}" == 1 ]]; then
     export CUBLAS_WORKSPACE_CONFIG=:4096:8

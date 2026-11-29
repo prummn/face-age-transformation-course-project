@@ -5,22 +5,38 @@
 
   const state = {ready:false, checking:false, error:'', session:null, serial:0, health:null};
   const pending = new Map();
+  const strengthControl = {kind:'strength',min:-10,max:10,defaults:[-10,-5,0,2.5,5,7.5,10]};
+  const requestedE4E = new URLSearchParams(location.search).get('editor') === 'e4e';
+  const control = () => state.health?.control || (requestedE4E ? strengthControl : {kind:'target_age'});
+  const strengthMode = () => control().kind === 'strength';
   const $ = selector => document.querySelector(selector);
 
   function display() {
     document.body.dataset.backend = 'live';
     $('#serviceBadge').hidden = false;
     $('#serviceBadge').dataset.ready = String(state.ready);
-    $('#serviceBadge').textContent = state.ready ? '真实模型 · 原生 1024' : state.checking ? '正在连接模型…' : '模型服务未就绪';
+    $('#serviceBadge').textContent = state.ready ? (strengthMode()?'e4e · 原生 1024':'真实模型 · 原生 1024') : state.checking ? '正在连接模型…' : '模型服务未就绪';
     $('#servicePanel').hidden = false;
-    $('#serviceState').textContent = state.ready ? '真实估龄与年龄生成已连接。' : state.error || '正在连接自有推理服务器…';
+    $('#serviceState').textContent = state.ready ? (strengthMode() ? 'e4e＋渐进−12已连接 · 编辑强度控制' : '真实估龄与年龄生成已连接。') : state.error || '正在连接自有推理服务器…';
     $('#serviceState').classList.toggle('error',!!state.error);
     $('#bReconnect').disabled = state.checking;
     $('#privacyStorage').textContent = '确认人脸后，将选中人脸及对齐所需的周边区域发送到自有推理服务器，仅在本次会话内存中处理。清除或返回主页会请求删除；断线时服务端到期自动清理。已导出的文件会保留。';
-    $('#privacyModel').textContent = '当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。'+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
+    $('#privacyModel').textContent = (strengthMode() ? '当前使用e4e＋StyleGAN2与渐进−12眼镜修正，无老化补偿。负强度年轻化，0为模型重建，正强度老化；强度不对应指定年龄。FairFace只提供原照参考估龄。原生输出1024×1024。' : '当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。')+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
     $('#privacyCamera').textContent = '电脑 localhost 可调用摄像头；手机摄像头需要可信 HTTPS。上传照片时请确认本人或被摄者同意。';
     $('#capturePrivacy').hidden = false;
-    $('#generationModeNote').textContent = '真实模型生成 · 原生 1024×1024';
+    $('#generationModeNote').textContent = strengthMode() ? 'e4e＋渐进−12 · 编辑强度，不是指定年龄 · 原生1024' : '真实模型生成 · 原生 1024×1024';
+    if (strengthMode()) {
+      $('label[for="currentAgeInput"]').hidden=true;
+      $('#currentAgeInput').closest('.age-edit').hidden=true;
+      $('#targetEditor summary').textContent='更改编辑强度';
+      $('#targetKind').value='age';
+      $('#targetKind option[value="age"]').textContent='编辑强度';
+      $('#targetKind option[value="delta"]').hidden=true;
+      const input=$('#targetAgeInput');input.min=-10;input.max=10;input.step=.5;input.placeholder='−10 至 10，例如 2.5';input.setAttribute('aria-label','添加编辑强度');
+      if (!$('#agePresets [data-scales]')) $('#agePresets').innerHTML='<button data-scales="all">全部七档</button><button data-scales="older">只看重建与老化</button>';
+      $('#bEditAge').textContent='编辑强度';
+      $('#bContinue').textContent='生成这组变化';
+    }
     window.dispatchEvent(new CustomEvent('age-service-state',{detail:{ready:state.ready,error:state.error}}));
   }
 
@@ -57,6 +73,7 @@
       const info = await request('/api/health',{},10000,'health');
       state.health=info;state.ready=info.ready === true;
       if (!state.ready) state.error='模型正在准备，请稍后点击重新连接。';
+      if (requestedE4E && info.control?.kind !== 'strength') {state.ready=false;state.error='当前后端不是e4e强度方案，请等待正确模型连接。';}
     } catch(error) {state.ready=false;state.error=error.message;}
     finally {state.checking=false;display();}
     return state.ready;
@@ -154,7 +171,7 @@
   async function generate({targetAge,requestId}) {
     if (!state.session) throw new Error('本次人脸尚未准备好，请重新选择照片。');
     const serial=state.serial,session=state.session;
-    const data=await request('/api/transform',{method:'POST',body:JSON.stringify({session_id:session,target_age:targetAge,request_id:requestId,enhance:false,preserve_color:true})},60000,'generate');
+    const data=await request('/api/transform',{method:'POST',body:JSON.stringify({session_id:session,...(strengthMode()?{target_scale:targetAge}:{target_age:targetAge}),request_id:requestId,enhance:false,preserve_color:true})},60000,'generate');
     if (serial !== state.serial || session !== state.session) throw new Error('本次处理已取消。');
     if (data.meta?.output_kind !== 'native' || data.width !== 1024 || data.height !== 1024) throw new Error('返回结果不是原生 1024 图像，请重新处理。');
     const output=await decodeImage(data.image,1024);
@@ -168,7 +185,7 @@
   }
 
   // Install immediately in live mode. A disconnected service can never become a demo success.
-  window.AgeMirrorAdapters={live:true,prepare,generate,cancel,clear};
+  window.AgeMirrorAdapters={live:true,prepare,generate,cancel,clear,get control(){return control();}};
   window.AgeMirrorAPI={state,health};
   $('#bReconnect').onclick=health;
   $('#serviceBadge').onclick=() => $('#bInfo').click();
