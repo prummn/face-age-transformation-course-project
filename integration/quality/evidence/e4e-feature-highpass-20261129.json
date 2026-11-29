@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "run": "e4e-feature-highpass-20261129-135621",
+  "source_commit": "c21eb9434eabba6546152291f26fffac26a99991",
+  "cases": 7,
+  "targets": [
+    20,
+    40,
+    60,
+    75
+  ],
+  "pngs": 70,
+  "distinct_test_people": 7,
+  "groups": {
+    "controller": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 6.727192061288016,
+        "source_cosine": 0.6138336521444065
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 5.766433143615723,
+        "source_cosine": 0.620703713792627
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 7.45191274370466,
+        "source_cosine": 0.5899107486999914
+      },
+      "high60to75_mean_gap": 9.758169446672712
+    },
+    "feature_eyes_highpass64": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 9.856092589242119,
+        "source_cosine": 0.6394265427613991
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 11.903596496582031,
+        "source_cosine": 0.6409668644880292
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 9.151887621198382,
+        "source_cosine": 0.625178726443739
+      },
+      "high60to75_mean_gap": 9.161846705845424
+    }
+  },
+  "screens": [
+    {
+      "route": "feature_eyes_highpass64",
+      "checks": {
+        "age_error": false,
+        "identity": true,
+        "high_response": true,
+        "missing_faces": true
+      },
+      "numeric_pass": false,
+      "identity_losses_over02": 0,
+      "age_error_regressions_over1": 18,
+      "native_attribute_review_required": true,
+      "automatic_promotion": false
+    }
+  ],
+  "native_review": {
+    "portraits": {
+      "ffhq_65817": "Glasses partly restored with faint/ghosted detail; source-age carryover remains.",
+      "ffhq_01974": "Source glasses present but weakened; source-age carryover remains.",
+      "ffhq_67140": "Young targets still retain older-source appearance."
+    },
+    "reviewed_routes": [
+      "controller",
+      "feature_eyes_highpass64"
+    ],
+    "all_seven_complete_curves_inspected": false,
+    "review_scope": "Three full curves; numerical gate failed so no broad native-detail acceptance claimed.",
+    "review_is_executor_visual_not_human_blind": true,
+    "passed": false
+  },
+  "decision": {
+    "promoted": false,
+    "service_changed": false,
+    "reason": "High-age span retained93.89%, but independent overall age MAE worsens3.129 and18/28 target conditions worsen by>1.",
+    "reserve_images_read": 0
+  },
+  "frozen_verification": {
+    "before": "b00f74a412f65ec8ae09ddfcea82151a43e272f5edd4f553229551ade2d88f95",
+    "after": "b00f74a412f65ec8ae09ddfcea82151a43e272f5edd4f553229551ade2d88f95",
+    "equal": true
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "job": {
+    "phase": "Succeeded",
+    "message": "RJob succeeded",
+    "job_id": "j-1795960634-797174"
+  },
+  "worker_seconds": 45.450607899576426,
+  "peak_allocated_GiB": 2.7209343910217285,
+  "artifact_sha256": {
+    "experiment.json": "47cb75e147f10e15799637fcfcacdf6915001378d26ad20e986d6b651a6b9299",
+    "evaluation/report.json": "85df06627783495fa32f79e9a9bf075ad6d0463961eb15a5a6e891a71016a13a",
+    "assessment.json": "36c826c5edecedaec7b12cc904926f943cea66bacfeb540d55a3e8d48b68ee3c",
+    "feature-summary.json": "ffae983ea099d90b0137b9616fb68fd212182df02ef795c0cdd4d96482d840cc",
+    "frozen-verification.json": "17cf2a71b8cbfaf92704f5b428d2fa1c9af88452a606a937ea6b3e7702badd99",
+    "protected.json": "6b336f529e86c71c34508ff645c02ed7d7caef85bf802bc3a8a1b1e707be23cb",
+    "parity.json": "731cea406680f4804216144591ff2a2764bd79e125b59385bf3d3354b6022640",
+    "native-review.json": "c77c9e7e0fd7f4c7723926370a22f1897e7fef5a92b109f8f835d37b0a0897c3",
+    "decision.json": "33c0093c826b0a56db55077e0fc8e4514bd87f94f71801a96e9ae6b5048fcd9c",
+    "device.json": "9d79dd029c1193490c0e29205f9f2895a6d07f666dd9dc47b393ab20cd4f97d2",
+    "job-status.json": "070e95bfacc3c0679bf280aa0b3da505dcb05e14284988797bc7a28a9446fba7",
+    "guards.json": "566ea8b3536cf4dc0b9c1f729cfe5f69cca0c791e9f5939a67f643bef788cabd"
+  },
+  "limitations": [
+    "Repeated development portraits, not held-out generalization.",
+    "Age and identity metrics are diagnostic proxies.",
+    "No photographs, fitted W+, identity features or credentials distributed.",
+    "No live model promotion."
+  ],
+  "paired": {
+    "feature_eyes_highpass64": [
+      {
+        "name": "ffhq_61580",
+        "condition": "20",
+        "independent_error_change": -0.5589141845703125,
+        "identity_change": 0.014809700425549854
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "40",
+        "independent_error_change": 1.079559326171875,
+        "identity_change": -0.0007285463029492734
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "60",
+        "independent_error_change": 1.5229225158691406,
+        "identity_change": 0.0170099295767302
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "75",
+        "independent_error_change": 0.6970977783203125,
+        "identity_change": 0.0406376240577232
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "20",
+        "independent_error_change": 15.108837127685547,
+        "identity_change": 0.015428828306949027
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "40",
+        "independent_error_change": 4.806709289550781,
+        "identity_change": 0.02342578474159429
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "60",
+        "independent_error_change": 0.5518112182617188,
+        "identity_change": -0.002216320276169581
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "75",
+        "independent_error_change": 1.9401092529296875,
+        "identity_change": 0.007958979034232927
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "20",
+        "independent_error_change": 7.076009750366211,
+        "identity_change": 0.008460368893415837
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "40",
+        "independent_error_change": 4.690410614013672,
+        "identity_change": 0.026551484500171862
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "60",
+        "independent_error_change": -0.12953948974609375,
+        "identity_change": 0.006126365910164577
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "75",
+        "independent_error_change": -1.8580169677734375,
+        "identity_change": 0.017629480382980955
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "20",
+        "independent_error_change": 0.11973190307617188,
+        "identity_change": 0.006153196793023952
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "40",
+        "independent_error_change": 1.8544483184814453,
+        "identity_change": 0.0005460770676151139
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "60",
+        "independent_error_change": 4.813507080078125,
+        "identity_change": 0.059717786121223915
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "75",
+        "independent_error_change": 3.9302024841308594,
+        "identity_change": 0.09680259031873611
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "20",
+        "independent_error_change": 0.17662429809570312,
+        "identity_change": 0.0013137383067599595
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "40",
+        "independent_error_change": 0.2871284484863281,
+        "identity_change": 0.012204729741905118
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "60",
+        "independent_error_change": 2.9476318359375,
+        "identity_change": 0.03331715989145434
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "75",
+        "independent_error_change": 3.7235145568847656,
+        "identity_change": 0.10586126575278049
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "20",
+        "independent_error_change": 20.61841583251953,
+        "identity_change": 0.027028685463699298
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "40",
+        "independent_error_change": 6.391014099121094,
+        "identity_change": 0.041929537590976285
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "60",
+        "independent_error_change": 1.0529632568359375,
+        "identity_change": 0.005409972305138844
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "75",
+        "independent_error_change": -0.5685806274414062,
+        "identity_change": 0.014235510714298072
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "20",
+        "independent_error_change": 1.9581642150878906,
+        "identity_change": 0.033158815787206475
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "40",
+        "independent_error_change": 0.20142745971679688,
+        "identity_change": 0.012566847547408333
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "60",
+        "independent_error_change": 2.955230712890625,
+        "identity_change": 0.0073381795548770334
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "75",
+        "independent_error_change": 2.220794677734375,
+        "identity_change": 0.08392316506829467
+      }
+    ]
+  },
+  "source_commit_kind": "Base Git HEAD before uncommitted research changes; executed frozen source hashes below define the actual run.",
+  "executed_source_sha256": {
+    "e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b",
+    "e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "e4e_feature_guard.py": "7f4cf400c00197cd01d3c9bccadc889f44a06b5619cbce37c532a01dd6be5fa5",
+    "e4e_feature_guard_study.py": "1e806cf380f18f947512a61927636f92890e33c71c7e53ee1fb93ef69356eb11",
+    "e4e_front_editor.py": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47",
+    "run_e4e_feature_guard.sh": "bbf1ea38e194fa1f07e5e99ce7b00991a417d4cda47f32ac86f52327da64b724"
+  }
+}

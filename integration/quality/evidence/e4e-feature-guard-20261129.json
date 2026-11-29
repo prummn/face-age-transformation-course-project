@@ -1,0 +1,525 @@
+{
+  "schema": 1,
+  "run": "e4e-feature-guard-20261129-134742",
+  "source_commit": "c21eb9434eabba6546152291f26fffac26a99991",
+  "cases": 7,
+  "targets": [
+    20,
+    40,
+    60,
+    75
+  ],
+  "pngs": 105,
+  "distinct_test_people": 7,
+  "groups": {
+    "controller": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 6.727192061288016,
+        "source_cosine": 0.6138336521444065
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 5.766433143615723,
+        "source_cosine": 0.620703713792627
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 7.45191274370466,
+        "source_cosine": 0.5899107486999914
+      },
+      "high60to75_mean_gap": 9.758169446672712
+    },
+    "feature_eyes64": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 13.383862154824394,
+        "source_cosine": 0.6547022049020763
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 17.865553283691405,
+        "source_cosine": 0.6562257016699566
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 11.741855076381139,
+        "source_cosine": 0.6437581724214054
+      },
+      "high60to75_mean_gap": 7.523457118443081
+    },
+    "feature_eyes_mouth64": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 17.972462381635392,
+        "source_cosine": 0.6583569432935426
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 23.741762161254883,
+        "source_cosine": 0.6496441553738577
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 16.401310103280203,
+        "source_cosine": 0.6555852483606937
+      },
+      "high60to75_mean_gap": 4.473730087280273
+    }
+  },
+  "screens": [
+    {
+      "route": "feature_eyes64",
+      "checks": {
+        "age_error": false,
+        "identity": true,
+        "high_response": false,
+        "missing_faces": true
+      },
+      "numeric_pass": false,
+      "identity_losses_over02": 0,
+      "age_error_regressions_over1": 21,
+      "native_attribute_review_required": true,
+      "automatic_promotion": false
+    },
+    {
+      "route": "feature_eyes_mouth64",
+      "checks": {
+        "age_error": false,
+        "identity": true,
+        "high_response": false,
+        "missing_faces": true
+      },
+      "numeric_pass": false,
+      "identity_losses_over02": 0,
+      "age_error_regressions_over1": 24,
+      "native_attribute_review_required": true,
+      "automatic_promotion": false
+    }
+  ],
+  "native_review": {
+    "portraits": {
+      "ffhq_65817": "Eye feature retention preserves glasses but carries source age.",
+      "ffhq_01974": "Source glasses retained; youth targets remain too close to the older source.",
+      "ffhq_67140": "Older source cues persist under youth targets.",
+      "ffhq_64376": "Age response suppressed by source regions.",
+      "ffhq_06532": "Reduced adult/older stage span.",
+      "ffhq_61580": "Source eye/mouth retention visibly compresses20/40 and60/75 separation.",
+      "ffhq_60764": "Strong source-age carryover, especially mouth+eyes."
+    },
+    "reviewed_routes": [
+      "controller",
+      "feature_eyes64",
+      "feature_eyes_mouth64"
+    ],
+    "all_seven_complete_curves_inspected": true,
+    "review_is_executor_visual_not_human_blind": true,
+    "passed": false
+  },
+  "decision": {
+    "promoted": false,
+    "service_changed": false,
+    "reason": "Source glasses preserved, but independent age error and high-age span protection fail strongly.",
+    "reserve_images_read": 0
+  },
+  "frozen_verification": {
+    "before": "b00f74a412f65ec8ae09ddfcea82151a43e272f5edd4f553229551ade2d88f95",
+    "after": "b00f74a412f65ec8ae09ddfcea82151a43e272f5edd4f553229551ade2d88f95",
+    "equal": true
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "job": {
+    "phase": "Succeeded",
+    "message": "RJob succeeded",
+    "job_id": "j-1795960287-621285"
+  },
+  "worker_seconds": 58.22046774253249,
+  "peak_allocated_GiB": 2.6736998558044434,
+  "artifact_sha256": {
+    "experiment.json": "891b0886bc48363a7b076f2d8f9bb6d2efacc2c81bc5cada783539e79fce118a",
+    "evaluation/report.json": "1e4d48ea9506aaefc15da8c30adaabd0b75543b9879cf70d73690b118f2b91c5",
+    "assessment.json": "d79ccf8608b5b1a94d18bd0632c932f69725e4106892e0ced94736283b142180",
+    "feature-summary.json": "0b01e4489aa16cacc540d2a1ec2075679546b3c6b809ce0f07fe3ef1e5444178",
+    "frozen-verification.json": "17cf2a71b8cbfaf92704f5b428d2fa1c9af88452a606a937ea6b3e7702badd99",
+    "protected.json": "5d62e0f9dba41a794b767853469eab39ecb0fc047d08ab1856006977cecb5222",
+    "parity.json": "731cea406680f4804216144591ff2a2764bd79e125b59385bf3d3354b6022640",
+    "native-review.json": "abc32b211d4365be5639fc665c77b418fac1bf60e2fd8b4da717a931d4e355f3",
+    "decision.json": "1537935f95f241777db92a6fe93790bb202fc1892dfd0afd6d16e1ef957e3496",
+    "device.json": "9d79dd029c1193490c0e29205f9f2895a6d07f666dd9dc47b393ab20cd4f97d2",
+    "job-status.json": "78e2bf05fe50c13263d155dc5d8d2090b4f7e5bd81233e052c9f1f7eb21a805e",
+    "guards.json": "566ea8b3536cf4dc0b9c1f729cfe5f69cca0c791e9f5939a67f643bef788cabd"
+  },
+  "limitations": [
+    "Repeated development portraits, not held-out generalization.",
+    "Age and identity metrics are diagnostic proxies.",
+    "No photographs, fitted W+, identity features or credentials distributed.",
+    "No live model promotion."
+  ],
+  "paired": {
+    "feature_eyes64": [
+      {
+        "name": "ffhq_61580",
+        "condition": "20",
+        "independent_error_change": 9.78170394897461,
+        "identity_change": 0.016568066465134312
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "40",
+        "independent_error_change": 2.922515869140625,
+        "identity_change": -0.0032388218429700855
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "60",
+        "independent_error_change": 2.7159767150878906,
+        "identity_change": 0.027388832678416075
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "75",
+        "independent_error_change": 4.435523986816406,
+        "identity_change": 0.07139415513844982
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "20",
+        "independent_error_change": 29.179752349853516,
+        "identity_change": 0.0303573749795244
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "40",
+        "independent_error_change": 9.945060729980469,
+        "identity_change": 0.03686938036736609
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "60",
+        "independent_error_change": 1.0801773071289062,
+        "identity_change": -0.0017946394624660522
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "75",
+        "independent_error_change": 3.5646286010742188,
+        "identity_change": 0.008724206821089542
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "20",
+        "independent_error_change": 17.071638107299805,
+        "identity_change": 0.07405775241347223
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "40",
+        "independent_error_change": 9.427177429199219,
+        "identity_change": 0.062415705335801874
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "60",
+        "independent_error_change": -0.48847198486328125,
+        "identity_change": 0.005665902265532097
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "75",
+        "independent_error_change": -0.2144927978515625,
+        "identity_change": 0.03534446772069688
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "20",
+        "independent_error_change": 0.4193153381347656,
+        "identity_change": 0.007921886437139314
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "40",
+        "independent_error_change": 3.381732940673828,
+        "identity_change": 0.0026684176963108763
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "60",
+        "independent_error_change": 7.162712097167969,
+        "identity_change": 0.0580778003327036
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "75",
+        "independent_error_change": 9.157123565673828,
+        "identity_change": 0.12185670167987978
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "20",
+        "independent_error_change": 0.7081832885742188,
+        "identity_change": 0.007556322279003158
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "40",
+        "independent_error_change": 0.8271369934082031,
+        "identity_change": 0.017089039929208183
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "60",
+        "independent_error_change": 11.472515106201172,
+        "identity_change": 0.10346670511705236
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "75",
+        "independent_error_change": 12.247444152832031,
+        "identity_change": 0.15897413461647997
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "20",
+        "independent_error_change": 29.65975570678711,
+        "identity_change": 0.031060648310007766
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "40",
+        "independent_error_change": 11.113933563232422,
+        "identity_change": 0.030216803388344537
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "60",
+        "independent_error_change": 1.013580322265625,
+        "identity_change": -0.0025782964316564128
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "75",
+        "independent_error_change": -0.848419189453125,
+        "identity_change": 0.04170045753947449
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "20",
+        "independent_error_change": 2.902179718017578,
+        "identity_change": 0.043084852004867336
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "40",
+        "independent_error_change": -1.0125160217285156,
+        "identity_change": 0.03382811735174862
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "60",
+        "independent_error_change": 4.188510894775391,
+        "identity_change": 0.0009388772085814345
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "75",
+        "independent_error_change": 4.572383880615234,
+        "identity_change": 0.12470462687556183
+      }
+    ],
+    "feature_eyes_mouth64": [
+      {
+        "name": "ffhq_61580",
+        "condition": "20",
+        "independent_error_change": 17.614303588867188,
+        "identity_change": 0.00699459541039027
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "40",
+        "independent_error_change": 5.0344696044921875,
+        "identity_change": -0.010289337286901401
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "60",
+        "independent_error_change": 7.433940887451172,
+        "identity_change": 0.004199134531469251
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "75",
+        "independent_error_change": 14.320247650146484,
+        "identity_change": 0.10389491847568033
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "20",
+        "independent_error_change": 36.98984146118164,
+        "identity_change": 0.04686819822382016
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "40",
+        "independent_error_change": 15.243122100830078,
+        "identity_change": 0.04442602894822867
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "60",
+        "independent_error_change": 1.4399032592773438,
+        "identity_change": -0.0034289697786658024
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "75",
+        "independent_error_change": 6.0590972900390625,
+        "identity_change": -0.0005226294877059834
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "20",
+        "independent_error_change": 25.187265396118164,
+        "identity_change": 0.04516253370992407
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "40",
+        "independent_error_change": 12.795310974121094,
+        "identity_change": 0.042910398504822256
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "60",
+        "independent_error_change": -0.9153594970703125,
+        "identity_change": 0.008985673896007684
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "75",
+        "independent_error_change": 3.1207427978515625,
+        "identity_change": 0.04057843120780513
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "20",
+        "independent_error_change": 0.7575531005859375,
+        "identity_change": 0.01537491193072893
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "40",
+        "independent_error_change": 6.326091766357422,
+        "identity_change": 0.014809798542749442
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "60",
+        "independent_error_change": 19.143953323364258,
+        "identity_change": 0.04131983212935142
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "75",
+        "independent_error_change": 23.522235870361328,
+        "identity_change": 0.1429138042951726
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "20",
+        "independent_error_change": 1.0531997680664062,
+        "identity_change": -0.011427900133052504
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "40",
+        "independent_error_change": 1.6858711242675781,
+        "identity_change": 0.01904793077324607
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "60",
+        "independent_error_change": 16.503429412841797,
+        "identity_change": 0.11965792591394964
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "75",
+        "independent_error_change": 19.56006622314453,
+        "identity_change": 0.21382486319329336
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "20",
+        "independent_error_change": 42.6767463684082,
+        "identity_change": 0.030770186674024758
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "40",
+        "independent_error_change": 20.63393783569336,
+        "identity_change": 0.025637240336361167
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "60",
+        "independent_error_change": 1.665008544921875,
+        "identity_change": -0.0021003223377273894
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "75",
+        "independent_error_change": -4.040283203125,
+        "identity_change": 0.06321062670249022
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "20",
+        "independent_error_change": 7.593746185302734,
+        "identity_change": 0.03583008563412515
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "40",
+        "independent_error_change": -4.015453338623047,
+        "identity_change": 0.02109448565751204
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "60",
+        "independent_error_change": 7.592395782470703,
+        "identity_change": 0.02043543666973413
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "75",
+        "independent_error_change": 9.886184692382812,
+        "identity_change": 0.16647426983897595
+      }
+    ]
+  },
+  "source_commit_kind": "Base Git HEAD before uncommitted research changes; executed frozen source hashes below define the actual run.",
+  "executed_source_sha256": {
+    "e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b",
+    "e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "e4e_feature_guard.py": "d908782e840a1f5ad0c4d4e84ff0b54fe993a5c24ba386c484808f85012c78bb",
+    "e4e_feature_guard_study.py": "2523469ee1c7ab55a4145f418e4f173d3fd05ff0119dfd7eebb95fe7cb328a07",
+    "e4e_front_editor.py": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47",
+    "run_e4e_feature_guard.sh": "bbf1ea38e194fa1f07e5e99ce7b00991a417d4cda47f32ac86f52327da64b724"
+  }
+}

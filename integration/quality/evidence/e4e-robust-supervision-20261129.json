@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "run": "e4e-robust-supervision-20261129-132648",
+  "source_commit": "c21eb9434eabba6546152291f26fffac26a99991",
+  "cases": 6,
+  "targets": [
+    20,
+    40,
+    60,
+    75
+  ],
+  "pngs": 90,
+  "distinct_test_people": 6,
+  "groups": {
+    "controller": {
+      "all_targets": {
+        "outputs": 24,
+        "valid": 24,
+        "portraits": 6,
+        "independent_mae": 6.905283610026042,
+        "source_cosine": 0.6233242288284565,
+        "optimization_head_mae": 8.687301079432169,
+        "optimization_minus_independent": 4.1243094603220625,
+        "estimated_under18": 2
+      },
+      "older_to_adult": {
+        "outputs": 8,
+        "valid": 8,
+        "portraits": 4,
+        "independent_mae": 5.8347389698028564,
+        "source_cosine": 0.6294252322988436,
+        "optimization_head_mae": 8.841647148132324,
+        "optimization_minus_independent": 4.988354921340942,
+        "estimated_under18": 2
+      },
+      "high_targets": {
+        "outputs": 12,
+        "valid": 12,
+        "portraits": 6,
+        "independent_mae": 7.72321891784668,
+        "source_cosine": 0.6002354160979145,
+        "optimization_head_mae": 8.730191230773926,
+        "optimization_minus_independent": 4.309950192769368,
+        "estimated_under18": 0
+      },
+      "high60to75_mean_gap": 9.862420399983725,
+      "older_adult_pairs_over_gap": 4,
+      "reversed_adjacent_pairs": 0
+    },
+    "multiview": {
+      "all_targets": {
+        "outputs": 24,
+        "valid": 24,
+        "portraits": 6,
+        "independent_mae": 8.06951347986857,
+        "source_cosine": 0.6530330913875801,
+        "optimization_head_mae": 1.7918752034505208,
+        "optimization_minus_independent": 2.7628073692321777,
+        "estimated_under18": 0
+      },
+      "older_to_adult": {
+        "outputs": 8,
+        "valid": 8,
+        "portraits": 4,
+        "independent_mae": 7.346288681030273,
+        "source_cosine": 0.6531085074827968,
+        "optimization_head_mae": 1.0795440673828125,
+        "optimization_minus_independent": -4.015118598937988,
+        "estimated_under18": 0
+      },
+      "high_targets": {
+        "outputs": 12,
+        "valid": 12,
+        "portraits": 6,
+        "independent_mae": 9.602461496988932,
+        "source_cosine": 0.6386684340778536,
+        "optimization_head_mae": 1.9623457590738933,
+        "optimization_minus_independent": 7.119579950968425,
+        "estimated_under18": 0
+      },
+      "high60to75_mean_gap": 8.032381693522135,
+      "older_adult_pairs_over_gap": 4,
+      "reversed_adjacent_pairs": 0
+    },
+    "multiview_regions": {
+      "all_targets": {
+        "outputs": 24,
+        "valid": 24,
+        "portraits": 6,
+        "independent_mae": 8.482035001118978,
+        "source_cosine": 0.6559923327625271,
+        "optimization_head_mae": 1.7917031447092693,
+        "optimization_minus_independent": 2.6326258182525635,
+        "estimated_under18": 0
+      },
+      "older_to_adult": {
+        "outputs": 8,
+        "valid": 8,
+        "portraits": 4,
+        "independent_mae": 7.744105339050293,
+        "source_cosine": 0.6530292633198007,
+        "optimization_head_mae": 1.115025520324707,
+        "optimization_minus_independent": -5.326691627502441,
+        "estimated_under18": 0
+      },
+      "high_targets": {
+        "outputs": 12,
+        "valid": 12,
+        "portraits": 6,
+        "independent_mae": 10.088159243265787,
+        "source_cosine": 0.6456937224859802,
+        "optimization_head_mae": 1.9558852513631184,
+        "optimization_minus_independent": 7.689964930216472,
+        "estimated_under18": 0
+      },
+      "high60to75_mean_gap": 7.704299290974935,
+      "older_adult_pairs_over_gap": 4,
+      "reversed_adjacent_pairs": 0
+    }
+  },
+  "screens": [
+    {
+      "route": "multiview",
+      "checks": {
+        "all_target_mae_increase_max": false,
+        "high_target_mae_increase_max": false,
+        "older_adult_age": false,
+        "older_adult_identity": true,
+        "high_response": false,
+        "older_adult_gap": true,
+        "missing_faces": true,
+        "all_target_identity": true,
+        "high_target_identity": true
+      },
+      "numeric_pass": false,
+      "older_adult_mae_improvement": -1.511549711227417,
+      "older_adult_identity_change": 0.02368327518395319,
+      "automatic_promotion": false
+    },
+    {
+      "route": "multiview_regions",
+      "checks": {
+        "all_target_mae_increase_max": false,
+        "high_target_mae_increase_max": false,
+        "older_adult_age": false,
+        "older_adult_identity": true,
+        "high_response": false,
+        "older_adult_gap": true,
+        "missing_faces": true,
+        "all_target_identity": true,
+        "high_target_identity": true
+      },
+      "numeric_pass": false,
+      "older_adult_mae_improvement": -1.9093663692474365,
+      "older_adult_identity_change": 0.023604031020957095,
+      "automatic_promotion": false
+    }
+  ],
+  "paired_effects": {
+    "multiview": {
+      "metrics": {
+        "all_targets": {
+          "independent_mae": -0.444919268290203,
+          "source_cosine": -0.005219288209516337
+        },
+        "older_to_adult": {
+          "independent_mae": 0.16904187202453613,
+          "source_cosine": -0.0015868983793089209
+        },
+        "high_targets": {
+          "independent_mae": -0.9391597112019863,
+          "source_cosine": -0.009862415466770913
+        }
+      },
+      "high_gap_change": 0.5012454986572257
+    },
+    "multiview_regions": {
+      "metrics": {
+        "all_targets": {
+          "independent_mae": -0.03239774703979492,
+          "source_cosine": -0.0022600468345693736
+        },
+        "older_to_adult": {
+          "independent_mae": 0.5668585300445557,
+          "source_cosine": -0.0016661425423050158
+        },
+        "high_targets": {
+          "independent_mae": -0.4534619649251308,
+          "source_cosine": -0.002837127058644251
+        }
+      },
+      "high_gap_change": 0.17316309611002545
+    }
+  },
+  "paired_protection": {
+    "source_anchors_exact": true,
+    "frozen_networks_exact": true,
+    "initial_nonage_maximum_difference": 0.0,
+    "baseline_parity": {
+      "count": 30,
+      "maximum_pixel_error": 0.0,
+      "maximum_mean_pixel_error": 0.0
+    }
+  },
+  "native_review": {
+    "portraits": {
+      "ffhq_61580": "20 less infantile than controller; no evidence of accurate complete age trajectory.",
+      "ffhq_67140": "Young facial appearance with light/grey hair;20/40 adult stages remain unreliable.",
+      "ffhq_60764": "20 remains mature and40 retains older facial/hair cues.",
+      "ffhq_64376": "20/40 remain close; high-age native texture needs inspection.",
+      "ffhq_65817": "Existing eyeglasses disappear at60/75 in both new arms.",
+      "ffhq_06532": "20/40 remain unreliable; some high-age frame-like artifacts reduced."
+    },
+    "reviewed_routes": [
+      "controller",
+      "previous_free_all18",
+      "multiview",
+      "multiview_regions"
+    ],
+    "all_six_complete_curves_inspected": true,
+    "review_is_executor_visual_not_human_blind": true,
+    "passed": false
+  },
+  "decision": {
+    "promoted": false,
+    "service_changed": false,
+    "reason": "Numerical protection and native adult-stage/eyeglass preservation failed",
+    "reserve_images_read": 0
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "job": {
+    "phase": "Succeeded",
+    "message": "RJob succeeded",
+    "job_id": "j-1795958839-244420"
+  },
+  "worker_seconds": 853.878792937845,
+  "peak_allocated_GiB": 9.491523265838623,
+  "artifact_sha256": {
+    "experiment.json": "1fe86c1346f49f5c126d06c3b25d07c64cb7cc8cef6c678ad3933693281d6fca",
+    "evaluation/report.json": "a9feae716edffdb8c4473d77ec7b14d6f3e1f2f84e066674d472d7515f46949a",
+    "assessment.json": "379014a546791247d4a35763021f787383cc21c346bedde8098db9929ad44a56",
+    "probe-summary.json": "764018a0e26463411228c6510d761c6819bb77693b08357fd62a9430b72c10d5",
+    "frozen-verification.json": "28d4423f40db3dba58ae18529bcebd6be47a071bce02aadc4fa08b1f7b64af6e",
+    "protected.json": "9c325bf86690623a3cf5962760470c2bcc76019fee80fa941509316dfb5268db",
+    "parity.json": "aab17743b9947f306d35f87c7f3982bb67814dc2c9a4c8a2cea0e8e1144249fe",
+    "preflight.json": "4867b784c95b5ec0566efbf13f896b59b83780708d1399248a77763042154a0b",
+    "fitted-constraints.json": "7318032ab56a1fb49d3823240d5648ca4ea044877f122d2e45a4c29922c8667e",
+    "native-review.json": "dcc1e46a7754c90467d4436dacaf00f4d0313b3c062b7188d439271f3d7808fa",
+    "decision.json": "32da8dc3915025e25a60fded8f28176230d2b7940d63a22e18004db00c2b9065",
+    "device.json": "9d79dd029c1193490c0e29205f9f2895a6d07f666dd9dc47b393ab20cd4f97d2",
+    "job-status.json": "d93cbb9b2a5b556670726335a88044595908b1124c7e28665579a095e6beb8ee"
+  },
+  "limitations": [
+    "Fitted to the same repeated six development portraits; not held-out generalization.",
+    "Age/identity metrics are diagnostic proxies.",
+    "No images, W+, identity features or credentials are distributed.",
+    "No automatic model or live promotion."
+  ],
+  "source_commit_kind": "Base Git HEAD before uncommitted research changes; executed frozen source hashes below define the actual run.",
+  "executed_source_sha256": {
+    "e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b",
+    "e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "e4e_front_editor.py": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47",
+    "e4e_latent_probe.py": "cbc30270e69e03796a4e7b8c7dca1c95019ce987851ad875a053ea52479d2091",
+    "run_e4e_latent_probe.sh": "d0282faa0a4462f4f861cbb9de26b49d41fd3560ec00a4fa9f1b34e19b9ed21e"
+  }
+}

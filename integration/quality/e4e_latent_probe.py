@@ -18,6 +18,8 @@ from e4e_controller_study import ROOT, sha256, write_json, validate, submit
 
 PREVIOUS = ROOT/'deployment/training-runs/e4e-front-capacity-20261129-072953'
 FAIR_FIT = ROOT/'deployment/training-runs/e4e-latent-probe-20261129-080340'
+CONTINUOUS_FIT = ROOT/'deployment/training-runs/e4e-latent-supervision-20261129-082700'
+ROBUST_FIT = ROOT/'deployment/training-runs/e4e-robust-supervision-20261129-132648'
 CASES = ['ffhq_61580', 'ffhq_67140', 'ffhq_60764', 'ffhq_64376', 'ffhq_65817', 'ffhq_06532']
 TARGETS = [20, 40, 60, 75]
 ARMS = {'free_front8': 8, 'free_all18': 18}
@@ -28,11 +30,13 @@ STEPS = 240
 def prepare(supervision='fair'):
     if not (PREVIOUS/'DONE').exists():
         raise ValueError('Complete front-capacity study first')
-    if supervision not in ['fair', 'continuous']:
+    if supervision not in ['fair', 'continuous', 'robust', 'semantic']:
         raise ValueError('Unknown supervision package')
-    arms = ARMS if supervision=='fair' else {'free_all18': 18}
+    arms = {'fair':ARMS, 'continuous':{'free_all18':18}, 'robust':{'multiview':18,'multiview_regions':18},
+            'semantic':{'semantic_regions':18}}[supervision]
     routes = ['controller'] + list(arms)
-    prefix = 'e4e-latent-probe-' if supervision=='fair' else 'e4e-latent-supervision-'
+    prefix = {'fair':'e4e-latent-probe-', 'continuous':'e4e-latent-supervision-', 'robust':'e4e-robust-supervision-',
+              'semantic':'e4e-semantic-supervision-'}[supervision]
     run = ROOT/'deployment/training-runs'/(prefix+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S'))
     (run/'source').mkdir(parents=True, exist_ok=False)
     shutil.copytree(PREVIOUS/'upstream', run/'upstream', ignore=shutil.ignore_patterns('__pycache__'))
@@ -44,6 +48,8 @@ def prepare(supervision='fair'):
         shutil.copy2(Path(__file__).with_name(name), run/'source'/name)
     for name in ['e4e_age_controller.py', 'e4e_conditional_editor.py', 'e4e_front_editor.py']:
         shutil.copy2(ROOT/'integration'/name, run/'source'/name)
+    if supervision=='semantic':
+        shutil.copy2(ROOT/'integration/e4e_semantic_loss.py',run/'source/e4e_semantic_loss.py')
     previous = json.loads((PREVIOUS/'experiment.json').read_text())
     frozen = {}
     for name in ['source', 'upstream']:
@@ -71,12 +77,38 @@ def prepare(supervision='fair'):
         if not (FAIR_FIT/'DONE').exists():raise ValueError('Complete fair-supervision fit first')
         for name in ['experiment.json','evaluation/report.json','assessment.json','probe-summary.json']:
             frozen[str(FAIR_FIT/name)]=sha256(FAIR_FIT/name)
+    if supervision in ['robust','semantic']:
+        if not (CONTINUOUS_FIT/'DONE').exists():raise ValueError('Complete continuous fit first')
+        for name in ['experiment.json','evaluation/report.json','assessment.json','probe-summary.json','frozen-verification.json']:
+            frozen[str(CONTINUOUS_FIT/name)]=sha256(CONTINUOUS_FIT/name)
+    if supervision=='semantic':
+        if not (ROBUST_FIT/'DONE').exists():raise ValueError('Complete robust fit before another GPU job')
+        frozen[str(ROBUST_FIT/'experiment.json')]=sha256(ROBUST_FIT/'experiment.json')
+        assets=ROOT/'deployment/gan-models/clip-age'
+        model=assets/'ViT-B-32.pt'
+        if sha256(model)!='40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af':raise ValueError('Changed official CLIP model')
+        frozen[str(model)]=sha256(model)
+        metadata=json.loads((assets/'upstream.json').read_text())
+        if metadata['commit']!='d05afc436d78f1c48dc0dbf8e5980a9d471f35f6':raise ValueError('Changed CLIP upstream commit')
+        for name,spec in metadata['files'].items():
+            path=assets/'upstream'/name
+            if sha256(path)!=spec['sha256']:raise ValueError('Changed CLIP source')
+            frozen[str(path)]=spec['sha256']
+        for pattern in ['ftfy-6.3.1-*','regex-2024.11.6-cp310-*','wcwidth-0.2.13-*']:
+            matches=list((ROOT/'deployment/wheels').glob(pattern+'.whl'))
+            if len(matches)!=1:raise ValueError('Missing or ambiguous CLIP dependency: '+pattern)
+            frozen[str(matches[0])]=sha256(matches[0])
     write_json(run/'experiment.json', dict(
         profile='e4e_per_image_latent_probe', source_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         worker_launcher='run_e4e_latent_probe.sh', previous=PREVIOUS.name, frozen_inputs=frozen,
         routes=routes, baseline_route='controller', cases=CASES, targets=TARGETS, expected_outputs=len(CASES)*len(routes)*5,
         steps_per_case_arm=STEPS, learning_rate=.005, arms=arms, supervision=supervision,
         paired_fair_fit=FAIR_FIT.name if supervision=='continuous' else None,
+        paired_continuous_fit=CONTINUOUS_FIT.name if supervision in ['robust','semantic'] else None,
+        paired_robust_fit=ROBUST_FIT.name if supervision=='semantic' else None,
+        semantic_loss_weight=.5 if supervision=='semantic' else None,
+        robust_views=['canonical256','horizontal_flip256','lowpass128','center_crop240'] if supervision in ['robust','semantic'] else None,
+        regional_lpips_weights={'eyes':1., 'mouth':.5} if supervision in ['robust','semantic'] else None,
         retained_stylespace_channels=previous['retained_stylespace_channels'],
         generator_training=False, encoder_training=False, editor_training=False, age_head_training=False,
         fitting_evaluation_codes=True, unseen_reserve_photos_read=0,
@@ -102,6 +134,22 @@ def prepare(supervision='fair'):
             'MiVOLO and SFace are post-generation proxies, not chronological ages or identity truth. SFace previously participated in source exclusion, not fitting loss.',
             'Orthogonal latent vectors and retained semantic channels do not guarantee semantic attribute invariance.',
             'No new data collection, AAF image reads, shared-environment upgrades, restoration or source-pixel blending.'] ))
+    if supervision in ['robust','semantic']:
+        exp=json.loads((run/'experiment.json').read_text())
+        exp['protocol'] += [
+            'Paired against the completed continuous-head all18 fit: same initial code, source anchors, frozen networks, 240 steps, optimizer, residual projection/cap and target distribution.',
+            'Both new arms average continuous-head age KL/expectation/child/ordinal losses over four deterministic views. Canonical non-age losses remain unchanged.',
+            'multiview_regions differs from multiview only by LPIPS preservation of reconstruction eye and mouth crops; no source pixels enter the generated image.',
+            'Original and reconstructed source view predictions are recorded to disclose transform-domain sensitivity. Generated view disagreement is diagnostic, not proof of correct age.',
+            'Old single-view final codes are an already-completed external paired control, not rerun or selected on the new independent results. No automatic service promotion.']
+        write_json(run/'experiment.json',exp)
+    if supervision=='semantic':
+        exp['protocol'] += [
+            'Additional frozen OpenAI CLIP ViT-B/32 age-stage text supervision, weight.5. GAN/encoder and continuous age supervision stay unchanged.',
+            'Fixed9 ages5/10/20/30/40/50/60/75/85 and3 textual templates each. CE to the exact requested member, temperature.05. CLIP outputs are similarities, not age estimates.',
+            'Compare against the previous multiview_regions fit with identical source, start, 240steps and non-semantic losses. Chosen before independent results of that study, not by scored-arm selection.',
+            'CLIP is an auxiliary loss only; it does not replace the GAN or generate image pixels. Prompt stereotypes and domain bias remain possible; native identity/age/attribute screening is mandatory.']
+        write_json(run/'experiment.json',exp)
     print(run, flush=True)
 
 
@@ -153,6 +201,13 @@ def worker(run):
     head=ContinuousAgeHead().cuda()
     head.load_state_dict(torch.load(run/'continuous_age_head.pt',map_location='cpu',weights_only=True)['state_dict'])
     nets=[('e4e_gan',model),('attr',attr),('id',identity),('lpips',perceptual),('editor',editor),('head',head)]
+    semantic=None
+    if supervision=='semantic':
+        from e4e_semantic_loss import SemanticAgeLoss
+        assets=ROOT/'deployment/gan-models/clip-age'
+        semantic=SemanticAgeLoss(assets/'upstream',assets/'ViT-B-32.pt','cuda')
+        nets.append(('semantic',semantic))
+        write_json(run/'semantic-prompts.json',dict(ages=semantic.AGES,prompts=semantic.prompts,weight=exp['semantic_loss_weight'],temperature=.05))
     for _,net in nets: net.eval().requires_grad_(False)
     centers=torch.arange(91,device='cuda').float()
     fair_support=centers.new_tensor([1,6,15,25,35,45,55,65,75.])
@@ -167,12 +222,19 @@ def worker(run):
     def fingerprint():
         h=hashlib.sha256()
         for prefix,net in nets:
+            if prefix=='semantic':continue
             for key,value in net.state_dict().items():
                 h.update((prefix+key).encode()); h.update(value.detach().cpu().contiguous().numpy().tobytes())
         for tensor in [model.latent_avg,direction,glasses]:h.update(tensor.detach().cpu().numpy().tobytes())
         return h.hexdigest()
 
     frozen=fingerprint()
+    def semantic_fingerprint():
+        if semantic is None:return None
+        h=hashlib.sha256()
+        for key,value in semantic.state_dict().items():h.update(key.encode());h.update(value.detach().cpu().contiguous().numpy().tobytes())
+        return h.hexdigest()
+    frozen_semantic=semantic_fingerprint()
     def idfeat(x):return identity(F.adaptive_avg_pool2d(x[:,:,35:223,32:220],(112,112)))
 
     @torch.no_grad()
@@ -198,24 +260,49 @@ def worker(run):
             styles[layer]=styles[layer].clone(); styles[layer][:,channel]=inv['styles'][layer][:,channel].expand(len(latent))
         return model.decoder((styles,rgb),is_stylespace=True,input_is_latent=True,randomize_noise=False)[0]
 
-    def objective(y,inv,residual):
+    def age_views(small):
+        # Fixed differentiable transformations; no estimator-guided selection.
+        return torch.cat([small,small.flip(-1),
+            F.interpolate(F.interpolate(small,(128,128),mode='area'),(256,256),mode='bilinear',align_corners=False),
+            F.interpolate(small[:,:,8:248,8:248],(256,256),mode='bilinear',align_corners=False)],0)
+
+    def region_crop(small,region):
+        y0,y1,x0,x1={'eyes':(72,137,38,218),'mouth':(147,224,65,191)}[region]
+        return F.interpolate(small[:,:,y0:y1,x0:x1],(128,128),mode='bilinear',align_corners=False)
+
+    def objective(y,inv,residual,route=''):
         small=F.interpolate(y,(256,256),mode='area'); feat=attr.features(small)
-        logits=age_logits(feat); prob=logits.softmax(1); pred=prob@support
-        age_loss=F.kl_div(logits.log_softmax(1),goal,reduction='batchmean')
-        expectation=F.smooth_l1_loss(pred/20,targets/20)
+        robust=supervision in ['robust','semantic']
+        logits=age_logits(attr.features(age_views(small))) if robust else age_logits(feat)
+        prob=logits.softmax(1); pred=prob@support
+        view_count=4 if robust else 1
+        age_loss=F.kl_div(logits.log_softmax(1),goal.repeat(view_count,1),reduction='batchmean')
+        expectation=F.smooth_l1_loss(pred/20,targets.repeat(view_count)/20)
         iderror=1-(idfeat(small)*inv['id']).sum(1)
         ident=iderror.mean(); budget=F.relu(iderror-inv['reconstruction_id_error']-.08).mean()
         lp=perceptual(small,inv['reconstruction'].expand_as(small)).mean()
         gd=F.kl_div(attr.gender(feat).log_softmax(1),inv['gender'].expand(4,-1),reduction='batchmean')
         rd=F.kl_div(attr.race(feat).log_softmax(1),inv['race'].expand(4,-1),reduction='batchmean')
         child=prob[:,support<18].sum(1).mean()
-        ordinal=F.relu(.5*(targets[1:]-targets[:-1])-(pred[1:]-pred[:-1])).mean()/20
+        prediction=pred.reshape(view_count,len(TARGETS))
+        ordinal=F.relu(.5*(targets[1:]-targets[:-1])-(prediction[:,1:]-prediction[:,:-1])).mean()/20
         regularizer=residual.square().mean()
         slope=(inv['controls']['slopes']/.1).log().square().mean()
         loss=age_loss+.5*expectation+2*ident+8*budget+.2*lp+.25*gd+.125*rd+.2*ordinal+child+.02*regularizer+.01*slope
+        regional={}
+        if route in ['multiview_regions','semantic_regions']:
+            for region,weight in exp['regional_lpips_weights'].items():
+                value=perceptual(region_crop(small,region),region_crop(inv['reconstruction'],region).expand(len(TARGETS),-1,-1,-1)).mean()
+                loss=loss+weight*value; regional[region+'_lpips']=float(value.detach())
+        if route=='semantic_regions':
+            sem,probability=semantic(small,targets)
+            loss=loss+exp['semantic_loss_weight']*sem
+            regional.update(semantic_ce=float(sem.detach()),semantic_probabilities=probability.detach().cpu().tolist())
         return loss,dict(loss=float(loss.detach()),age_kl=float(age_loss.detach()),identity_error=float(ident.detach()),
             identity_budget=float(budget.detach()),lpips=float(lp.detach()),child_probability=float(child.detach()),
-            optimization_ages=pred.detach().cpu().tolist(),extra_wplus_rms=float(regularizer.detach().sqrt()))
+            optimization_ages=prediction[0].detach().cpu().tolist(),
+            **({'view_ages':prediction.detach().cpu().tolist(),'view_disagreement':float(prediction.detach().std(0,unbiased=False).mean()),**regional} if robust else {}),
+            extra_wplus_rms=float(regularizer.detach().sqrt()))
 
     def geometry(inv,active):
         age=direction[:,:active]; unit_age=age/age.flatten().norm().clamp(min=1e-8)
@@ -256,7 +343,22 @@ def worker(run):
         shutil.copy2(row['reference_path'],folder/'reference.png')
         recon=pixels(inv['full_reconstruction']); Image.fromarray(recon).save(folder/'reconstruction.png')
         report['source_ages'][name]=dict(source_age=inv['source_age'],original_age=inv['original_age'])
+        if supervision in ['robust','semantic']:
+            with torch.no_grad():
+                report.setdefault('source_view_diagnostics',{})[name]={kind:(head(attr.features(age_views(inv[kind]))).softmax(1)@centers).cpu().tolist()
+                    for kind in ['reference','reconstruction']}
         with torch.no_grad(): initial_images=decode(inv['initial_latent'],inv)
+        if semantic is not None:
+            probe_code=inv['initial_residual'].clone().requires_grad_(True)
+            probe_image=F.interpolate(decode(inv['base']+probe_code,inv),(256,256),mode='area')
+            semantic_loss,_=semantic(probe_image,targets)
+            semantic_gradient=torch.autograd.grad(semantic_loss,probe_code)[0]
+            magnitude=float(semantic_gradient.abs().sum())
+            if not torch.isfinite(semantic_gradient).all() or magnitude<=0:raise ValueError('Semantic loss gradient is not finite/nonzero')
+            report.setdefault('semantic_preflight',[]).append(dict(name=name,gradient_l1=magnitude,
+                finite=True,frozen_network_gradients=any(p.grad is not None for _,net in nets for p in net.parameters())))
+            if report['semantic_preflight'][-1]['frozen_network_gradients']:raise ValueError('Semantic preflight changed frozen gradients')
+            del probe_code,probe_image,semantic_loss,semantic_gradient
         fitted={}
         for route,active in arms.items():
             parameter=nn.Parameter(inv['initial_residual'].clone())
@@ -272,10 +374,10 @@ def worker(run):
             write_json(run/'preflight.json',preflight)
             optimizer=torch.optim.Adam([parameter],lr=exp['learning_rate'],betas=(.9,.99))
             log=[]; tick=time.monotonic()
-            with torch.no_grad(): _,initial_metrics=objective(initial_images,inv,parameter)
+            with torch.no_grad(): _,initial_metrics=objective(initial_images,inv,parameter,route)
             for step in range(STEPS):
                 optimizer.zero_grad(set_to_none=True)
-                y=decode(inv['base']+parameter,inv); loss,metrics=objective(y,inv,parameter)
+                y=decode(inv['base']+parameter,inv); loss,metrics=objective(y,inv,parameter,route)
                 if not torch.isfinite(loss):raise ValueError('Nonfinite fit objective')
                 loss.backward()
                 if parameter.grad is None or not torch.isfinite(parameter.grad).all():raise ValueError('Invalid latent gradient')
@@ -290,7 +392,7 @@ def worker(run):
                     log.append(entry); write_json(run/(name+'-'+route+'-log.json'),log); print('FIT',name,route,entry,flush=True)
             with torch.no_grad():
                 final_images=decode(inv['base']+parameter,inv)
-                _,final_metrics=objective(final_images,inv,parameter)
+                _,final_metrics=objective(final_images,inv,parameter,route)
                 check=constraints(parameter,inv,active)
                 if active==8 and not torch.equal((inv['base']+parameter)[:,8:],inv['initial_latent'][:,8:]):raise ValueError('Front fit changed tail W+')
             fitted_checks.append(dict(name=name,route=route,**check))
@@ -330,10 +432,12 @@ def worker(run):
         write_json(out/'report.partial.json',report); print('EVAL',name,len(report['outputs']),flush=True)
         del inv,initial_images,final_images,y,loss,parameter,optimizer,fitted,probe
     after=fingerprint()
-    write_json(run/'frozen-verification.json',dict(before=frozen,after=after,equal=frozen==after))
+    after_semantic=semantic_fingerprint()
+    write_json(run/'frozen-verification.json',dict(before=frozen,after=after,equal=frozen==after,
+        semantic_before=frozen_semantic,semantic_after=after_semantic,semantic_equal=frozen_semantic==after_semantic))
     write_json(run/'protected.json',dict(checks=protected,exact=all(x['exact'] for x in protected)))
     write_json(run/'parity.json',parity)
-    if frozen!=after or len(report['outputs'])!=exp['expected_outputs']:raise ValueError('Frozen model or output count changed')
+    if frozen!=after or frozen_semantic!=after_semantic or len(report['outputs'])!=exp['expected_outputs']:raise ValueError('Frozen model or output count changed')
     report.update(total_seconds=time.monotonic()-started,peak_memory_bytes=torch.cuda.max_memory_allocated())
     write_json(run/'device.json',dict(python=sys.version,torch=torch.__version__,cuda=torch.version.cuda,gpu=torch.cuda.get_device_name(0),device_count=1))
     write_json(out/'report.json',report); (run/'DONE').write_text('ok\n'); print('LATENT_PROBE_DONE',report['total_seconds'],flush=True)
@@ -342,7 +446,7 @@ def worker(run):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['prepare','submit','worker']); parser.add_argument('run',type=Path,nargs='?')
-    parser.add_argument('--supervision',choices=['fair','continuous'],default='fair',help='Prepare a separate, registered supervision package')
+    parser.add_argument('--supervision',choices=['fair','continuous','robust','semantic'],default='fair',help='Prepare a separate, registered supervision package')
     args=parser.parse_args()
     if args.action=='prepare':prepare(args.supervision)
     elif args.run is None:parser.error('run required')

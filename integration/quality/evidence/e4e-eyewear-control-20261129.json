@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "run": "e4e-eyewear-control-20261129-140955",
+  "source_commit": "c21eb9434eabba6546152291f26fffac26a99991",
+  "cases": 7,
+  "targets": [
+    20,
+    40,
+    60,
+    75
+  ],
+  "pngs": 70,
+  "distinct_test_people": 7,
+  "groups": {
+    "controller": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 6.727192061288016,
+        "source_cosine": 0.6138336521444065
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 5.766433143615723,
+        "source_cosine": 0.620703713792627
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 7.45191274370466,
+        "source_cosine": 0.5899107486999914
+      },
+      "high60to75_mean_gap": 9.758169446672712
+    },
+    "eyewear_latent_guard": {
+      "all_targets": {
+        "outputs": 28,
+        "valid": 28,
+        "independent_mae": 6.722842488970075,
+        "source_cosine": 0.6147548451053702
+      },
+      "older_to_adult": {
+        "outputs": 10,
+        "valid": 10,
+        "independent_mae": 5.766433143615723,
+        "source_cosine": 0.620703713792627
+      },
+      "high_targets": {
+        "outputs": 14,
+        "valid": 14,
+        "independent_mae": 7.443213599068778,
+        "source_cosine": 0.5917531346219188
+      },
+      "high60to75_mean_gap": 9.513390132359095
+    }
+  },
+  "screens": [
+    {
+      "route": "eyewear_latent_guard",
+      "checks": {
+        "age_error": true,
+        "identity": true,
+        "high_response": true,
+        "missing_faces": true
+      },
+      "numeric_pass": true,
+      "identity_losses_over02": 0,
+      "age_error_regressions_over1": 1,
+      "native_attribute_review_required": true,
+      "automatic_promotion": false
+    }
+  ],
+  "paired": {
+    "eyewear_latent_guard": [
+      {
+        "name": "ffhq_61580",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "60",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "75",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "60",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "75",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "60",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "75",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "60",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "75",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "60",
+        "independent_error_change": -0.9176216125488281,
+        "identity_change": -0.009833711197499428
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "75",
+        "independent_error_change": 1.0354804992675781,
+        "identity_change": 0.010951571509541458
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "60",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "75",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "20",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "40",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "60",
+        "independent_error_change": 0.0,
+        "identity_change": 0.0
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "75",
+        "independent_error_change": -0.23964691162109375,
+        "identity_change": 0.024675542594941258
+      }
+    ]
+  },
+  "classifier": {
+    "training_sources": 492,
+    "validation_sources": 121,
+    "training_composition": {
+      "train": {
+        "images": 492,
+        "strata": {
+          "(20, 'None')": 83,
+          "(20, 'Normal')": 17,
+          "(30, 'None')": 75,
+          "(30, 'Normal')": 20,
+          "(40, 'Normal')": 6,
+          "(40, 'None')": 19,
+          "(50, 'Normal')": 68,
+          "(50, 'None')": 143,
+          "(70, 'Normal')": 30,
+          "(70, 'None')": 31
+        }
+      },
+      "validation": {
+        "images": 121,
+        "strata": {
+          "(20, 'None')": 18,
+          "(20, 'Normal')": 7,
+          "(30, 'None')": 17,
+          "(30, 'Normal')": 7,
+          "(40, 'Normal')": 1,
+          "(40, 'None')": 4,
+          "(50, 'None')": 30,
+          "(50, 'Normal')": 22,
+          "(70, 'None')": 11,
+          "(70, 'Normal')": 4
+        }
+      }
+    },
+    "overall": {
+      "n": 121,
+      "tp": 41,
+      "tn": 79,
+      "fp": 1,
+      "fn": 0,
+      "sensitivity": 1.0,
+      "specificity": 0.9875,
+      "balanced_accuracy": 0.99375
+    },
+    "by_age_bin": {
+      "20": {
+        "n": 25,
+        "tp": 7,
+        "tn": 18,
+        "fp": 0,
+        "fn": 0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "balanced_accuracy": 1.0
+      },
+      "30": {
+        "n": 24,
+        "tp": 7,
+        "tn": 17,
+        "fp": 0,
+        "fn": 0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "balanced_accuracy": 1.0
+      },
+      "40": {
+        "n": 5,
+        "tp": 1,
+        "tn": 4,
+        "fp": 0,
+        "fn": 0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "balanced_accuracy": 1.0
+      },
+      "50": {
+        "n": 52,
+        "tp": 22,
+        "tn": 29,
+        "fp": 1,
+        "fn": 0,
+        "sensitivity": 1.0,
+        "specificity": 0.9666666666666667,
+        "balanced_accuracy": 0.9833333333333334
+      },
+      "70": {
+        "n": 15,
+        "tp": 4,
+        "tn": 11,
+        "fp": 0,
+        "fn": 0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "updates": 400,
+    "gate_pass": true,
+    "feature_cache_seconds": 18.08803721703589,
+    "fit_seconds": 0.5577129628509283,
+    "head_sha256": "178d42204c133f35e6927df927022f0f5582576ede9d2b426a1f2e79622e6262"
+  },
+  "output_parity": {
+    "unchanged": 32,
+    "changed": 3
+  },
+  "native_review": {
+    "review_is_executor_visual_not_human_blind": true,
+    "scope": "Two changed people full curves and native1:1 eye crops; remaining32/35 paired conditions exact pixel parity.",
+    "portraits": {
+      "ffhq_65817": "Glasses present again at60/75;75 frames thin and changed from source. Young/adult and fine texture limitations remain.",
+      "ffhq_01974": "75 eye bridge/frame present again; source round-frame geometry not exact. Adult trajectory still incomplete."
+    },
+    "source_attribute_presence_local_pass": true,
+    "exact_frame_preservation": false,
+    "all_target_age_quality_pass": false,
+    "new_eyeglasses_or_beard_increase_observed": false,
+    "changed_outputs": 3,
+    "unchanged_outputs": 32,
+    "note": "All changed cases already wore glasses. This does not test removal of newly generated glasses on a fresh no-glasses population or prove no beard bias."
+  },
+  "decision": {
+    "promoted": false,
+    "service_changed": false,
+    "component_numeric_pass": true,
+    "component_local_visual_benefit": true,
+    "reason": "Keep as a reusable attribute-control component. Full target-age adult trajectory and generated-domain/strength-route generalization not validated.",
+    "target_age_requirement_closed": false,
+    "reserve_images_read": 0
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "job": {
+    "phase": "Succeeded",
+    "message": "RJob succeeded",
+    "job_id": "j-1795961460-161572"
+  },
+  "worker_seconds": 69.51498449966311,
+  "peak_allocated_GiB": 4.979951858520508,
+  "search_seconds_by_person": {
+    "ffhq_61580": 0.15466054901480675,
+    "ffhq_67140": 0.14085976965725422,
+    "ffhq_60764": 0.14086430333554745,
+    "ffhq_64376": 0.14123401418328285,
+    "ffhq_65817": 1.2468828428536654,
+    "ffhq_06532": 0.14120092801749706,
+    "ffhq_01974": 1.2458914332091808
+  },
+  "artifact_sha256": {
+    "experiment.json": "37984f4753e86def2751ef9e57bac3e9a303422de850c2ed892a954c11976a5e",
+    "evaluation/report.json": "2eaa97318373b141c0755b6e45ebff8425bfd4ce7c92d93335997a64ee23d500",
+    "assessment.json": "21eee4b688c740bcda21e57cc7c658a29576c73ee63adf077a3cfb0d874e543f",
+    "feature-summary.json": "9df030bb05ab9f06d56ae95b9cb9cdc8278ba1ce87a544ed5246a381410de51d",
+    "eyewear-training.json": "19b9e2ad33c6d08c6b3fd0aabc7eebd9fd96712b28f19f5a823a41b086cbd8f9",
+    "eyewear-output-parity.json": "8274d2ecd22df21a7a7e7b915cda31c808304be12fc6104d770c28c56ce3f2e4",
+    "frozen-verification.json": "965ad3d3bd80868da15d538dfed43d9fb93522e1faf098627d869a38b3bf6d75",
+    "protected.json": "fe1ad85d8496b0dc23f13e78b026b8c6fafb7e978db435d3e33e3a119a1c7002",
+    "parity.json": "731cea406680f4804216144591ff2a2764bd79e125b59385bf3d3354b6022640",
+    "guards.json": "566ea8b3536cf4dc0b9c1f729cfe5f69cca0c791e9f5939a67f643bef788cabd",
+    "native-review.json": "cdb4edf62a206a9e673db476855a08e4b264f1a399f77014b8bafdef5aac6c99",
+    "decision.json": "7b7c9bde5077c1b680544aa7bbe450a849cef8cab5734e335d96c26b21f2a70e",
+    "device.json": "9d79dd029c1193490c0e29205f9f2895a6d07f666dd9dc47b393ab20cd4f97d2",
+    "job-status.json": "69bef1cb297b2af4be5659476ae48ec3e8baeff17eb1f5c42d626fd06e266a53",
+    "eyewear_head.pt": "178d42204c133f35e6927df927022f0f5582576ede9d2b426a1f2e79622e6262",
+    "resource-release.json": "6a2c807ff0e2fd8c21593c904ffa89375570f9dac213d283b8db65e4a5b15b37"
+  },
+  "limitations": [
+    "Repeated development sources; no independent generated-domain generalization claim.",
+    "Only3 changed outputs; no-beard and unwanted-eyeglasses removal not proven.",
+    "Source frame style/geometry may change.",
+    "Not validated on the accepted seven-strength live route.",
+    "No numeric target-age completion or automatic live promotion.",
+    "No photos, W+, identity features or credentials distributed."
+  ],
+  "source_commit_kind": "Base Git HEAD before uncommitted research changes; executed frozen source hashes below define the actual run.",
+  "executed_source_sha256": {
+    "e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b",
+    "e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "e4e_eyewear.py": "2f5f51086f824e391f8344673be446f7e0ccb468a13ebaa5d374536bf274a005",
+    "e4e_feature_guard.py": "7f4cf400c00197cd01d3c9bccadc889f44a06b5619cbce37c532a01dd6be5fa5",
+    "e4e_feature_guard_study.py": "a953b9f748b444a3435c3283964b35d20690ba4874906ae040a6079de91db510",
+    "e4e_front_editor.py": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47",
+    "run_e4e_feature_guard.sh": "bbf1ea38e194fa1f07e5e99ce7b00991a417d4cda47f32ac86f52327da64b724"
+  },
+  "resource_release": {
+    "checked_at": "2026-11-29T14:16:32.110539+00:00",
+    "active_own_jobs": [],
+    "live_backend_ready": false
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "run": "e4e-semantic-supervision-20261129-134209",
+  "source_commit": "c21eb9434eabba6546152291f26fffac26a99991",
+  "cases": 6,
+  "targets": [
+    20,
+    40,
+    60,
+    75
+  ],
+  "pngs": 60,
+  "distinct_test_people": 6,
+  "groups": {
+    "controller": {
+      "all_targets": {
+        "outputs": 24,
+        "valid": 24,
+        "portraits": 6,
+        "independent_mae": 6.905283610026042,
+        "source_cosine": 0.6233242288284565,
+        "optimization_head_mae": 8.687301079432169,
+        "optimization_minus_independent": 4.1243094603220625,
+        "estimated_under18": 2
+      },
+      "older_to_adult": {
+        "outputs": 8,
+        "valid": 8,
+        "portraits": 4,
+        "independent_mae": 5.8347389698028564,
+        "source_cosine": 0.6294252322988436,
+        "optimization_head_mae": 8.841647148132324,
+        "optimization_minus_independent": 4.988354921340942,
+        "estimated_under18": 2
+      },
+      "high_targets": {
+        "outputs": 12,
+        "valid": 12,
+        "portraits": 6,
+        "independent_mae": 7.72321891784668,
+        "source_cosine": 0.6002354160979145,
+        "optimization_head_mae": 8.730191230773926,
+        "optimization_minus_independent": 4.309950192769368,
+        "estimated_under18": 0
+      },
+      "high60to75_mean_gap": 9.862420399983725,
+      "older_adult_pairs_over_gap": 4,
+      "reversed_adjacent_pairs": 0
+    },
+    "semantic_regions": {
+      "all_targets": {
+        "outputs": 24,
+        "valid": 24,
+        "portraits": 6,
+        "independent_mae": 7.584570487340291,
+        "source_cosine": 0.653271337841588,
+        "optimization_head_mae": 1.8249253431955974,
+        "optimization_minus_independent": 3.0427074432373047,
+        "estimated_under18": 0
+      },
+      "older_to_adult": {
+        "outputs": 8,
+        "valid": 8,
+        "portraits": 4,
+        "independent_mae": 5.929234743118286,
+        "source_cosine": 0.6497136939107409,
+        "optimization_head_mae": 1.1381654739379883,
+        "optimization_minus_independent": -3.5874054431915283,
+        "estimated_under18": 0
+      },
+      "high_targets": {
+        "outputs": 12,
+        "valid": 12,
+        "portraits": 6,
+        "independent_mae": 9.577859878540039,
+        "source_cosine": 0.6431419349810432,
+        "optimization_head_mae": 1.9999364217122395,
+        "optimization_minus_independent": 7.316165924072266,
+        "estimated_under18": 0
+      },
+      "high60to75_mean_gap": 7.609525044759114,
+      "older_adult_pairs_over_gap": 4,
+      "reversed_adjacent_pairs": 0
+    }
+  },
+  "screens": [
+    {
+      "route": "semantic_regions",
+      "checks": {
+        "all_target_mae_increase_max": false,
+        "high_target_mae_increase_max": false,
+        "older_adult_age": false,
+        "older_adult_identity": true,
+        "high_response": false,
+        "older_adult_gap": true,
+        "missing_faces": true,
+        "all_target_identity": true,
+        "high_target_identity": true
+      },
+      "numeric_pass": false,
+      "older_adult_mae_improvement": -0.09449577331542969,
+      "older_adult_identity_change": 0.020288461611897235,
+      "automatic_promotion": false
+    }
+  ],
+  "native_review": {
+    "portraits": {
+      "ffhq_61580": "20/40 remain insufficiently separated.",
+      "ffhq_67140": "40 slightly more adult;20 still childlike with light/grey hair.",
+      "ffhq_60764": "20 remains mature and40 older-looking.",
+      "ffhq_64376": "20/40 remain close.",
+      "ffhq_65817": "Source eyeglasses absent at60/75.",
+      "ffhq_06532": "20/40 adult stages remain unreliable."
+    },
+    "reviewed_routes": [
+      "controller",
+      "previous_multiview_regions",
+      "semantic_regions"
+    ],
+    "all_six_complete_curves_inspected": true,
+    "review_is_executor_visual_not_human_blind": true,
+    "passed": false
+  },
+  "decision": {
+    "promoted": false,
+    "service_changed": false,
+    "reason": "Paired semantic loss modestly improves age diagnostics, but original controller age/span protection and source-eyeglass preservation fail.",
+    "reserve_images_read": 0
+  },
+  "frozen_verification": {
+    "before": "94925f5180992469d4bdf6064be9d4ed3d06b6ed622db1dafd5bbce26a7186db",
+    "after": "94925f5180992469d4bdf6064be9d4ed3d06b6ed622db1dafd5bbce26a7186db",
+    "equal": true,
+    "semantic_before": "263bf04842037eed89545dce05d66dae213ba719540dc5341f0e3ff6a8b2fa6c",
+    "semantic_after": "263bf04842037eed89545dce05d66dae213ba719540dc5341f0e3ff6a8b2fa6c",
+    "semantic_equal": true
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "job": {
+    "phase": "Succeeded",
+    "message": "RJob succeeded",
+    "job_id": "j-1795959788-406024"
+  },
+  "worker_seconds": 462.2567676808685,
+  "peak_allocated_GiB": 10.10023832321167,
+  "artifact_sha256": {
+    "experiment.json": "33b7dc37a27164afb898665fab31ddac145a4ca23ef2dc86750dcdd90ee9ea2b",
+    "evaluation/report.json": "ecd58cfee6409e5d0c046d6ded53e89eccae831f13179f43e583be828ab77706",
+    "assessment.json": "92cf0fd7923e845725ae07b6da374f88620f96b6707ecd36f316460d164f5ba5",
+    "probe-summary.json": "d609b01bb8a13fcd03ed14ead5d08b6d59aea6fdb1085c49c578ff1941c7451c",
+    "frozen-verification.json": "a00306c1db69fa09a147fc5afca24649b6cf2bacbb1de6d13feb9e030d40e4eb",
+    "protected.json": "cf4f24409721dc403bec4498816ba7f41710372dd2e160eb7993110f733e06d4",
+    "parity.json": "aab17743b9947f306d35f87c7f3982bb67814dc2c9a4c8a2cea0e8e1144249fe",
+    "native-review.json": "4e5671b0ec44eb7582d71646d771a26ca34161b481ed2ec3063ebb1f1ca106ac",
+    "decision.json": "ffd4002f7e9c1ab2893c35c8729e1e69fefd3381273e212780f5cffec6081166",
+    "device.json": "9d79dd029c1193490c0e29205f9f2895a6d07f666dd9dc47b393ab20cd4f97d2",
+    "job-status.json": "41cd3e9ca09da66e58cec146c2daf19ad78840e214fc6a0e1b5f6839b106dae2",
+    "preflight.json": "f3b36c288cef55b8a4d312776a22090ef4ea2168864f5e543d8c6fdf9f3c174a",
+    "fitted-constraints.json": "6f9bb9ca6de2ba50cd62d68b3247bb1d888a42bea992473f937b0b1d3b1f6089",
+    "semantic-prompts.json": "a1f1316580b7a37b34ed8cbee0e6a4a37f6ad188aa50bf4a5a0aefd4b13d3826"
+  },
+  "limitations": [
+    "Repeated development portraits, not held-out generalization.",
+    "Age and identity metrics are diagnostic proxies.",
+    "No photographs, fitted W+, identity features or credentials distributed.",
+    "No live model promotion."
+  ],
+  "paired_semantic": {
+    "before": "e4e-robust-supervision-20261129-132648",
+    "baseline": "multiview_regions",
+    "candidate": "semantic_regions",
+    "independent_after_minus_before": {
+      "all_targets": {
+        "independent_mae": -0.8974645137786874,
+        "source_cosine": -0.002720994920939135
+      },
+      "older_to_adult": {
+        "independent_mae": -1.8148705959320068,
+        "source_cosine": -0.0033155694090598598
+      },
+      "high_targets": {
+        "independent_mae": -0.5102993647257481,
+        "source_cosine": -0.0025517875049370087
+      }
+    },
+    "high_gap_change": -0.09477424621582031,
+    "before_groups": {
+      "all_targets": {
+        "outputs": 24,
+        "valid": 24,
+        "portraits": 6,
+        "independent_mae": 8.482035001118978,
+        "source_cosine": 0.6559923327625271,
+        "optimization_head_mae": 1.7917031447092693,
+        "optimization_minus_independent": 2.6326258182525635,
+        "estimated_under18": 0
+      },
+      "older_to_adult": {
+        "outputs": 8,
+        "valid": 8,
+        "portraits": 4,
+        "independent_mae": 7.744105339050293,
+        "source_cosine": 0.6530292633198007,
+        "optimization_head_mae": 1.115025520324707,
+        "optimization_minus_independent": -5.326691627502441,
+        "estimated_under18": 0
+      },
+      "high_targets": {
+        "outputs": 12,
+        "valid": 12,
+        "portraits": 6,
+        "independent_mae": 10.088159243265787,
+        "source_cosine": 0.6456937224859802,
+        "optimization_head_mae": 1.9558852513631184,
+        "optimization_minus_independent": 7.689964930216472,
+        "estimated_under18": 0
+      },
+      "high60to75_mean_gap": 7.704299290974935,
+      "older_adult_pairs_over_gap": 4,
+      "reversed_adjacent_pairs": 0
+    },
+    "semantic_gradient_preflight": [
+      {
+        "name": "ffhq_61580",
+        "gradient_l1": 14.289875030517578,
+        "finite": true,
+        "frozen_network_gradients": false
+      },
+      {
+        "name": "ffhq_67140",
+        "gradient_l1": 15.092071533203125,
+        "finite": true,
+        "frozen_network_gradients": false
+      },
+      {
+        "name": "ffhq_60764",
+        "gradient_l1": 15.749853134155273,
+        "finite": true,
+        "frozen_network_gradients": false
+      },
+      {
+        "name": "ffhq_64376",
+        "gradient_l1": 17.833740234375,
+        "finite": true,
+        "frozen_network_gradients": false
+      },
+      {
+        "name": "ffhq_65817",
+        "gradient_l1": 25.433757781982422,
+        "finite": true,
+        "frozen_network_gradients": false
+      },
+      {
+        "name": "ffhq_06532",
+        "gradient_l1": 19.569263458251953,
+        "finite": true,
+        "frozen_network_gradients": false
+      }
+    ],
+    "note": "Only an additional frozen language/image age-stage loss, weight.5. The age prompts are auxiliary supervision, not calibrated ages. Both fits start from the same controller; no score-guided image search or GAN replacement."
+  },
+  "source_commit_kind": "Base Git HEAD before uncommitted research changes; executed frozen source hashes below define the actual run.",
+  "executed_source_sha256": {
+    "e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b",
+    "e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "e4e_front_editor.py": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47",
+    "e4e_latent_probe.py": "4ba6e797479760066c26e560b98385f0a74919ded1631619691d7c6b66b3ea05",
+    "e4e_semantic_loss.py": "6b019d768d8f2c6ec4d7d017113f894af925a1b05fd17c84d2a75bd5d9994fc4",
+    "run_e4e_latent_probe.sh": "323ffcb95431e770a51c4de0d33ef4afab308a48b2d4e354602d127c2f4488f0"
+  }
+}

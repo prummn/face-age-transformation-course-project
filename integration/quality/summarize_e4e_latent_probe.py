@@ -125,6 +125,63 @@ def main():
             high_gap_change=groups['free_all18']['high60to75_mean_gap']-old['groups']['free_all18']['high60to75_mean_gap'],
             paired_outputs=paired_effects,
             note='Supervision package contrast: frozen network/binning/sigma differs; keep old FairFace anchors and all18 budget. Different supervisor losses/ages are not directly comparable as if one calibrated scale. No fresh cases or automatic promotion.')
+    if exp.get('paired_continuous_fit'):
+        previous=ROOT/'deployment/training-runs'/exp['paired_continuous_fit']
+        old=json.loads((previous/'probe-summary.json').read_text())
+        old_report=json.loads((previous/'evaluation/report.json').read_text())
+        old_assessment=json.loads((previous/'assessment.json').read_text())
+        old_exp=json.loads((previous/'experiment.json').read_text())
+        for key in ['targets','cases','learning_rate','steps_per_case_arm','retained_stylespace_channels']:
+            assert exp[key]==old_exp[key], 'Changed paired setting: '+key
+        assert report['source_ages']==old_report['source_ages'], 'Changed source anchors'
+        frozen=json.loads((run/'frozen-verification.json').read_text())
+        old_frozen=json.loads((previous/'frozen-verification.json').read_text())
+        assert frozen['before']==old_frozen['before'], 'Changed frozen network states'
+        old_baseline={(r['name'],r['condition']):r for r in old_report['outputs'] if r['route']=='controller'}
+        parity=[]
+        for row in [r for r in report['outputs'] if r['route']=='controller']:
+            before=np.asarray(Image.open(previous/'evaluation'/old_baseline[row['name'],row['condition']]['native']),dtype=np.float32)
+            after=np.asarray(Image.open(run/'evaluation'/row['native']),dtype=np.float32)
+            diff=np.abs(after-before)
+            parity.append(dict(name=row['name'],condition=row['condition'],maximum=float(diff.max()),mean=float(diff.mean())))
+        assert max(x['maximum'] for x in parity)<=8 and max(x['mean'] for x in parity)<=.1
+        old_initial={r['name']:r['initial'] for r in old_report['fitting'] if r['route']=='free_all18'}
+        initial_diff=[abs(r['initial'][k]-old_initial[r['name']][k]) for r in report['fitting']
+                      for k in ['identity_error','identity_budget','lpips','extra_wplus_rms']]
+        assert max(initial_diff)<=1e-6, 'Changed non-age initial objective'
+        lookup={(r['name'],r['condition']):r for r in old_assessment['outputs'] if r['route']=='free_all18' and r['condition']!='same'}
+        pairs={}
+        for route in exp['arms']:
+            changes=[]
+            for row in [r for r in outputs if r['route']==route]:
+                before=lookup[row['name'],row['condition']]
+                if any(x[k] is None for x in [before,row] for k in ['apparent_age','source_cosine']):continue
+                changes.append(dict(name=row['name'],condition=row['condition'],
+                    independent_error_change=abs(row['apparent_age']-row['target'])-abs(before['apparent_age']-before['target']),
+                    identity_change=row['source_cosine']-before['source_cosine']))
+            pairs[route]=dict(independent_after_minus_before={label:{metric:groups[route][label][metric]-old['groups']['free_all18'][label][metric]
+                for metric in ['independent_mae','source_cosine']} for label in ['all_targets','older_to_adult','high_targets']},
+                high_gap_change=groups[route]['high60to75_mean_gap']-old['groups']['free_all18']['high60to75_mean_gap'],paired_outputs=changes)
+        out['robust_pair']=dict(before=previous.name,after=run.name,source_anchors_exact=True,frozen_networks_exact=True,
+            initial_nonage_maximum_difference=max(initial_diff),
+            baseline_parity=dict(count=len(parity),maximum_pixel_error=max(x['maximum'] for x in parity),maximum_mean_pixel_error=max(x['mean'] for x in parity)),
+            before_groups=old['groups'],effects=pairs,source_view_diagnostics=report['source_view_diagnostics'],
+            note='Four-view age supervision and optional regional perceptual retention. Same frozen head, start, cap, optimizer, budget and final step. Previous single-view fit is a completed paired control, not rerun. These codes are fitted to the six development cases and are not a universal age controller.')
+    if exp.get('paired_robust_fit'):
+        previous=ROOT/'deployment/training-runs'/exp['paired_robust_fit']
+        old=json.loads((previous/'probe-summary.json').read_text())
+        old_report=json.loads((previous/'evaluation/report.json').read_text())
+        old_exp=json.loads((previous/'experiment.json').read_text())
+        for key in ['targets','cases','learning_rate','steps_per_case_arm','retained_stylespace_channels','robust_views','regional_lpips_weights']:
+            assert exp[key]==old_exp[key], 'Changed semantic paired setting: '+key
+        assert report['source_ages']==old_report['source_ages']
+        out['semantic_pair']=dict(before=previous.name,baseline='multiview_regions',candidate='semantic_regions',
+            independent_after_minus_before={label:{metric:groups['semantic_regions'][label][metric]-old['groups']['multiview_regions'][label][metric]
+                for metric in ['independent_mae','source_cosine']} for label in ['all_targets','older_to_adult','high_targets']},
+            high_gap_change=groups['semantic_regions']['high60to75_mean_gap']-old['groups']['multiview_regions']['high60to75_mean_gap'],
+            before_groups=old['groups']['multiview_regions'],
+            semantic_gradient_preflight=report['semantic_preflight'],
+            note='Only an additional frozen language/image age-stage loss, weight.5. The age prompts are auxiliary supervision, not calibrated ages. Both fits start from the same controller; no score-guided image search or GAN replacement.')
     write_json(run/'probe-summary.json',out); print(json.dumps(out,ensure_ascii=False,indent=2))
 
 
