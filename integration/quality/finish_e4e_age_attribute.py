@@ -12,10 +12,10 @@ from e4e_age_attribute_pilot import ROOT, PARENT, ROUTES, TARGETS
 from check_independent_age import MODEL_SHA256, MODEL_SOURCE, MEAN, STD
 
 PAGE = r'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>年龄跨度与胡须保留对照</title><style>body{font:16px/1.6 system-ui;margin:20px;background:#f3f4ef;color:#26392f}main{max-width:1800px;margin:auto}select,button{font:inherit;padding:8px}label{margin-right:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}figure{margin:0;background:white;padding:10px}img{width:100%;aspect-ratio:1;object-fit:contain}small{display:block}a{color:#295e45}.bad{color:#a23423}#curve{white-space:pre-wrap;font:14px/1.7 monospace}#credit{overflow-wrap:anywhere}@media(max-width:600px){body{margin:10px}.grid{grid-template-columns:1fr 1fr}}</style>
+<title>年龄跨度与胡须保留对照</title><style>body{font:16px/1.6 system-ui;margin:20px;background:#f3f4ef;color:#26392f}main{max-width:1800px;margin:auto}select,button{font:inherit;padding:8px}label{margin-right:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}figure{margin:0;background:white;padding:10px}img{width:100%;aspect-ratio:1;object-fit:contain}small{display:block}a{color:#295e45}.bad{color:#a23423}.unavailable{background:#f8e9df}.empty{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box;color:#922e20;font-weight:600}#curve{white-space:pre-wrap;font:14px/1.7 monospace}#credit{overflow-wrap:anywhere}@media(max-width:600px){body{margin:10px}.grid{grid-template-columns:1fr 1fr}}</style>
 <main><h1>中间年龄与原照特征</h1><p><a href="/age-e4e-timeline/">原基线轨迹</a> · 本页是六张开发图的小对照，全部为原始模型输出。</p>
 <label>照片 <select id="person"></select></label><label>区域 <select id="region"><option value="preview">全脸</option><option value="mouth">原生嘴周</option></select></label>
-<h2>按参考外观年龄选取</h2><p>先生成密集强度序列，再找参考估龄最接近目标的一张。这里没有训练新的控龄模型；参考值接近不保证看起来年龄准确或自然。超出五岁标为未覆盖，所有强度可在下方检查。</p><div class="grid" id="ages"></div>
+<h2>参考年龄检索诊断</h2><p><strong>本轮尚未证明不同目标有足够、可辨的年龄变化。</strong>这些候选是强度扫描后按估龄检索的结果。分数接近不代表外观达到目标年龄；参考估龄与目标相差超过五岁，或重复命中同一输出时，直接显示未覆盖／复用，不再把同一张图排成多个年龄结果。原始候选仍可下载核对。</p><div class="grid" id="ages"></div>
 <h2>老化时保留原照特征</h2><label>老化强度 <select id="strength"><option>0</option><option>2.5</option><option>5</option><option>7.5</option><option selected>10</option></select></label><p>对比原基线、保留两个胡须相关特征、再增加一个外观特征。名字指处理方式，不保证成功去胡须；原生嘴周可检查副作用。</p><div class="grid" id="attributes"></div>
 <h2>检查全部强度</h2><label>强度 <select id="dense"></select></label><div class="grid" id="detail"></div><p id="curve"></p><p id="credit"></p></main>
 <script id="data" type="application/json">__DATA__</script><script>
@@ -23,7 +23,22 @@ const data=JSON.parse(document.getElementById('data').textContent),$=x=>document
 const labels={smooth_minus12:'原基线',source_beard:'保留胡须相关特征',source_beard_presentation:'再保留一个外观特征'};
 data.cases.forEach(c=>$('person').add(new Option(c.name,c.name)));data.scales.forEach(s=>$('dense').add(new Option(s,s)));$('dense').value='-3';
 function card(label,item){const f=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption'),m=document.createElement('small'),a=document.createElement('a'),b=document.createElement('a');im.src=item[$('region').value];im.alt=label;cap.textContent=label;m.textContent='参考估龄 '+fmt(item.age)+(item.scale==null?'':' · 强度 '+item.scale)+(item.source_cosine==null?'':' · 身份 '+item.source_cosine.toFixed(3));a.href=item.native;a.download='';a.textContent='下载原始1024 PNG';b.href=item.color;b.download='';b.textContent=' · 保色1024';f.append(im,cap,m,a);if(item.color)f.append(b);return f}
-function render(){const c=data.cases.find(c=>c.name===$('person').value);$('ages').replaceChildren(card('原照',c.reference));for(const n of c.nearest){const o=c.outputs.find(o=>o.native===n.native),f=card('希望查看 '+n.target+'岁',o),m=document.createElement('small');m.textContent=n.within5?'参考值相差 '+n.error.toFixed(1)+'岁':'未覆盖：参考值相差 '+n.error.toFixed(1)+'岁';if(!n.within5)m.className='bad';f.append(m);$('ages').append(f)}$('attributes').replaceChildren(card('原照',c.reference));for(const r of data.routes){const o=c.outputs.find(o=>o.route===r&&o.scale===Number($('strength').value));$('attributes').append(card(labels[r],o))}$('detail').replaceChildren(card('原照',c.reference),card('原基线密集扫描',c.outputs.find(o=>o.route===data.routes[0]&&o.scale===Number($('dense').value))));$('curve').textContent=c.outputs.filter(o=>o.route===data.routes[0]).map(o=>o.scale+': '+fmt(o.age)).join(' | ');$('credit').replaceChildren();const a=document.createElement('a');a.href=c.credit.photo_url;a.textContent=c.credit.author+' · '+c.credit.license;a.rel='noopener';a.target='_blank';$('credit').append(a)}['person','region','strength','dense'].forEach(x=>$(x).onchange=render);render();</script></html>'''
+function ageCard(n,o){let f;if(n.display_status==='proxy_candidate'){f=card('检索目标 '+n.target+'岁：参考候选',o);const m=document.createElement('small');m.textContent='参考值相差 '+n.error.toFixed(1)+'岁，未验证年龄特征跨度'+(n.shared_targets.length?'；同一输出也被检索给 '+n.shared_targets.join('／')+'岁':'');f.append(m)}else{f=document.createElement('figure');f.className='unavailable';const box=document.createElement('div'),cap=document.createElement('figcaption'),m=document.createElement('small'),a=document.createElement('a');box.className='empty';box.textContent=n.display_status==='uncovered'?'未覆盖该目标年龄':'未获得独立输出';cap.textContent='检索目标 '+n.target+'岁';m.textContent='最近候选参考估龄 '+fmt(n.age)+'岁'+(n.display_status==='uncovered'?'，相差 '+n.error.toFixed(1)+'岁':'；与 '+n.representative_target+'岁命中同一张图');a.href=o.native;a.download='';a.textContent='下载检索候选核对';f.append(box,cap,m,a)}f.dataset.target=n.target;f.dataset.status=n.display_status;return f}
+function render(){const c=data.cases.find(c=>c.name===$('person').value);$('ages').replaceChildren(card('原照',c.reference));for(const n of c.nearest){const o=c.outputs.find(o=>o.native===n.native);$('ages').append(ageCard(n,o))}$('attributes').replaceChildren(card('原照',c.reference));for(const r of data.routes){const o=c.outputs.find(o=>o.route===r&&o.scale===Number($('strength').value));$('attributes').append(card(labels[r],o))}$('detail').replaceChildren(card('原照',c.reference),card('原基线密集扫描',c.outputs.find(o=>o.route===data.routes[0]&&o.scale===Number($('dense').value))));$('curve').textContent=c.outputs.filter(o=>o.route===data.routes[0]).map(o=>o.scale+': '+fmt(o.age)).join(' | ');$('credit').replaceChildren();const a=document.createElement('a');a.href=c.credit.photo_url;a.textContent=c.credit.author+' · '+c.credit.license;a.rel='noopener';a.target='_blank';$('credit').append(a)}['person','region','strength','dense'].forEach(x=>$(x).onchange=render);render();</script></html>'''
+
+
+def annotate_retrieval(nearest):
+    """Expose unavailable targets and identical outputs instead of filling slots."""
+    groups = defaultdict(list)
+    for row in nearest:
+        groups[row['sha256']].append(row)
+    for group in groups.values():
+        representative = min(group, key=lambda r: (r['error'], r['target']))
+        for row in group:
+            row['shared_targets'] = [r['target'] for r in group if r is not row]
+            row['representative_target'] = representative['target']
+            row['display_status'] = ('uncovered' if not row['within5'] else
+                'reused_output' if row is not representative else 'proxy_candidate')
 
 
 def main():
@@ -106,10 +121,11 @@ def main():
         for target in TARGETS:
             key = lambda o: (abs(o['age']-target), abs(o['scale']))
             best = min(dense, key=key); coarse = min(sparse, key=key)
-            item = dict(name=name, target=target, native=best['native'], scale=best['scale'], age=best['age'],
+            item = dict(name=name, target=target, native=best['native'], sha256=best['sha256'], scale=best['scale'], age=best['age'],
                 error=abs(best['age']-target), within5=abs(best['age']-target) <= 5,
                 sparse_error=abs(coarse['age']-target), sparse_scale=coarse['scale'], sparse_age=coarse['age'])
             nearest.append(item); retrieval.append(item)
+        annotate_retrieval(nearest)
         curves.append(dict(name=name, adjacent_proxy_reversals=sum(b['age'] < a['age'] for a, b in zip(dense, dense[1:])),
             max_negative_adjacent_proxy_jump=max(b['age']-a['age'] for a, b in zip(dense, dense[1:]) if b['scale'] <= 0)))
         for scale in [7.5, 10]:
@@ -140,6 +156,18 @@ def main():
         scoring_seconds=previous_summary.get('scoring_seconds', time.monotonic()-started),
         calibration_and_scoring_same_estimator=True, independently_validated_age_control=False,
         no_automatic_promotion=True, manual_visual_review_pending=not reviewed))
+    grouped = defaultdict(list)
+    for row in retrieval:
+        grouped[(row['name'], row['sha256'])].append(row)
+    write_json(run/'retrieval-audit.json', dict(target_slots=len(retrieval),
+        distinct_candidates=len(grouped),
+        repeated_output_groups=[dict(name=name, sha256=digest, targets=[r['target'] for r in rows],
+            candidate_age=rows[0]['age'], scale=rows[0]['scale'])
+            for (name, digest), rows in grouped.items() if len(rows) > 1],
+        display_status_counts={status:sum(r['display_status'] == status for r in retrieval)
+            for status in ['proxy_candidate', 'uncovered', 'reused_output']},
+        caveat='Even distinct candidates within five estimated years have not passed perceptual age-span validation.',
+        new_inference=False, original_outputs_unchanged=True))
     data = dict(cases=cases, routes=ROUTES, scales=exp['scales'])
     (gallery/'index.html').write_text(PAGE.replace('__DATA__', json.dumps(data, ensure_ascii=False).replace('<', r'\u003c')))
     for filename, route_names, scales in [('attribute-contact.jpg', ROUTES, [10]), ('intermediate-contact.jpg', ROUTES[:1], [-5, -4, -3.5, -3, -2, 0])]:

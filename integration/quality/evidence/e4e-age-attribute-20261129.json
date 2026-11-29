@@ -191,6 +191,23 @@
         "name": "ffhq_64376",
         "scale": 10,
         "result": "No obvious new full beard in baseline or source-handle candidates; non-mouth aging appears broadly similar at contact-sheet scale."
+      },
+      {
+        "name": "ffhq_61580",
+        "targets": [
+          20,
+          30
+        ],
+        "result": "Distinct strengths -2.5/-2.25 are visually close despite age proxies19.6/27.7; not validated adult age separation."
+      },
+      {
+        "name": "ffhq_67140",
+        "targets": [
+          20,
+          30,
+          40
+        ],
+        "result": "20/30 candidates remain visually close despite proxy jump14.3/44.4;30/40 are exactly the same raw output. This does not demonstrate correct target-age generation."
       }
     ],
     "unresolved": [
@@ -198,7 +215,8 @@
       "Published beard handles do not completely cover moustache/hair identity or prove global disentanglement.",
       "No source with confirmed substantial beard was tested as preservation control.",
       "No default route promoted."
-    ]
+    ],
+    "age_control_verdict": "failed: perceptual separation is insufficient and target retrieval reuses outputs"
   },
   "browser_validation": {
     "status": 200,
@@ -208,6 +226,8 @@
     "dense_controls": true,
     "scores_match_saved": true,
     "native_mouth384": true,
+    "uncovered_targets_not_filled_with_images": true,
+    "repeated_outputs_not_presented_as_different_ages": true,
     "native_download_sha256_matches": true,
     "native_download_size": [
       1024,
@@ -335,5 +355,52 @@
       ],
       "publisher_gender": "male"
     }
-  ]
+  ],
+  "retrieval_display_audit": {
+    "target_slots": 42,
+    "distinct_candidates": 38,
+    "repeated_output_groups": [
+      {
+        "name": "ffhq_67140",
+        "sha256": "0f51a11dbd535e7da0a1a6714d6e5e8d4bb93ad024c2be9492b2cda89cd9b508",
+        "targets": [
+          30,
+          40
+        ],
+        "candidate_age": 44.41185760498047,
+        "scale": -3.0
+      },
+      {
+        "name": "ffhq_64376",
+        "sha256": "3487c02674fd5696402609cc26e4ca62493b18c995fbbbf0d7bc210de3b9efe1",
+        "targets": [
+          60,
+          70,
+          75
+        ],
+        "candidate_age": 59.78668975830078,
+        "scale": 10.0
+      },
+      {
+        "name": "ffhq_64919",
+        "sha256": "fdf583f954b059bb25ecad30246dfad01dae61dc6054694f5247855ebdcce7c9",
+        "targets": [
+          70,
+          75
+        ],
+        "candidate_age": 72.00201416015625,
+        "scale": 10.0
+      }
+    ],
+    "display_status_counts": {
+      "proxy_candidate": 37,
+      "uncovered": 4,
+      "reused_output": 1
+    },
+    "caveat": "Even distinct candidates within five estimated years have not passed perceptual age-span validation.",
+    "new_inference": false,
+    "original_outputs_unchanged": true
+  },
+  "age_control_verdict": "failed: proxy coverage and dense output count do not establish perceptual age separation",
+  "followup_gpu_tasks": 0
 }
