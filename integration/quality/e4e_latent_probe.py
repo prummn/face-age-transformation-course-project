@@ -17,6 +17,7 @@ import time
 from e4e_controller_study import ROOT, sha256, write_json, validate, submit
 
 PREVIOUS = ROOT/'deployment/training-runs/e4e-front-capacity-20261129-072953'
+FAIR_FIT = ROOT/'deployment/training-runs/e4e-latent-probe-20261129-080340'
 CASES = ['ffhq_61580', 'ffhq_67140', 'ffhq_60764', 'ffhq_64376', 'ffhq_65817', 'ffhq_06532']
 TARGETS = [20, 40, 60, 75]
 ARMS = {'free_front8': 8, 'free_all18': 18}
@@ -24,10 +25,15 @@ ROUTES = ['controller'] + list(ARMS)
 STEPS = 240
 
 
-def prepare():
+def prepare(supervision='fair'):
     if not (PREVIOUS/'DONE').exists():
         raise ValueError('Complete front-capacity study first')
-    run = ROOT/'deployment/training-runs'/('e4e-latent-probe-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S'))
+    if supervision not in ['fair', 'continuous']:
+        raise ValueError('Unknown supervision package')
+    arms = ARMS if supervision=='fair' else {'free_all18': 18}
+    routes = ['controller'] + list(arms)
+    prefix = 'e4e-latent-probe-' if supervision=='fair' else 'e4e-latent-supervision-'
+    run = ROOT/'deployment/training-runs'/(prefix+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S'))
     (run/'source').mkdir(parents=True, exist_ok=False)
     shutil.copytree(PREVIOUS/'upstream', run/'upstream', ignore=shutil.ignore_patterns('__pycache__'))
     for name in ['frozen_fair.pt', 'front_layer16.pt', 'continuous_age_head.pt', 'model-specs.json']:
@@ -61,11 +67,17 @@ def prepare():
     for rel in ['deployment/model-files/face-age/models/faceattr/convnext_t_fairface.pt',
                 'deployment/model-files/face-age/models/irse50/model_ir_se50.pth']:
         frozen[str(ROOT/rel)] = sha256(ROOT/rel)
+    if supervision=='continuous':
+        if not (FAIR_FIT/'DONE').exists():raise ValueError('Complete fair-supervision fit first')
+        for name in ['experiment.json','evaluation/report.json','assessment.json','probe-summary.json']:
+            frozen[str(FAIR_FIT/name)]=sha256(FAIR_FIT/name)
     write_json(run/'experiment.json', dict(
         profile='e4e_per_image_latent_probe', source_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         worker_launcher='run_e4e_latent_probe.sh', previous=PREVIOUS.name, frozen_inputs=frozen,
-        routes=ROUTES, baseline_route='controller', cases=CASES, targets=TARGETS, expected_outputs=90,
-        steps_per_case_arm=STEPS, learning_rate=.005, arms=ARMS, retained_stylespace_channels=previous['retained_stylespace_channels'],
+        routes=routes, baseline_route='controller', cases=CASES, targets=TARGETS, expected_outputs=len(CASES)*len(routes)*5,
+        steps_per_case_arm=STEPS, learning_rate=.005, arms=arms, supervision=supervision,
+        paired_fair_fit=FAIR_FIT.name if supervision=='continuous' else None,
+        retained_stylespace_channels=previous['retained_stylespace_channels'],
         generator_training=False, encoder_training=False, editor_training=False, age_head_training=False,
         fitting_evaluation_codes=True, unseen_reserve_photos_read=0,
         quality_screen=dict(older_adult_mae_improvement_min=1, identity_drop_max=.02,
@@ -75,11 +87,12 @@ def prepare():
             'Six predeclared, previously inspected regression portraits, four targets20/40/60/75. Directly fit those exact outputs; not held-out generalization.',
             'Freeze latest front_layer16 and its fair/fair base, e4e, StyleGAN2 and every loss/diagnostic network.',
             'Replace the learned extra front residual relative to frozen_fair with an independently fitted W+ residual. Do not add a second displacement budget to the learned correction.',
-            'Both arms start from the identical latest-controller residual/image. Only active layer count8 versus18 differs. Each target has its own free code; no learned source-age interpolation.',
+            'Every fit starts from the identical latest-controller residual/image. Free codes are independent per target; no learned source-age interpolation. Fair study compares active layers8/18; continuous follow-up compares all18 with the preceding fair all18 fit.',
             'Project residual away from age and glasses directions restricted to active layers, with Gram-Schmidt orthogonalization; apply one uniform rescaling to preserve projection and per-layer caps.',
             'Same per-layer cap .75*norm(original age direction)*min(abs(target-source_anchor)/20,1). All18 arm has a larger total allowable norm; support and total capacity are a bundled treatment.',
             'Both use240 Adam updates lr.005 with a fixed batch of all four targets, same age/non-age loss definitions as preceding study. Ordinal term is the mean over the three adjacent pairs rather than a sampled pair.',
-            'Old FairFace anchor and nine-bin sigma7 age loss, adult-mass truncation, child penalty, identity soft budget, LPIPS, attribute probabilities and six retained source StyleSpace channels remain fixed.',
+            'Old FairFace source/original anchor, adult-mass truncation, child penalty, identity soft budget, LPIPS, attribute probabilities and six retained source StyleSpace channels remain fixed.',
+            'Age supervision package: '+('old FairFace9-bin sigma7.' if supervision=='fair' else 'reused frozen continuous91-bin sigma3. The diagnostic continuous head now participates in optimization; MiVOLO and SFace still never do. No head retraining.'),
             'Same-anchor outputs explicitly bypass fitted target codes and preserve reconstruction; this is a bypass invariant, not proof of learned continuous-age anchoring.',
             'Final240-step outputs only; no independent-age gradients, early stopping, scored checkpoint selection or output retrieval. Fitted codes remain private local diagnostic artifacts.',
             'Report final numerical regressions and native stage/texture/source-attribute failures. No automatic model or service promotion.'],
@@ -94,6 +107,7 @@ def prepare():
 
 def worker(run):
     exp = validate(run); started = time.monotonic()
+    arms=exp['arms']; routes=exp['routes']; supervision=exp.get('supervision','fair')
     import numpy as np
     from PIL import Image
     import torch
@@ -141,9 +155,14 @@ def worker(run):
     nets=[('e4e_gan',model),('attr',attr),('id',identity),('lpips',perceptual),('editor',editor),('head',head)]
     for _,net in nets: net.eval().requires_grad_(False)
     centers=torch.arange(91,device='cuda').float()
-    support=centers.new_tensor([1,6,15,25,35,45,55,65,75.])
+    fair_support=centers.new_tensor([1,6,15,25,35,45,55,65,75.])
+    support=fair_support if supervision=='fair' else centers
     targets=support.new_tensor(TARGETS)
-    goal=torch.softmax((-.5*((support[None]-targets[:,None])/7)**2).masked_fill(support[None]<18,-100),1)
+    sigma=7 if supervision=='fair' else 3
+    goal=torch.softmax((-.5*((support[None]-targets[:,None])/sigma)**2).masked_fill(support[None]<18,-100),1)
+
+    def age_logits(feature):
+        return attr.age(feature) if supervision=='fair' else head(feature)
 
     def fingerprint():
         h=hashlib.sha256()
@@ -165,7 +184,7 @@ def worker(run):
         y,_=model.decoder([w],input_is_latent=True,randomize_noise=False)
         ref=F.interpolate(x,(256,256),mode='area'); recon=F.interpolate(y,(256,256),mode='area')
         feat=attr.features(recon); original=attr.features(ref); refid=idfeat(ref)
-        source=float(attr.age(feat).softmax(1)@support); original_age=float(attr.age(original).softmax(1)@support)
+        source=float(attr.age(feat).softmax(1)@fair_support); original_age=float(attr.age(original).softmax(1)@fair_support)
         base,controls=editor.base(w,source,original_age,TARGETS,direction,glasses)
         latent,extra=editor(w,source,original_age,TARGETS,direction,glasses)
         return dict(w=w,reference=ref,reconstruction=recon,full_reconstruction=y,id=refid,
@@ -181,7 +200,7 @@ def worker(run):
 
     def objective(y,inv,residual):
         small=F.interpolate(y,(256,256),mode='area'); feat=attr.features(small)
-        logits=attr.age(feat); prob=logits.softmax(1); pred=prob@support
+        logits=age_logits(feat); prob=logits.softmax(1); pred=prob@support
         age_loss=F.kl_div(logits.log_softmax(1),goal,reduction='batchmean')
         expectation=F.smooth_l1_loss(pred/20,targets/20)
         iderror=1-(idfeat(small)*inv['id']).sum(1)
@@ -230,7 +249,7 @@ def worker(run):
 
     out=run/'evaluation'; out.mkdir(exist_ok=False)
     records=json.loads((run/'selection.json').read_text())
-    report=dict(records=records,routes=ROUTES,baseline_route='controller',outputs=[],fitting=[],source_ages={})
+    report=dict(records=records,routes=routes,baseline_route='controller',optimization_supervisor=supervision,outputs=[],fitting=[],source_ages={})
     protected=[]; parity=[]; preflight=[]; fitted_checks=[]
     for row in records:
         name=row['name']; folder=out/name; folder.mkdir(); inv=invert(row)
@@ -239,7 +258,7 @@ def worker(run):
         report['source_ages'][name]=dict(source_age=inv['source_age'],original_age=inv['original_age'])
         with torch.no_grad(): initial_images=decode(inv['initial_latent'],inv)
         fitted={}
-        for route,active in ARMS.items():
+        for route,active in arms.items():
             parameter=nn.Parameter(inv['initial_residual'].clone())
             initial_exact=torch.equal(inv['base']+parameter,inv['initial_latent'])
             with torch.no_grad(): initial_output_exact=torch.equal(decode(inv['base']+parameter,inv),initial_images)
@@ -282,7 +301,7 @@ def worker(run):
             fitted[route]=parameter.detach()
             write_json(run/'fitted-constraints.json',fitted_checks)
         with torch.no_grad():
-            for route in ROUTES:
+            for route in routes:
                 residual=inv['initial_residual'] if route=='controller' else fitted[route]
                 # Same-age codes are an explicit zero-edit bypass, not fitted.
                 same_latent,_=editor(inv['w'],inv['source_age'],inv['original_age'],[inv['source_age']],direction,glasses)
@@ -305,7 +324,8 @@ def worker(run):
                         native=str(path.relative_to(out)),sha256=sha256(path),seconds=seconds,
                         coefficients=[] if index is None else inv['controls']['coefficients'][index:index+1].cpu().tolist(),
                         training_head_age=float(probability@centers),training_head_child_probability=float(probability[:,:18].sum()),
-                        optimization_head_age=float(attr.age(feature).softmax(1)@support),
+                        optimization_head_age=float(age_logits(feature).softmax(1)@support),
+                        fairface_age=float(attr.age(feature).softmax(1)@fair_support),
                         extra_wplus_rms=0 if index is None else float(residual[index].square().mean().sqrt())))
         write_json(out/'report.partial.json',report); print('EVAL',name,len(report['outputs']),flush=True)
         del inv,initial_images,final_images,y,loss,parameter,optimizer,fitted,probe
@@ -322,8 +342,9 @@ def worker(run):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['prepare','submit','worker']); parser.add_argument('run',type=Path,nargs='?')
+    parser.add_argument('--supervision',choices=['fair','continuous'],default='fair',help='Prepare a separate, registered supervision package')
     args=parser.parse_args()
-    if args.action=='prepare':prepare()
+    if args.action=='prepare':prepare(args.supervision)
     elif args.run is None:parser.error('run required')
     elif args.action=='submit':submit(args.run.resolve())
     else:worker(args.run.resolve())

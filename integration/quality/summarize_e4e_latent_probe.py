@@ -4,7 +4,10 @@ import json
 from pathlib import Path
 import statistics
 
-from e4e_controller_study import write_json
+import numpy as np
+from PIL import Image
+
+from e4e_controller_study import ROOT, write_json
 
 
 def mean(values):
@@ -82,6 +85,46 @@ def main():
                             older_adult_identity_change=identity,automatic_promotion=False))
     out=dict(groups=groups,curves=curves,screens=screens,paired=paired,fitting=report['fitting'],
         note='These exact six cases and targets were optimized. Independent scorers supply no gradients or checkpoint/output selection, but these are intentionally selected, repeatedly inspected development failures. Not a held-out test or a general model. Only final240-step codes are scored. Native stage, texture, glasses and facial-hair review remains mandatory; no automatic promotion.')
+    if exp.get('paired_fair_fit'):
+        previous=ROOT/'deployment/training-runs'/exp['paired_fair_fit']
+        old=json.loads((previous/'probe-summary.json').read_text())
+        old_report=json.loads((previous/'evaluation/report.json').read_text())
+        old_assessment=json.loads((previous/'assessment.json').read_text())
+        old_exp=json.loads((previous/'experiment.json').read_text())
+        assert exp['targets']==old_exp['targets'] and exp['cases']==old_exp['cases']
+        assert exp['learning_rate']==old_exp['learning_rate'] and exp['steps_per_case_arm']==old_exp['steps_per_case_arm']
+        assert report['source_ages']==old_report['source_ages'], 'Changed source anchors'
+        frozen=json.loads((run/'frozen-verification.json').read_text())
+        old_frozen=json.loads((previous/'frozen-verification.json').read_text())
+        assert frozen['before']==old_frozen['before'], 'Changed frozen network states'
+        lookup={(r['name'],r['condition']):r for r in old_assessment['outputs'] if r['route']=='free_all18' and r['condition']!='same'}
+        paired_effects=[]
+        for row in [r for r in outputs if r['route']=='free_all18']:
+            first=lookup[row['name'],row['condition']]
+            if any(x[k] is None for x in [first,row] for k in ['apparent_age','source_cosine']):continue
+            paired_effects.append(dict(name=row['name'],condition=row['condition'],
+                independent_error_change=abs(row['apparent_age']-row['target'])-abs(first['apparent_age']-first['target']),
+                identity_change=row['source_cosine']-first['source_cosine']))
+        old_baseline={(r['name'],r['condition']):r for r in old_report['outputs'] if r['route']=='controller'}
+        parity=[]
+        for row in [r for r in report['outputs'] if r['route']=='controller']:
+            first=old_baseline[row['name'],row['condition']]
+            with Image.open(previous/'evaluation'/first['native']) as im:before=np.asarray(im,dtype=np.float32)
+            with Image.open(run/'evaluation'/row['native']) as im:after=np.asarray(im,dtype=np.float32)
+            difference=np.abs(after-before)
+            parity.append(dict(name=row['name'],condition=row['condition'],maximum=float(difference.max()),mean=float(difference.mean())))
+        assert max(x['maximum'] for x in parity)<=8 and max(x['mean'] for x in parity)<=.1
+        old_initial={r['name']:r['initial'] for r in old_report['fitting'] if r['route']=='free_all18'}
+        initial_differences=[abs(r['initial'][key]-old_initial[r['name']][key]) for r in report['fitting']
+                             for key in ['identity_error','identity_budget','lpips','extra_wplus_rms']]
+        assert max(initial_differences)<=1e-6, 'Changed non-age initial objective'
+        out['supervision_pair']=dict(before=previous.name,after=run.name,source_anchors_exact=True,frozen_networks_exact=True,
+            initial_nonage_maximum_difference=max(initial_differences),baseline_parity=dict(count=len(parity),maximum_pixel_error=max(x['maximum'] for x in parity),maximum_mean_pixel_error=max(x['mean'] for x in parity)),
+            independent_after_minus_before={cohort:{metric:groups['free_all18'][cohort][metric]-old['groups']['free_all18'][cohort][metric]
+                for metric in ['independent_mae','source_cosine']} for cohort in ['all_targets','older_to_adult','high_targets']},
+            high_gap_change=groups['free_all18']['high60to75_mean_gap']-old['groups']['free_all18']['high60to75_mean_gap'],
+            paired_outputs=paired_effects,
+            note='Supervision package contrast: frozen network/binning/sigma differs; keep old FairFace anchors and all18 budget. Different supervisor losses/ages are not directly comparable as if one calibrated scale. No fresh cases or automatic promotion.')
     write_json(run/'probe-summary.json',out); print(json.dumps(out,ensure_ascii=False,indent=2))
 
 

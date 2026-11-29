@@ -1,0 +1,1832 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "run": "e4e-latent-supervision-20261129-082700",
+  "source_base_commit": "fd08816ba3d15d3bef5814fc84c475c43207a525",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "method": "e4e_per_image_latent_probe",
+  "supervision": "continuous",
+  "paired_reference": "e4e-latent-probe-20261129-080340",
+  "generator_training": false,
+  "editor_training": false,
+  "age_head_training": false,
+  "fitting_evaluation_codes": true,
+  "production_default_changed": false,
+  "new_recommended_gallery": false,
+  "job": {
+    "checked_at": "2026-11-29T08:38:16.117380+00:00",
+    "job_id": "j-1795940936-937891",
+    "name": "face-age-e4e-latent-supervision-20261129-082700",
+    "phase": "Succeeded",
+    "stop_time": "2026-11-29T08:36:10Z",
+    "own_active_face_age_jobs": 0,
+    "active_names": [],
+    "gpu_count": 1,
+    "replicas": 1,
+    "pool": "fdj_gpu_taskpool"
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "cases": [
+    "ffhq_61580",
+    "ffhq_67140",
+    "ffhq_60764",
+    "ffhq_64376",
+    "ffhq_65817",
+    "ffhq_06532"
+  ],
+  "targets": [
+    20,
+    40,
+    60,
+    75
+  ],
+  "arms": {
+    "free_all18": 18
+  },
+  "steps_per_case_arm": 240,
+  "learning_rate": 0.005,
+  "protocol": [
+    "Six predeclared, previously inspected regression portraits, four targets20/40/60/75. Directly fit those exact outputs; not held-out generalization.",
+    "Freeze latest front_layer16 and its fair/fair base, e4e, StyleGAN2 and every loss/diagnostic network.",
+    "Replace the learned extra front residual relative to frozen_fair with an independently fitted W+ residual. Do not add a second displacement budget to the learned correction.",
+    "Every fit starts from the identical latest-controller residual/image. Free codes are independent per target; no learned source-age interpolation. Fair study compares active layers8/18; continuous follow-up compares all18 with the preceding fair all18 fit.",
+    "Project residual away from age and glasses directions restricted to active layers, with Gram-Schmidt orthogonalization; apply one uniform rescaling to preserve projection and per-layer caps.",
+    "Same per-layer cap .75*norm(original age direction)*min(abs(target-source_anchor)/20,1). All18 arm has a larger total allowable norm; support and total capacity are a bundled treatment.",
+    "Both use240 Adam updates lr.005 with a fixed batch of all four targets, same age/non-age loss definitions as preceding study. Ordinal term is the mean over the three adjacent pairs rather than a sampled pair.",
+    "Old FairFace source/original anchor, adult-mass truncation, child penalty, identity soft budget, LPIPS, attribute probabilities and six retained source StyleSpace channels remain fixed.",
+    "Age supervision package: reused frozen continuous91-bin sigma3. The diagnostic continuous head now participates in optimization; MiVOLO and SFace still never do. No head retraining.",
+    "Same-anchor outputs explicitly bypass fitted target codes and preserve reconstruction; this is a bypass invariant, not proof of learned continuous-age anchoring.",
+    "Final240-step outputs only; no independent-age gradients, early stopping, scored checkpoint selection or output retrieval. Fitted codes remain private local diagnostic artifacts.",
+    "Report final numerical regressions and native stage/texture/source-attribute failures. No automatic model or service promotion."
+  ],
+  "acceptance": {
+    "older_adult_mae_improvement_min": 1,
+    "identity_drop_max": 0.02,
+    "all_target_mae_increase_max": 0.5,
+    "high_target_mae_increase_max": 1,
+    "high_response_ratio_min": 0.9,
+    "older_adult_minimum_gap": 10,
+    "older_adult_pairs_required": 3,
+    "face_failure_increase_max": 0
+  },
+  "base_models": [
+    {
+      "name": "e4e_ffhq_encode.pt",
+      "bytes": 1201649680,
+      "sha256": "2ace1d9a8c05c10a399bcd500b8dda118f759ff1aac89dbdab7435f2136a0999",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/e4e_ffhq_encode.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "sfe_editor_light.pt",
+      "bytes": 649325957,
+      "sha256": "ced3e79813ec6ff1418404576cc43e3c92849ab124ec87cd72be42dcb25311ea",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/sfe_editor_light.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "stylegan2-ffhq-config-f.pt",
+      "bytes": 381462551,
+      "sha256": "bae494ef77e32a9cd1792a81a3c167692a0e64f6bcd8b06592ff42917e2ed46e",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/stylegan2-ffhq-config-f.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    }
+  ],
+  "diagnostic_models": {
+    "mivolo": {
+      "sha256": "2db5e05be33b3f120518a86f29a4a65eb0a01c2967219b8787a7dead9b796951",
+      "source": "https://huggingface.co/Sam-Apostel/mivolo-v2-age-onnx/tree/8eb4cd8f5dd4bd28df2c9a43b24bc54d6d139d36",
+      "used_for_training": false
+    },
+    "sface": {
+      "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+      "used_for_training_loss": false,
+      "used_for_data_exclusion": true
+    },
+    "yunet": {
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    }
+  },
+  "base_checkpoint_sha256": "907d2446e5f9a54f84686236de61578e7438f48b78dcf23546d8efb2820f73d4",
+  "continuous_supervisor": {
+    "sha256": "2438c5ab8121448809d34e60a044cf82e42abb91a438cd49d13ac967cbf1a425",
+    "retrained": false,
+    "participates_in_optimization": true,
+    "independent": false,
+    "source_run": "e4e-supervised-direction-20261129-054417"
+  },
+  "assessment_code": {
+    "scorer": "integration/quality/assess_e4e_controller.py",
+    "sha256": "f7899cd25b7102f615fb9590f30eaecc0ddbf620e062b7af97f49add9b904196",
+    "follow": true,
+    "reused_cache_sha256": "fbba63c5d96a2bba9dcdfc022ed1f1b957fa49d9b706865512982354a814c1b7",
+    "diagnostic_models": {
+      "mivolo": {
+        "sha256": "2db5e05be33b3f120518a86f29a4a65eb0a01c2967219b8787a7dead9b796951",
+        "source": "https://huggingface.co/Sam-Apostel/mivolo-v2-age-onnx/tree/8eb4cd8f5dd4bd28df2c9a43b24bc54d6d139d36",
+        "used_for_training": false
+      },
+      "sface": {
+        "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+        "used_for_training_loss": false,
+        "used_for_data_exclusion": true
+      },
+      "yunet": {
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+      }
+    }
+  },
+  "summary": {
+    "groups": {
+      "controller": {
+        "all_targets": {
+          "outputs": 24,
+          "valid": 24,
+          "portraits": 6,
+          "independent_mae": 6.905283610026042,
+          "source_cosine": 0.6233242288284565,
+          "optimization_head_mae": 8.687301079432169,
+          "optimization_minus_independent": 4.1243094603220625,
+          "estimated_under18": 2
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "independent_mae": 5.8347389698028564,
+          "source_cosine": 0.6294252322988436,
+          "optimization_head_mae": 8.841647148132324,
+          "optimization_minus_independent": 4.988354921340942,
+          "estimated_under18": 2
+        },
+        "high_targets": {
+          "outputs": 12,
+          "valid": 12,
+          "portraits": 6,
+          "independent_mae": 7.72321891784668,
+          "source_cosine": 0.6002354160979145,
+          "optimization_head_mae": 8.730191230773926,
+          "optimization_minus_independent": 4.309950192769368,
+          "estimated_under18": 0
+        },
+        "high60to75_mean_gap": 9.862420399983725,
+        "older_adult_pairs_over_gap": 4,
+        "reversed_adjacent_pairs": 0
+      },
+      "free_all18": {
+        "all_targets": {
+          "outputs": 24,
+          "valid": 24,
+          "portraits": 6,
+          "independent_mae": 8.514432748158773,
+          "source_cosine": 0.6582523795970965,
+          "optimization_head_mae": 1.3882285753885906,
+          "optimization_minus_independent": 2.7386247316996255,
+          "estimated_under18": 1
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "independent_mae": 7.177246809005737,
+          "source_cosine": 0.6546954058621057,
+          "optimization_head_mae": 0.9004666805267334,
+          "optimization_minus_independent": -4.848387718200684,
+          "estimated_under18": 1
+        },
+        "high_targets": {
+          "outputs": 12,
+          "valid": 12,
+          "portraits": 6,
+          "independent_mae": 10.541621208190918,
+          "source_cosine": 0.6485308495446245,
+          "optimization_head_mae": 1.4874318440755208,
+          "optimization_minus_independent": 7.546130816141765,
+          "estimated_under18": 0
+        },
+        "high60to75_mean_gap": 7.531136194864909,
+        "older_adult_pairs_over_gap": 4,
+        "reversed_adjacent_pairs": 0
+      }
+    },
+    "curves": [
+      {
+        "name": "ffhq_61580",
+        "route": "controller",
+        "older_source": true,
+        "independent_ages": {
+          "20": 15.255130767822266,
+          "40": 38.68367004394531,
+          "60": 58.379886627197266,
+          "75": 71.34521484375
+        },
+        "optimization_ages": {
+          "20": 18.610462188720703,
+          "40": 58.80921936035156,
+          "60": 62.679237365722656,
+          "75": 67.10149383544922
+        },
+        "source_cosines": {
+          "20": 0.7386698244941297,
+          "40": 0.7916867765472163,
+          "60": 0.757758470311899,
+          "75": 0.6215058819459495
+        },
+        "adult20to40_gap": 23.428539276123047,
+        "high60to75_gap": 12.965328216552734,
+        "span20to75": 56.090084075927734,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_67140",
+        "route": "controller",
+        "older_source": true,
+        "independent_ages": {
+          "20": 16.485572814941406,
+          "40": 45.733428955078125,
+          "60": 65.0179443359375,
+          "75": 74.59019470214844
+        },
+        "optimization_ages": {
+          "20": 24.981494903564453,
+          "40": 40.80795669555664,
+          "60": 76.46639251708984,
+          "75": 79.63793182373047
+        },
+        "source_cosines": {
+          "20": 0.6096438394046371,
+          "40": 0.6340471887069427,
+          "60": 0.6685301769508931,
+          "75": 0.6763473754579978
+        },
+        "adult20to40_gap": 29.24785614013672,
+        "high60to75_gap": 9.572250366210938,
+        "span20to75": 58.10462188720703,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_60764",
+        "route": "controller",
+        "older_source": true,
+        "independent_ages": {
+          "20": 29.88930320739746,
+          "40": 46.107826232910156,
+          "60": 66.78849029541016,
+          "75": 77.48319244384766
+        },
+        "optimization_ages": {
+          "20": 30.30473518371582,
+          "40": 58.83564758300781,
+          "60": 78.310791015625,
+          "75": 81.63092041015625
+        },
+        "source_cosines": {
+          "20": 0.5340125393922271,
+          "40": 0.5716470969336287,
+          "60": 0.628228117401813,
+          "75": 0.5392894036991475
+        },
+        "adult20to40_gap": 16.218523025512695,
+        "high60to75_gap": 10.6947021484375,
+        "span20to75": 47.593889236450195,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_64376",
+        "route": "controller",
+        "older_source": false,
+        "independent_ages": {
+          "20": 22.614261627197266,
+          "40": 31.59075927734375,
+          "60": 48.74082946777344,
+          "75": 56.673362731933594
+        },
+        "optimization_ages": {
+          "20": 24.964210510253906,
+          "40": 28.08418083190918,
+          "60": 49.90851593017578,
+          "75": 59.29920196533203
+        },
+        "source_cosines": {
+          "20": 0.681380790544569,
+          "40": 0.687560672052197,
+          "60": 0.6041110409919419,
+          "75": 0.47549292502701396
+        },
+        "adult20to40_gap": 8.976497650146484,
+        "high60to75_gap": 7.932533264160156,
+        "span20to75": 34.05910110473633,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_65817",
+        "route": "controller",
+        "older_source": false,
+        "independent_ages": {
+          "20": 26.354312896728516,
+          "40": 31.00754737854004,
+          "60": 51.01762008666992,
+          "75": 59.97303009033203
+        },
+        "optimization_ages": {
+          "20": 30.997699737548828,
+          "40": 34.87797546386719,
+          "60": 58.990787506103516,
+          "75": 70.23800659179688
+        },
+        "source_cosines": {
+          "20": 0.6773561587318959,
+          "40": 0.6752570189885704,
+          "60": 0.5453287710966539,
+          "75": 0.4374820971607995
+        },
+        "adult20to40_gap": 4.653234481811523,
+        "high60to75_gap": 8.95541000366211,
+        "span20to75": 33.618717193603516,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_06532",
+        "route": "controller",
+        "older_source": true,
+        "independent_ages": {
+          "20": 25.62093734741211,
+          "40": 49.750789642333984,
+          "60": 72.52742004394531,
+          "75": 81.58171844482422
+        },
+        "optimization_ages": {
+          "20": 19.73969841003418,
+          "40": 55.34428405761719,
+          "60": 72.88534545898438,
+          "75": 78.68968200683594
+        },
+        "source_cosines": {
+          "20": 0.5674169703984107,
+          "40": 0.5882776225135571,
+          "60": 0.6561840010962118,
+          "75": 0.5925667320346538
+        },
+        "adult20to40_gap": 24.129852294921875,
+        "high60to75_gap": 9.054298400878906,
+        "span20to75": 55.96078109741211,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_61580",
+        "route": "free_all18",
+        "older_source": true,
+        "independent_ages": {
+          "20": 17.866928100585938,
+          "40": 36.234619140625,
+          "60": 52.7346305847168,
+          "75": 63.869598388671875
+        },
+        "optimization_ages": {
+          "20": 21.585636138916016,
+          "40": 40.57221221923828,
+          "60": 60.232662200927734,
+          "75": 74.91090393066406
+        },
+        "source_cosines": {
+          "20": 0.7530278858753693,
+          "40": 0.7928812485379596,
+          "60": 0.7807843953283465,
+          "75": 0.7208584583003529
+        },
+        "adult20to40_gap": 18.367691040039062,
+        "high60to75_gap": 11.134967803955078,
+        "span20to75": 46.00267028808594,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_67140",
+        "route": "free_all18",
+        "older_source": true,
+        "independent_ages": {
+          "20": 21.462261199951172,
+          "40": 47.51295471191406,
+          "60": 64.15852355957031,
+          "75": 68.3592529296875
+        },
+        "optimization_ages": {
+          "20": 21.75197410583496,
+          "40": 39.931373596191406,
+          "60": 66.0394515991211,
+          "75": 75.82029724121094
+        },
+        "source_cosines": {
+          "20": 0.653817318937167,
+          "40": 0.67633629144379,
+          "60": 0.6819568974476775,
+          "75": 0.692298939430309
+        },
+        "adult20to40_gap": 26.05069351196289,
+        "high60to75_gap": 4.2007293701171875,
+        "span20to75": 46.89699172973633,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_60764",
+        "route": "free_all18",
+        "older_source": true,
+        "independent_ages": {
+          "20": 30.432409286499023,
+          "40": 46.09621047973633,
+          "60": 65.79422760009766,
+          "75": 71.26335906982422
+        },
+        "optimization_ages": {
+          "20": 21.405237197875977,
+          "40": 39.88374328613281,
+          "60": 65.04051208496094,
+          "75": 76.9229965209961
+        },
+        "source_cosines": {
+          "20": 0.5613413414699676,
+          "40": 0.6221722989536813,
+          "60": 0.6282435954620307,
+          "75": 0.5992540293091719
+        },
+        "adult20to40_gap": 15.663801193237305,
+        "high60to75_gap": 5.4691314697265625,
+        "span20to75": 40.830949783325195,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_64376",
+        "route": "free_all18",
+        "older_source": false,
+        "independent_ages": {
+          "20": 21.785785675048828,
+          "40": 34.27771759033203,
+          "60": 43.598445892333984,
+          "75": 55.0251350402832
+        },
+        "optimization_ages": {
+          "20": 23.82101058959961,
+          "40": 40.01900863647461,
+          "60": 59.12052917480469,
+          "75": 75.4930191040039
+        },
+        "source_cosines": {
+          "20": 0.7202228255412356,
+          "40": 0.7162267282077579,
+          "60": 0.653108198505805,
+          "75": 0.567141215078978
+        },
+        "adult20to40_gap": 12.491931915283203,
+        "high60to75_gap": 11.426689147949219,
+        "span20to75": 33.239349365234375,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_65817",
+        "route": "free_all18",
+        "older_source": false,
+        "independent_ages": {
+          "20": 24.794540405273438,
+          "40": 31.8736515045166,
+          "60": 47.099674224853516,
+          "75": 52.372676849365234
+        },
+        "optimization_ages": {
+          "20": 23.638376235961914,
+          "40": 39.21382522583008,
+          "60": 59.89326095581055,
+          "75": 75.69886779785156
+        },
+        "source_cosines": {
+          "20": 0.6713303469553222,
+          "40": 0.6703437681936608,
+          "60": 0.6112433613476587,
+          "75": 0.5115708591229706
+        },
+        "adult20to40_gap": 7.079111099243164,
+        "high60to75_gap": 5.273002624511719,
+        "span20to75": 27.578136444091797,
+        "reversed_adjacent_pairs": 0
+      },
+      {
+        "name": "ffhq_06532",
+        "route": "free_all18",
+        "older_source": true,
+        "independent_ages": {
+          "20": 33.69786071777344,
+          "40": 52.31782531738281,
+          "60": 71.59358978271484,
+          "75": 79.27588653564453
+        },
+        "optimization_ages": {
+          "20": 21.576650619506836,
+          "40": 40.127140045166016,
+          "60": 60.50566101074219,
+          "75": 76.0204086303711
+        },
+        "source_cosines": {
+          "20": 0.5592348676734719,
+          "40": 0.6187519940054388,
+          "60": 0.6597519231292149,
+          "75": 0.6761583220729774
+        },
+        "adult20to40_gap": 18.619964599609375,
+        "high60to75_gap": 7.6822967529296875,
+        "span20to75": 45.578025817871094,
+        "reversed_adjacent_pairs": 0
+      }
+    ],
+    "screens": [
+      {
+        "route": "free_all18",
+        "checks": {
+          "all_target_mae_increase_max": false,
+          "high_target_mae_increase_max": false,
+          "older_adult_age": false,
+          "older_adult_identity": true,
+          "high_response": false,
+          "older_adult_gap": true,
+          "missing_faces": true,
+          "all_target_identity": true,
+          "high_target_identity": true
+        },
+        "numeric_pass": false,
+        "older_adult_mae_improvement": -1.3425078392028809,
+        "older_adult_identity_change": 0.02527017356326211,
+        "automatic_promotion": false
+      }
+    ],
+    "paired": [
+      {
+        "route": "free_all18",
+        "identity_losses_over02": 0,
+        "age_error_regressions_over1": 12,
+        "outputs": [
+          {
+            "name": "ffhq_61580",
+            "condition": "20",
+            "independent_error_change": -2.611797332763672,
+            "identity_change": 0.014358061381239628
+          },
+          {
+            "name": "ffhq_61580",
+            "condition": "40",
+            "independent_error_change": 2.4490509033203125,
+            "identity_change": 0.0011944719907432955
+          },
+          {
+            "name": "ffhq_61580",
+            "condition": "60",
+            "independent_error_change": 5.645256042480469,
+            "identity_change": 0.023025925016447513
+          },
+          {
+            "name": "ffhq_61580",
+            "condition": "75",
+            "independent_error_change": 7.475616455078125,
+            "identity_change": 0.09935257635440342
+          },
+          {
+            "name": "ffhq_67140",
+            "condition": "20",
+            "independent_error_change": -2.052165985107422,
+            "identity_change": 0.044173479532529925
+          },
+          {
+            "name": "ffhq_67140",
+            "condition": "40",
+            "independent_error_change": 1.7795257568359375,
+            "identity_change": 0.042289102736847384
+          },
+          {
+            "name": "ffhq_67140",
+            "condition": "60",
+            "independent_error_change": -0.8594207763671875,
+            "identity_change": 0.013426720496784394
+          },
+          {
+            "name": "ffhq_67140",
+            "condition": "75",
+            "independent_error_change": 6.2309417724609375,
+            "identity_change": 0.015951563972311122
+          },
+          {
+            "name": "ffhq_60764",
+            "condition": "20",
+            "independent_error_change": 0.5431060791015625,
+            "identity_change": 0.027328802077740466
+          },
+          {
+            "name": "ffhq_60764",
+            "condition": "40",
+            "independent_error_change": -0.011615753173828125,
+            "identity_change": 0.05052520202005262
+          },
+          {
+            "name": "ffhq_60764",
+            "condition": "60",
+            "independent_error_change": -0.9942626953125,
+            "identity_change": 1.5478060217732903e-05
+          },
+          {
+            "name": "ffhq_60764",
+            "condition": "75",
+            "independent_error_change": 1.253448486328125,
+            "identity_change": 0.05996462561002447
+          },
+          {
+            "name": "ffhq_64376",
+            "condition": "20",
+            "independent_error_change": -0.8284759521484375,
+            "identity_change": 0.03884203499666661
+          },
+          {
+            "name": "ffhq_64376",
+            "condition": "40",
+            "independent_error_change": -2.6869583129882812,
+            "identity_change": 0.02866605615556095
+          },
+          {
+            "name": "ffhq_64376",
+            "condition": "60",
+            "independent_error_change": 5.142383575439453,
+            "identity_change": 0.04899715751386313
+          },
+          {
+            "name": "ffhq_64376",
+            "condition": "75",
+            "independent_error_change": 1.6482276916503906,
+            "identity_change": 0.09164829005196401
+          },
+          {
+            "name": "ffhq_65817",
+            "condition": "20",
+            "independent_error_change": -1.5597724914550781,
+            "identity_change": -0.006025811776573686
+          },
+          {
+            "name": "ffhq_65817",
+            "condition": "40",
+            "independent_error_change": -0.8661041259765625,
+            "identity_change": -0.004913250794909563
+          },
+          {
+            "name": "ffhq_65817",
+            "condition": "60",
+            "independent_error_change": 3.9179458618164062,
+            "identity_change": 0.06591459025100477
+          },
+          {
+            "name": "ffhq_65817",
+            "condition": "75",
+            "independent_error_change": 7.600353240966797,
+            "identity_change": 0.07408876196217112
+          },
+          {
+            "name": "ffhq_06532",
+            "condition": "20",
+            "independent_error_change": 8.076923370361328,
+            "identity_change": -0.0081821027249388
+          },
+          {
+            "name": "ffhq_06532",
+            "condition": "40",
+            "independent_error_change": 2.567035675048828,
+            "identity_change": 0.030474371491881702
+          },
+          {
+            "name": "ffhq_06532",
+            "condition": "60",
+            "independent_error_change": -0.9338302612304688,
+            "identity_change": 0.003567922033003157
+          },
+          {
+            "name": "ffhq_06532",
+            "condition": "75",
+            "independent_error_change": -2.3058319091796875,
+            "identity_change": 0.08359159003832362
+          }
+        ]
+      }
+    ],
+    "fitting": [
+      {
+        "name": "ffhq_61580",
+        "route": "free_all18",
+        "seconds": 62.66757779940963,
+        "steps": 240,
+        "active_parameters": 36864,
+        "initial": {
+          "loss": 3.019591808319092,
+          "age_kl": 2.0943989753723145,
+          "identity_error": 0.24470289051532745,
+          "identity_budget": 0.022419478744268417,
+          "lpips": 0.05901099741458893,
+          "child_probability": 0.12671372294425964,
+          "optimization_ages": [
+            18.61043930053711,
+            58.8092155456543,
+            62.67924499511719,
+            67.10148620605469
+          ],
+          "extra_wplus_rms": 0.011978291906416416
+        },
+        "final": {
+          "loss": 0.4517047107219696,
+          "age_kl": 0.10130523145198822,
+          "identity_error": 0.1539328396320343,
+          "identity_budget": 0.0,
+          "lpips": 0.07579229027032852,
+          "child_probability": 0.019596992060542107,
+          "optimization_ages": [
+            21.58563804626465,
+            40.57220458984375,
+            60.232669830322266,
+            74.910888671875
+          ],
+          "extra_wplus_rms": 0.02203497849404812
+        }
+      },
+      {
+        "name": "ffhq_67140",
+        "route": "free_all18",
+        "seconds": 62.39083121903241,
+        "steps": 240,
+        "active_parameters": 36864,
+        "initial": {
+          "loss": 2.3216094970703125,
+          "age_kl": 1.6106064319610596,
+          "identity_error": 0.2227756679058075,
+          "identity_budget": 0.015892665833234787,
+          "lpips": 0.06585949659347534,
+          "child_probability": 0.006952777970582247,
+          "optimization_ages": [
+            24.981502532958984,
+            40.80791473388672,
+            76.46641540527344,
+            79.637939453125
+          ],
+          "extra_wplus_rms": 0.012579966336488724
+        },
+        "final": {
+          "loss": 0.7115102410316467,
+          "age_kl": 0.31873393058776855,
+          "identity_error": 0.1664537489414215,
+          "identity_budget": 0.0,
+          "lpips": 0.07891567051410675,
+          "child_probability": 0.02030359022319317,
+          "optimization_ages": [
+            21.751998901367188,
+            39.9314079284668,
+            66.03947448730469,
+            75.82029724121094
+          ],
+          "extra_wplus_rms": 0.02130979672074318
+        }
+      },
+      {
+        "name": "ffhq_60764",
+        "route": "free_all18",
+        "seconds": 62.39464605227113,
+        "steps": 240,
+        "active_parameters": 36864,
+        "initial": {
+          "loss": 4.337313652038574,
+          "age_kl": 3.596127986907959,
+          "identity_error": 0.25764042139053345,
+          "identity_budget": 0.006103627383708954,
+          "lpips": 0.06326410174369812,
+          "child_probability": 0.009655896574258804,
+          "optimization_ages": [
+            30.304718017578125,
+            58.83563995361328,
+            78.310791015625,
+            81.63092041015625
+          ],
+          "extra_wplus_rms": 0.012559904716908932
+        },
+        "final": {
+          "loss": 0.8635573387145996,
+          "age_kl": 0.4114486575126648,
+          "identity_error": 0.20179282128810883,
+          "identity_budget": 0.0,
+          "lpips": 0.0773949921131134,
+          "child_probability": 0.02216886170208454,
+          "optimization_ages": [
+            21.405221939086914,
+            39.88372039794922,
+            65.04052734375,
+            76.92301177978516
+          ],
+          "extra_wplus_rms": 0.022477932274341583
+        }
+      },
+      {
+        "name": "ffhq_64376",
+        "route": "free_all18",
+        "seconds": 62.389645552262664,
+        "steps": 240,
+        "active_parameters": 36864,
+        "initial": {
+          "loss": 4.430195331573486,
+          "age_kl": 3.1893458366394043,
+          "identity_error": 0.3643540143966675,
+          "identity_budget": 0.037822090089321136,
+          "lpips": 0.07016302645206451,
+          "child_probability": 0.0004982498940080404,
+          "optimization_ages": [
+            24.964218139648438,
+            28.084186553955078,
+            49.90851593017578,
+            59.299190521240234
+          ],
+          "extra_wplus_rms": 0.013597162440419197
+        },
+        "final": {
+          "loss": 0.9309327602386475,
+          "age_kl": 0.3316146433353424,
+          "identity_error": 0.2726665437221527,
+          "identity_budget": 5.465373396873474e-05,
+          "lpips": 0.07776855677366257,
+          "child_probability": 0.005261932034045458,
+          "optimization_ages": [
+            23.82101058959961,
+            40.01906204223633,
+            59.12052917480469,
+            75.4930419921875
+          ],
+          "extra_wplus_rms": 0.02187287248671055
+        }
+      },
+      {
+        "name": "ffhq_65817",
+        "route": "free_all18",
+        "seconds": 62.42872681096196,
+        "steps": 240,
+        "active_parameters": 36864,
+        "initial": {
+          "loss": 3.826209783554077,
+          "age_kl": 2.057161331176758,
+          "identity_error": 0.36367201805114746,
+          "identity_budget": 0.10850408673286438,
+          "lpips": 0.13822497427463531,
+          "child_probability": 0.0002343911910429597,
+          "optimization_ages": [
+            30.99772071838379,
+            34.87797546386719,
+            58.99079132080078,
+            70.23800659179688
+          ],
+          "extra_wplus_rms": 0.013001736253499985
+        },
+        "final": {
+          "loss": 0.847029983997345,
+          "age_kl": 0.2170257568359375,
+          "identity_error": 0.25561243295669556,
+          "identity_budget": 0.008105199784040451,
+          "lpips": 0.14206868410110474,
+          "child_probability": 0.005547810811549425,
+          "optimization_ages": [
+            23.63836669921875,
+            39.21381378173828,
+            59.89324951171875,
+            75.69888305664062
+          ],
+          "extra_wplus_rms": 0.023346858099102974
+        }
+      },
+      {
+        "name": "ffhq_06532",
+        "route": "free_all18",
+        "seconds": 62.47813477180898,
+        "steps": 240,
+        "active_parameters": 36864,
+        "initial": {
+          "loss": 3.0051469802856445,
+          "age_kl": 2.056036949157715,
+          "identity_error": 0.30999886989593506,
+          "identity_budget": 0.014602042734622955,
+          "lpips": 0.08337099850177765,
+          "child_probability": 0.09597498923540115,
+          "optimization_ages": [
+            19.739669799804688,
+            55.34432601928711,
+            72.88529205322266,
+            78.689697265625
+          ],
+          "extra_wplus_rms": 0.012679941952228546
+        },
+        "final": {
+          "loss": 0.6678116321563721,
+          "age_kl": 0.1825939416885376,
+          "identity_error": 0.2197822779417038,
+          "identity_budget": 0.0,
+          "lpips": 0.08296743035316467,
+          "child_probability": 0.01668739691376686,
+          "optimization_ages": [
+            21.5766544342041,
+            40.127159118652344,
+            60.505653381347656,
+            76.02041625976562
+          ],
+          "extra_wplus_rms": 0.020927585661411285
+        }
+      }
+    ],
+    "note": "These exact six cases and targets were optimized. Independent scorers supply no gradients or checkpoint/output selection, but these are intentionally selected, repeatedly inspected development failures. Not a held-out test or a general model. Only final240-step codes are scored. Native stage, texture, glasses and facial-hair review remains mandatory; no automatic promotion.",
+    "supervision_pair": {
+      "before": "e4e-latent-probe-20261129-080340",
+      "after": "e4e-latent-supervision-20261129-082700",
+      "source_anchors_exact": true,
+      "frozen_networks_exact": true,
+      "initial_nonage_maximum_difference": 0.0,
+      "baseline_parity": {
+        "count": 30,
+        "maximum_pixel_error": 0.0,
+        "maximum_mean_pixel_error": 0.0
+      },
+      "independent_after_minus_before": {
+        "all_targets": {
+          "independent_mae": 0.1573636531829834,
+          "source_cosine": -0.008671269508826462
+        },
+        "older_to_adult": {
+          "independent_mae": -2.516709089279175,
+          "source_cosine": -0.01251628922222836
+        },
+        "high_targets": {
+          "independent_mae": 2.1217892964680996,
+          "source_cosine": -0.0025940712281717904
+        }
+      },
+      "high_gap_change": -1.1822662353515616,
+      "paired_outputs": [
+        {
+          "name": "ffhq_61580",
+          "condition": "20",
+          "independent_error_change": 1.0626792907714844,
+          "identity_change": -0.028978337332932314
+        },
+        {
+          "name": "ffhq_61580",
+          "condition": "40",
+          "independent_error_change": 2.9766616821289062,
+          "identity_change": -0.0012578089591558372
+        },
+        {
+          "name": "ffhq_61580",
+          "condition": "60",
+          "independent_error_change": 3.4644088745117188,
+          "identity_change": 0.003494630997398551
+        },
+        {
+          "name": "ffhq_61580",
+          "condition": "75",
+          "independent_error_change": 3.3126602172851562,
+          "identity_change": 0.05584532575601342
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "20",
+          "independent_error_change": -10.939884185791016,
+          "identity_change": -0.010956030184870236
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "40",
+          "independent_error_change": -3.6477928161621094,
+          "identity_change": -0.0313557819064334
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "60",
+          "independent_error_change": 0.025634765625,
+          "identity_change": 0.017379225180117808
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "75",
+          "independent_error_change": 1.8135604858398438,
+          "identity_change": -0.03527800500436551
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "20",
+          "independent_error_change": -5.992410659790039,
+          "identity_change": -0.004711088783719286
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "40",
+          "independent_error_change": 1.8474998474121094,
+          "identity_change": -0.01770578084183705
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "60",
+          "independent_error_change": -0.2855987548828125,
+          "identity_change": -0.028286507214247414
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "75",
+          "independent_error_change": 2.0622329711914062,
+          "identity_change": -0.05299238134893747
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "20",
+          "independent_error_change": -0.9220695495605469,
+          "identity_change": 0.009749508899365433
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "40",
+          "independent_error_change": 0.3168487548828125,
+          "identity_change": -0.035602327058969374
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "60",
+          "independent_error_change": 2.572986602783203,
+          "identity_change": -0.034702779414802376
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "75",
+          "independent_error_change": 1.3991851806640625,
+          "identity_change": -0.007475383072516384
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "20",
+          "independent_error_change": -0.7611465454101562,
+          "identity_change": -0.04760634948181375
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "40",
+          "independent_error_change": -0.18470382690429688,
+          "identity_change": -0.003392132054527819
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "60",
+          "independent_error_change": 2.909252166748047,
+          "identity_change": 0.026557228112932152
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "75",
+          "independent_error_change": 7.792304992675781,
+          "identity_change": 0.045490515704719736
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "20",
+          "independent_error_change": -3.7648849487304688,
+          "identity_change": -0.009689142016496066
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "40",
+          "independent_error_change": -1.6755409240722656,
+          "identity_change": 0.0045236562476173026
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "60",
+          "independent_error_change": 0.15755462646484375,
+          "identity_change": -0.0019303068313142324
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "75",
+          "independent_error_change": 0.2372894287109375,
+          "identity_change": -0.01923041760305999
+        }
+      ],
+      "note": "Supervision package contrast: frozen network/binning/sigma differs; keep old FairFace anchors and all18 budget. Different supervisor losses/ages are not directly comparable as if one calibrated scale. No fresh cases or automatic promotion."
+    }
+  },
+  "loss_target_support": {
+    "support": "integer0..90",
+    "sigma": 3,
+    "adult_minimum": 18,
+    "rows": [
+      {
+        "requested": 20,
+        "kl_goal_expectation": 21.06028727247608
+      },
+      {
+        "requested": 40,
+        "kl_goal_expectation": 40.00000000000057
+      },
+      {
+        "requested": 60,
+        "kl_goal_expectation": 60.0
+      },
+      {
+        "requested": 75,
+        "kl_goal_expectation": 74.99999830060207
+      }
+    ],
+    "note": "Algebraic loss-target diagnostic only, not generated or true ages."
+  },
+  "invariants": {
+    "pngs_verified": 60,
+    "expected_outputs": 60,
+    "missing_faces": 0,
+    "preflight": [
+      {
+        "name": "ffhq_61580",
+        "route": "free_all18",
+        "initial_latent_exact": true,
+        "initial_output_exact": true,
+        "initial_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 2.7939677238464355e-09,
+          "glass_dot": 1.862645149230957e-09,
+          "tail_exact": true
+        },
+        "perturbed_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 9.313225746154785e-09,
+          "glass_dot": 6.51925802230835e-09,
+          "tail_exact": true
+        }
+      },
+      {
+        "name": "ffhq_67140",
+        "route": "free_all18",
+        "initial_latent_exact": true,
+        "initial_output_exact": true,
+        "initial_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 3.259629011154175e-09,
+          "glass_dot": 2.7939677238464355e-09,
+          "tail_exact": true
+        },
+        "perturbed_constraints": {
+          "active_layers": 18,
+          "bound_violation": 1.4901161193847656e-08,
+          "age_dot": 3.725290298461914e-09,
+          "glass_dot": 7.450580596923828e-09,
+          "tail_exact": true
+        }
+      },
+      {
+        "name": "ffhq_60764",
+        "route": "free_all18",
+        "initial_latent_exact": true,
+        "initial_output_exact": true,
+        "initial_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 2.3283064365386963e-09,
+          "glass_dot": 4.190951585769653e-09,
+          "tail_exact": true
+        },
+        "perturbed_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 6.51925802230835e-09,
+          "glass_dot": 3.725290298461914e-09,
+          "tail_exact": true
+        }
+      },
+      {
+        "name": "ffhq_64376",
+        "route": "free_all18",
+        "initial_latent_exact": true,
+        "initial_output_exact": true,
+        "initial_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 1.862645149230957e-09,
+          "glass_dot": 1.862645149230957e-09,
+          "tail_exact": true
+        },
+        "perturbed_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 9.313225746154785e-09,
+          "glass_dot": 2.7939677238464355e-09,
+          "tail_exact": true
+        }
+      },
+      {
+        "name": "ffhq_65817",
+        "route": "free_all18",
+        "initial_latent_exact": true,
+        "initial_output_exact": true,
+        "initial_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 1.862645149230957e-09,
+          "glass_dot": 3.259629011154175e-09,
+          "tail_exact": true
+        },
+        "perturbed_constraints": {
+          "active_layers": 18,
+          "bound_violation": 5.960464477539063e-08,
+          "age_dot": 1.4901161193847656e-08,
+          "glass_dot": 5.587935447692871e-09,
+          "tail_exact": true
+        }
+      },
+      {
+        "name": "ffhq_06532",
+        "route": "free_all18",
+        "initial_latent_exact": true,
+        "initial_output_exact": true,
+        "initial_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 2.7939677238464355e-09,
+          "glass_dot": 1.3969838619232178e-09,
+          "tail_exact": true
+        },
+        "perturbed_constraints": {
+          "active_layers": 18,
+          "bound_violation": 0.0,
+          "age_dot": 1.1175870895385742e-08,
+          "glass_dot": 2.7939677238464355e-09,
+          "tail_exact": true
+        }
+      }
+    ],
+    "protected": {
+      "count": 12,
+      "exact": true,
+      "method": "explicit_same_anchor_bypass"
+    },
+    "baseline_parity": {
+      "count": 30,
+      "maximum_pixel_error": 1.0,
+      "maximum_mean_pixel_error": 3.4650166829427086e-05
+    },
+    "fitted_constraints": [
+      {
+        "name": "ffhq_61580",
+        "route": "free_all18",
+        "active_layers": 18,
+        "bound_violation": 0.0,
+        "age_dot": 7.450580596923828e-09,
+        "glass_dot": 2.7939677238464355e-09,
+        "tail_exact": true
+      },
+      {
+        "name": "ffhq_67140",
+        "route": "free_all18",
+        "active_layers": 18,
+        "bound_violation": 5.960464477539063e-08,
+        "age_dot": 8.381903171539307e-09,
+        "glass_dot": 6.984919309616089e-09,
+        "tail_exact": true
+      },
+      {
+        "name": "ffhq_60764",
+        "route": "free_all18",
+        "active_layers": 18,
+        "bound_violation": 0.0,
+        "age_dot": 4.6566128730773926e-09,
+        "glass_dot": 5.587935447692871e-09,
+        "tail_exact": true
+      },
+      {
+        "name": "ffhq_64376",
+        "route": "free_all18",
+        "active_layers": 18,
+        "bound_violation": 5.960464477539063e-08,
+        "age_dot": 5.587935447692871e-09,
+        "glass_dot": 2.3283064365386963e-09,
+        "tail_exact": true
+      },
+      {
+        "name": "ffhq_65817",
+        "route": "free_all18",
+        "active_layers": 18,
+        "bound_violation": 5.960464477539063e-08,
+        "age_dot": 5.587935447692871e-09,
+        "glass_dot": 5.122274160385132e-09,
+        "tail_exact": true
+      },
+      {
+        "name": "ffhq_06532",
+        "route": "free_all18",
+        "active_layers": 18,
+        "bound_violation": 5.960464477539063e-08,
+        "age_dot": 9.313225746154785e-09,
+        "glass_dot": 3.725290298461914e-09,
+        "tail_exact": true
+      }
+    ],
+    "frozen": {
+      "before": "94925f5180992469d4bdf6064be9d4ed3d06b6ed622db1dafd5bbce26a7186db",
+      "after": "94925f5180992469d4bdf6064be9d4ed3d06b6ed622db1dafd5bbce26a7186db",
+      "equal": true
+    },
+    "gradients": [
+      {
+        "name": "ffhq_61580",
+        "route": "free_all18",
+        "finite": true,
+        "gradient_abs_sum": 466.63751220703125,
+        "frozen_gradients": false
+      },
+      {
+        "name": "ffhq_67140",
+        "route": "free_all18",
+        "finite": true,
+        "gradient_abs_sum": 281.41754150390625,
+        "frozen_gradients": false
+      },
+      {
+        "name": "ffhq_60764",
+        "route": "free_all18",
+        "finite": true,
+        "gradient_abs_sum": 473.5567626953125,
+        "frozen_gradients": false
+      },
+      {
+        "name": "ffhq_64376",
+        "route": "free_all18",
+        "finite": true,
+        "gradient_abs_sum": 391.9276123046875,
+        "frozen_gradients": false
+      },
+      {
+        "name": "ffhq_65817",
+        "route": "free_all18",
+        "finite": true,
+        "gradient_abs_sum": 353.5533752441406,
+        "frozen_gradients": false
+      },
+      {
+        "name": "ffhq_06532",
+        "route": "free_all18",
+        "finite": true,
+        "gradient_abs_sum": 508.7401123046875,
+        "frozen_gradients": false
+      }
+    ]
+  },
+  "timing": {
+    "worker_seconds": 418.4318929966539,
+    "peak_torch_allocated_bytes": 9588078080,
+    "fitting_total_seconds": {
+      "free_all18": 374.74956220574677
+    },
+    "mean_decode_seconds": {
+      "controller": 0.037443730793893334,
+      "free_all18": 0.03743717012306055
+    },
+    "scope": "Worker excludes queue and independent CPU assessment. Per-case fitting excludes model loading, network and PNG."
+  },
+  "source_sha256": {
+    "integration/quality/run_e4e_latent_probe.sh": "d0282faa0a4462f4f861cbb9de26b49d41fd3560ec00a4fa9f1b34e19b9ed21e",
+    "integration/quality/e4e_latent_probe.py": "240bb5a8993d973e5f77939ef8d4d7dfe46c1dea7b43fe35673f0a168ee6835e",
+    "integration/e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "integration/e4e_front_editor.py": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47",
+    "integration/e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b",
+    "integration/quality/e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "integration/quality/summarize_e4e_latent_probe.py": "beb3e4ca53628dae72d33bc43d48013e5b9de1ba5a9f27ec065fb55bdaa3046e",
+    "integration/quality/assess_e4e_controller.py": "f7899cd25b7102f615fb9590f30eaecc0ddbf620e062b7af97f49add9b904196"
+  },
+  "artifact_files": {
+    "experiment.json": {
+      "bytes": 21696,
+      "sha256": "73e71c923460bea0214d040f29a59c94e0c4c36553a4e80525f26cb96ec6fe1f"
+    },
+    "selection.json": {
+      "bytes": 11917,
+      "sha256": "7d8b98f126e16f97edbd4c6a9ea3f8d0baf105e837c3538cbe2da40672fbf4eb"
+    },
+    "evaluation/report.json": {
+      "bytes": 66617,
+      "sha256": "15b74e95724567dc81a9f5fcd3b234c0d9ad03568cf419c2dc5b298dc4d66274"
+    },
+    "assessment.json": {
+      "bytes": 79410,
+      "sha256": "79a1ec719d1db9eac8576b4ce0c92f203c7939cb6742c1eea87ab556130e19dc"
+    },
+    "assessment-code.json": {
+      "bytes": 830,
+      "sha256": "0d9d16d47bd3066344eaade5706539fe86c8b393b5d176db90180c0ca1376e63"
+    },
+    "probe-summary.json": {
+      "bytes": 29478,
+      "sha256": "6a17d714c3c151c165db3682530c0af7611c7082d4492d22827d4a60294e979f"
+    },
+    "target-loss-support.json": {
+      "bytes": 484,
+      "sha256": "9121f985744e2ea8b26256317215c3ef111a1a27a9960e478b704fdffc7f9693"
+    },
+    "preflight.json": {
+      "bytes": 3233,
+      "sha256": "749b87e4fd65f96cce7fb5b68531523772f7f4c382b41aea2d48cf40e8771662"
+    },
+    "protected.json": {
+      "bytes": 1682,
+      "sha256": "5d803d75cd265529847debd3147de6dacac276e512c02fc1f40aca60d240cfb6"
+    },
+    "parity.json": {
+      "bytes": 3281,
+      "sha256": "aab17743b9947f306d35f87c7f3982bb67814dc2c9a4c8a2cea0e8e1144249fe"
+    },
+    "fitted-constraints.json": {
+      "bytes": 1374,
+      "sha256": "b34b71e932ae5945cb3b723faaabf3a9af22cb75db8ded0bbe2acc98f921e755"
+    },
+    "frozen-verification.json": {
+      "bytes": 179,
+      "sha256": "28d4423f40db3dba58ae18529bcebd6be47a071bce02aadc4fa08b1f7b64af6e"
+    },
+    "source-verification.json": {
+      "bytes": 1045,
+      "sha256": "440eda2d8b7c2244b328a3d623266c8bf8440bdace7e60820e193942395ef6b7"
+    },
+    "native-review.json": {
+      "bytes": 2280,
+      "sha256": "13d3b67aff36127b01d38d56ce4ea70174af42b514b03b0787a194adeaf32a3a"
+    },
+    "decision.json": {
+      "bytes": 9825,
+      "sha256": "8bc9b738d93f36dc6cc55da8499f494f2a82fab213de153b91b84b750e55b68a"
+    },
+    "status-final.json": {
+      "bytes": 334,
+      "sha256": "29bdc38835c3ecd9b199593b4e4ac3cc00f48e507e2b4e7a0ff43883576b7c29"
+    },
+    "ffhq_61580-free_all18.pt": {
+      "bytes": 148962,
+      "sha256": "2b6143c47d0edf9ed5e54cca12ced11cc8a468a82fd804ca93c2b5389fa2a10e"
+    },
+    "ffhq_61580-free_all18-backward.json": {
+      "bytes": 92,
+      "sha256": "ac8a3f7af7ce4628b98d85edbb676939040fb5640e30fcc1bec90b80d674f85e"
+    },
+    "ffhq_61580-free_all18-log.json": {
+      "bytes": 2299,
+      "sha256": "d5765bb04209722b4f816813b8dcefad4ff474d5cd95eecdae59a185be92d0bc"
+    },
+    "ffhq_67140-free_all18.pt": {
+      "bytes": 148962,
+      "sha256": "86233fdcc922105f34ba66218558d75785c9eaa4a0eadbd46feef32a0e144aa2"
+    },
+    "ffhq_67140-free_all18-backward.json": {
+      "bytes": 92,
+      "sha256": "a3f4eb90a24b107c364f76f8d67970cf2448f10ca5db04627d1efc0f86fa89c1"
+    },
+    "ffhq_67140-free_all18-log.json": {
+      "bytes": 2293,
+      "sha256": "d9d12441f3d98e5ff1913d7e5883a5fb293bd076bf05619c26dcca889b1bb6fb"
+    },
+    "ffhq_60764-free_all18.pt": {
+      "bytes": 148962,
+      "sha256": "c946582d6c6c71899962b3c78053583e89de7a7170bbe00f944f3d2d3301e265"
+    },
+    "ffhq_60764-free_all18-backward.json": {
+      "bytes": 91,
+      "sha256": "6f7f09d95d090c516afff456e133e6326f2fa1f7bfcd14ce9b38a62031b98c6a"
+    },
+    "ffhq_60764-free_all18-log.json": {
+      "bytes": 2289,
+      "sha256": "6a9242154f79603a9870f69db7402de74aaa7e431310f1271737fffec3aee7a4"
+    },
+    "ffhq_64376-free_all18.pt": {
+      "bytes": 148962,
+      "sha256": "2c85cc71ad46be2d3c7f45c4ac32ce8f2801b7de215b684b60eacc4e29311bfc"
+    },
+    "ffhq_64376-free_all18-backward.json": {
+      "bytes": 91,
+      "sha256": "22c2b4f064b08fbab024416829a7237d904fb6221b87cc0db840ccb90b6e868a"
+    },
+    "ffhq_64376-free_all18-log.json": {
+      "bytes": 2351,
+      "sha256": "ea4ae5e34ed959df4b5d08db3aa13a9a6ce72b6dbf6dde145995e775d89d851d"
+    },
+    "ffhq_65817-free_all18.pt": {
+      "bytes": 148962,
+      "sha256": "f980d1f9a039512e6a0532eb8c77123ad6b37a1e08c92b8188bd84e7972bfd9d"
+    },
+    "ffhq_65817-free_all18-backward.json": {
+      "bytes": 91,
+      "sha256": "47b450ea5d4ec14504f3765afaea86dcfeb662ea3df950c45e07224b9910aef3"
+    },
+    "ffhq_65817-free_all18-log.json": {
+      "bytes": 2364,
+      "sha256": "162dce445ca6ec4826688523e7989c5cb59d2bf180e4537a02c83bb6964ff1de"
+    },
+    "ffhq_06532-free_all18.pt": {
+      "bytes": 148962,
+      "sha256": "08419566643f3425b8eddd1887dc36ea14bb6c7190b1bf4acb4fcd799534f0fe"
+    },
+    "ffhq_06532-free_all18-backward.json": {
+      "bytes": 91,
+      "sha256": "736dfc9ba6799cc47fca0b8051ad0c09b5def6a5643c75c7fe2d89e49bdefffc"
+    },
+    "ffhq_06532-free_all18-log.json": {
+      "bytes": 2294,
+      "sha256": "892d569e8fc1c3fbaa26f499674459fd9e5a4370c49a559cbb185dc28a6601cd"
+    }
+  },
+  "decision": {
+    "outcome": "continuous_supervision_improves_some_adult_fits_but_regresses_high_ages",
+    "promoted": false,
+    "production_default_changed": false,
+    "new_recommended_gallery": false,
+    "numeric_screens": [
+      {
+        "route": "free_all18",
+        "checks": {
+          "all_target_mae_increase_max": false,
+          "high_target_mae_increase_max": false,
+          "older_adult_age": false,
+          "older_adult_identity": true,
+          "high_response": false,
+          "older_adult_gap": true,
+          "missing_faces": true,
+          "all_target_identity": true,
+          "high_target_identity": true
+        },
+        "numeric_pass": false,
+        "older_adult_mae_improvement": -1.3425078392028809,
+        "older_adult_identity_change": 0.02527017356326211,
+        "automatic_promotion": false
+      }
+    ],
+    "supervision_pair": {
+      "before": "e4e-latent-probe-20261129-080340",
+      "after": "e4e-latent-supervision-20261129-082700",
+      "source_anchors_exact": true,
+      "frozen_networks_exact": true,
+      "initial_nonage_maximum_difference": 0.0,
+      "baseline_parity": {
+        "count": 30,
+        "maximum_pixel_error": 0.0,
+        "maximum_mean_pixel_error": 0.0
+      },
+      "independent_after_minus_before": {
+        "all_targets": {
+          "independent_mae": 0.1573636531829834,
+          "source_cosine": -0.008671269508826462
+        },
+        "older_to_adult": {
+          "independent_mae": -2.516709089279175,
+          "source_cosine": -0.01251628922222836
+        },
+        "high_targets": {
+          "independent_mae": 2.1217892964680996,
+          "source_cosine": -0.0025940712281717904
+        }
+      },
+      "high_gap_change": -1.1822662353515616,
+      "paired_outputs": [
+        {
+          "name": "ffhq_61580",
+          "condition": "20",
+          "independent_error_change": 1.0626792907714844,
+          "identity_change": -0.028978337332932314
+        },
+        {
+          "name": "ffhq_61580",
+          "condition": "40",
+          "independent_error_change": 2.9766616821289062,
+          "identity_change": -0.0012578089591558372
+        },
+        {
+          "name": "ffhq_61580",
+          "condition": "60",
+          "independent_error_change": 3.4644088745117188,
+          "identity_change": 0.003494630997398551
+        },
+        {
+          "name": "ffhq_61580",
+          "condition": "75",
+          "independent_error_change": 3.3126602172851562,
+          "identity_change": 0.05584532575601342
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "20",
+          "independent_error_change": -10.939884185791016,
+          "identity_change": -0.010956030184870236
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "40",
+          "independent_error_change": -3.6477928161621094,
+          "identity_change": -0.0313557819064334
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "60",
+          "independent_error_change": 0.025634765625,
+          "identity_change": 0.017379225180117808
+        },
+        {
+          "name": "ffhq_67140",
+          "condition": "75",
+          "independent_error_change": 1.8135604858398438,
+          "identity_change": -0.03527800500436551
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "20",
+          "independent_error_change": -5.992410659790039,
+          "identity_change": -0.004711088783719286
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "40",
+          "independent_error_change": 1.8474998474121094,
+          "identity_change": -0.01770578084183705
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "60",
+          "independent_error_change": -0.2855987548828125,
+          "identity_change": -0.028286507214247414
+        },
+        {
+          "name": "ffhq_60764",
+          "condition": "75",
+          "independent_error_change": 2.0622329711914062,
+          "identity_change": -0.05299238134893747
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "20",
+          "independent_error_change": -0.9220695495605469,
+          "identity_change": 0.009749508899365433
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "40",
+          "independent_error_change": 0.3168487548828125,
+          "identity_change": -0.035602327058969374
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "60",
+          "independent_error_change": 2.572986602783203,
+          "identity_change": -0.034702779414802376
+        },
+        {
+          "name": "ffhq_64376",
+          "condition": "75",
+          "independent_error_change": 1.3991851806640625,
+          "identity_change": -0.007475383072516384
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "20",
+          "independent_error_change": -0.7611465454101562,
+          "identity_change": -0.04760634948181375
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "40",
+          "independent_error_change": -0.18470382690429688,
+          "identity_change": -0.003392132054527819
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "60",
+          "independent_error_change": 2.909252166748047,
+          "identity_change": 0.026557228112932152
+        },
+        {
+          "name": "ffhq_65817",
+          "condition": "75",
+          "independent_error_change": 7.792304992675781,
+          "identity_change": 0.045490515704719736
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "20",
+          "independent_error_change": -3.7648849487304688,
+          "identity_change": -0.009689142016496066
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "40",
+          "independent_error_change": -1.6755409240722656,
+          "identity_change": 0.0045236562476173026
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "60",
+          "independent_error_change": 0.15755462646484375,
+          "identity_change": -0.0019303068313142324
+        },
+        {
+          "name": "ffhq_06532",
+          "condition": "75",
+          "independent_error_change": 0.2372894287109375,
+          "identity_change": -0.01923041760305999
+        }
+      ],
+      "note": "Supervision package contrast: frozen network/binning/sigma differs; keep old FairFace anchors and all18 budget. Different supervisor losses/ages are not directly comparable as if one calibrated scale. No fresh cases or automatic promotion."
+    },
+    "native_review": {
+      "reviewed_cases": [
+        "ffhq_61580",
+        "ffhq_67140",
+        "ffhq_60764",
+        "ffhq_64376",
+        "ffhq_65817",
+        "ffhq_06532"
+      ],
+      "routes": [
+        "controller",
+        "fair_all18",
+        "continuous_all18"
+      ],
+      "conditions": [
+        "reference",
+        "same",
+        "20",
+        "40",
+        "60",
+        "75"
+      ],
+      "native_crops": [
+        {
+          "name": "ffhq_64376",
+          "condition": "75",
+          "box": [
+            272,
+            300,
+            752,
+            780
+          ],
+          "resized": false
+        }
+      ],
+      "findings": {
+        "ffhq_61580": "Continuous fitting has a local20/40 separation but the75 face looks younger/weaker than requested relative to controller; independent75 is63.87 while the supervisor approaches75. No obvious new thick white beard in this trajectory.",
+        "ffhq_67140": "20 is less mature than fair all18 and independent age improves32.40->21.46. Light/gray hair and limited visually credible adult-stage separation remain;40 is independently47.51. Local improvement does not establish a complete accurate trajectory.",
+        "ffhq_60764": "Continuous20 independent age30.43 improves fair36.42, but40 remains46.10 and retains older facial/hair cues. Neither20/40 is established as accurate by native review.",
+        "ffhq_64376": "40 has more visible adult structure than controller.75 retains patterned/generated skin texture in an unscaled crop; changing supervision has not established a skin-naturalness gain. No obvious newly added beard in this reviewed trajectory.",
+        "ffhq_65817": "Source glasses remain lost at60/75 across controller, fair and continuous. Continuous high-age faces remain close in appearance; the source-attribute failure persists.",
+        "ffhq_06532": "Continuous20 is somewhat younger than fair all18 but independent33.70/52.32 for20/40 remains too old as a proxy; hair and face stages remain inconsistent.75 frame-like artifact is weakened in the fitted routes, without a correct full trajectory."
+      },
+      "visual_pass": false,
+      "scope": "All six selected failure/regression people, unblinded review. No population artifact-rate or actual/future-age claim.",
+      "method": "Original generated PNGs only. Comparison sheets are resized, one480x480 skin crop retains native pixels. No restoration, diffusion, beautification or source pasteback."
+    },
+    "mean20to75_span": 40.021020571390785,
+    "interpretation": [
+      "Correcting coarse20-goal bias is relevant but insufficient: continuous supervision improves older-adult error versus fair free fit, yet remains worse than the latest controller.",
+      "Continuous supervisor age MAE1.388 versus independent8.514 on24 exact fitted conditions; this is a generated-domain supervision mismatch signal, not evidence of chronological accuracy.",
+      "High-target continuous predictions average7.546 above MiVOLO after fitting. Neither model is ground truth, but native older-stage weakness and remaining source-attribute failures prevent promotion.",
+      "Source anchors, frozen network fingerprints, initial non-age metrics and all30 repeated controller PNGs are exactly equal across the two fits. This is a supervision-package contrast, not a new blind result or proof of a single root cause."
+    ],
+    "next": "Retain front_layer16 as the existing research comparator. Before larger editor/generator training, establish credible generated-face apparent-age supervision with independent/native checks, and explicit source glasses/facial-hair retention. Do not enlarge the same self-scored recipe or deploy the fitted codes."
+  },
+  "unseen_reserve_photos_read": 0,
+  "limitations": [
+    "Small intentionally selected failure set; no population, fresh blind or training-generalization claim.",
+    "A failed local fit under these supervisors, caps and optimizer is not proof that the StyleGAN2 prior cannot represent a better face.",
+    "MiVOLO and SFace are post-generation proxies, not chronological ages or identity truth. SFace previously participated in source exclusion, not fitting loss.",
+    "Orthogonal latent vectors and retained semantic channels do not guarantee semantic attribute invariance.",
+    "No new data collection, AAF image reads, shared-environment upgrades, restoration or source-pixel blending.",
+    "Continuous head supplies optimization gradients; legacy training_head_age is not an independent diagnostic. MiVOLO and SFace remain unused for gradients, input calibration, early stopping or output retrieval.",
+    "Supervision treatment bundles head, binning and Gaussian width. Age errors from different optimized heads are not one calibrated measurement scale.",
+    "No raw photographs, AAF data, identity embeddings, fitted W+ residual arrays, credentials or absolute source/data paths are published. Fitted-code hashes are for provenance only."
+  ],
+  "combined_output_accounting": {
+    "runs": [
+      "e4e-latent-probe-20261129-080340",
+      "e4e-latent-supervision-20261129-082700"
+    ],
+    "output_configurations": 150,
+    "unique_output_png_sha256": 102,
+    "source_people": 6,
+    "includes_repeated_controllers_and_same_anchor_bypasses": true,
+    "independent_test_photos": false
+  }
+}

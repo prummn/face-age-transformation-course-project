@@ -2424,5 +2424,6 @@
     "No new data collection, AAF image reads, shared-environment upgrades, restoration or source-pixel blending.",
     "Legacy training_head_age is the reused continuous diagnostic head; optimization_head_age is actual old FairFace supervisor for this run.",
     "No raw photographs, AAF data, identity embeddings, fitted W+ residual arrays, credentials or absolute source/data paths are published. Fitted-code hashes are for provenance only."
-  ]
+  ],
+  "source_snapshot_commit": "fd08816ba3d15d3bef5814fc84c475c43207a525"
 }
