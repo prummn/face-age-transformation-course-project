@@ -1,0 +1,4965 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "run": "e4e-anchor-ablation-20261129-063129",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "source_base_commit": "d323d82a491ea0ef1dccae245b5430cce8b14bc0",
+  "method": "Fixed2x2 source-age anchor and age-supervision package; all four train the same bounded rank4/group conditional e4e editor with equal initialization, data sequence and non-age losses.",
+  "generator_training": false,
+  "age_head_training": false,
+  "production_default_changed": false,
+  "new_recommended_gallery": false,
+  "job": {
+    "checked_at": "2026-11-29T06:52:42.196905+00:00",
+    "job_id": "j-1795933937-569320",
+    "name": "face-age-e4e-anchor-ablation-20261129-063129",
+    "phase": "Succeeded",
+    "stop_time": "2026-11-29T06:51:38Z",
+    "own_active_face_age_jobs": 0,
+    "active_names": [],
+    "gpu_count": 1,
+    "replicas": 1,
+    "pool": "fdj_gpu_taskpool"
+  },
+  "device": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "gpu": "NVIDIA H200",
+    "device_count": 1
+  },
+  "arms": {
+    "fair_anchor_fair": {
+      "anchor": "fair",
+      "supervision": "fair"
+    },
+    "fair_anchor_ldl": {
+      "anchor": "fair",
+      "supervision": "ldl"
+    },
+    "ldl_anchor_fair": {
+      "anchor": "ldl",
+      "supervision": "fair"
+    },
+    "ldl_anchor_ldl": {
+      "anchor": "ldl",
+      "supervision": "ldl"
+    }
+  },
+  "protocol": [
+    "Same492 eligible GAN training references, actual407 sampled sources, same1200 source/target pairs as preceding study.",
+    "All four arms start from the identical old controller and identical rank4 conditional basis; same optimizer, identity budget, attribute retention and non-age losses.",
+    "Anchor factor changes reconstructed and original source ages supplied to the editor: old FairFace or fixed continuous head.",
+    "Supervision factor changes age head, binning and Gaussian target width:9 FairFace centers sigma7 versus91 continuous centers sigma3. Both truncate adult target mass below18 and penalize predicted child probability.",
+    "FairFace comparison is a controlled supervision-package replacement within the new recipe, not a verbatim repeat of the old training recipe.",
+    "Evaluate final1200-step checkpoint only. No checkpoint selection on validation, no output retrieval, no new portraits.",
+    "Old baseline and previous direction outputs must match frozen prior results; repeat LDL-anchor/LDL-loss arm checks reproducibility.",
+    "Same preregistered numerical and native visual gates as previous study; no automatic promotion."
+  ],
+  "sampling": {
+    "updates_per_arm": 1200,
+    "unique_sources_per_arm": 407,
+    "all_four_sequences_identical": true,
+    "sequence_sha256": "50fa868e662a031d426b40e5266e12cd393cb818108b5744a11cf4812595cd88"
+  },
+  "training": {
+    "fair_anchor_fair": {
+      "seconds": 193.15564689226449,
+      "steps": 1200,
+      "unique_sources": 407,
+      "parameters": 149866
+    },
+    "fair_anchor_ldl": {
+      "seconds": 192.90627542696893,
+      "steps": 1200,
+      "unique_sources": 407,
+      "parameters": 149866
+    },
+    "ldl_anchor_fair": {
+      "seconds": 192.86539297550917,
+      "steps": 1200,
+      "unique_sources": 407,
+      "parameters": 149866
+    },
+    "ldl_anchor_ldl": {
+      "seconds": 193.03732200711966,
+      "steps": 1200,
+      "unique_sources": 407,
+      "parameters": 149866
+    }
+  },
+  "gan_dataset": {
+    "eligible": {
+      "images": 613,
+      "groups": 613,
+      "age_bins": {
+        "[50, 69]": 263,
+        "[70, 120]": 76,
+        "[30, 39]": 119,
+        "[20, 29]": 125,
+        "[40, 49]": 30
+      },
+      "published_demographics": {
+        "Asian": 275,
+        "None": 338
+      },
+      "asian50plus": 26,
+      "published_genders": {
+        "male": 406,
+        "female": 207
+      }
+    },
+    "training": {
+      "images": 492,
+      "groups": 492,
+      "age_bins": {
+        "[20, 29]": 100,
+        "[30, 39]": 95,
+        "[40, 49]": 25,
+        "[50, 69]": 211,
+        "[70, 120]": 61
+      },
+      "published_demographics": {
+        "None": 271,
+        "Asian": 221
+      },
+      "asian50plus": 21,
+      "published_genders": {
+        "female": 173,
+        "male": 319
+      }
+    },
+    "controller_validation": {
+      "images": 121,
+      "groups": 121,
+      "age_bins": {
+        "[20, 29]": 25,
+        "[30, 39]": 24,
+        "[40, 49]": 5,
+        "[50, 69]": 52,
+        "[70, 120]": 15
+      },
+      "published_demographics": {
+        "None": 67,
+        "Asian": 54
+      },
+      "asian50plus": 5,
+      "published_genders": {
+        "female": 34,
+        "male": 87
+      }
+    },
+    "validation_evaluated": 10,
+    "validation_evaluated_demographics": {
+      "published_Asian": 9,
+      "unknown": 1
+    },
+    "split_note": "Conservative source/similarity groups and hashes disjoint from controller fitting. FFHQ may overlap generator pretraining; not population validation."
+  },
+  "reused_age_supervisor": {
+    "sha256": "2438c5ab8121448809d34e60a044cf82e42abb91a438cd49d13ac967cbf1a425",
+    "source_run": "e4e-supervised-direction-20261129-054417",
+    "age_data_purpose": "AAF age recognition only; no new AAF image reads or age-head fitting this study"
+  },
+  "base_models": [
+    {
+      "name": "e4e_ffhq_encode.pt",
+      "bytes": 1201649680,
+      "sha256": "2ace1d9a8c05c10a399bcd500b8dda118f759ff1aac89dbdab7435f2136a0999",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/e4e_ffhq_encode.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "sfe_editor_light.pt",
+      "bytes": 649325957,
+      "sha256": "ced3e79813ec6ff1418404576cc43e3c92849ab124ec87cd72be42dcb25311ea",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/sfe_editor_light.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    },
+    {
+      "name": "stylegan2-ffhq-config-f.pt",
+      "bytes": 381462551,
+      "sha256": "bae494ef77e32a9cd1792a81a3c167692a0e64f6bcd8b06592ff42917e2ed46e",
+      "source_commit": "5a50cb1b78da946be8163b8b255d486996fd2c73",
+      "code_commit": "00996c309ba5f04eec9ad7456f521e1501f7cc67",
+      "url": "https://huggingface.co/AIRI-Institute/StyleFeatureEditor/resolve/5a50cb1b78da946be8163b8b255d486996fd2c73/pretrained_models/stylegan2-ffhq-config-f.pt",
+      "repository": "https://github.com/ControlGenAI/StyleFeatureEditor",
+      "hash_source": "Official AIRI-Institute/StyleFeatureEditor Hugging Face LFS SHA256 at the pinned model revision.",
+      "usage": "Research comparison. SFE code MIT; e4e/StyleGAN dependencies retain upstream terms. Age direction strength is not a chronological target age."
+    }
+  ],
+  "sfe_role": "SFE runtime wrapper loaded but SFE forward/features not used; e4e inversion and StyleGAN2 decoding.",
+  "diagnostic_models": {
+    "mivolo": {
+      "sha256": "2db5e05be33b3f120518a86f29a4a65eb0a01c2967219b8787a7dead9b796951",
+      "source": "https://huggingface.co/Sam-Apostel/mivolo-v2-age-onnx/tree/8eb4cd8f5dd4bd28df2c9a43b24bc54d6d139d36",
+      "used_for_training": false
+    },
+    "sface": {
+      "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+      "used_for_training_loss": false,
+      "used_for_data_exclusion": true
+    },
+    "yunet": {
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    }
+  },
+  "acceptance": {
+    "primary": "Controller-validation publisher50+ sources to20/40; independent MiVOLO and SFace diagnostics",
+    "primary_age_mae_improvement_min": 1,
+    "identity_drop_max": 0.02,
+    "high_target_age_mae_increase_max": 1,
+    "high_target_span_ratio_min": 0.9,
+    "all_target_age_mae_increase_max": 0.5,
+    "face_failure_increase_max": 0,
+    "native_adult_stage_and_original_attributes_required": true,
+    "automatic_promotion": false
+  },
+  "numeric_screen": {
+    "groups": {
+      "old_layer": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.11237850189209,
+          "source_cosine": 0.5653669703209269,
+          "child_proxy_count": 6,
+          "critic_child_probability": 0.0891459995225432
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 9.919435977935791,
+          "source_cosine": 0.4972562210398272,
+          "child_proxy_count": 4,
+          "critic_child_probability": 0.39559802291114465
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 7.551340484619141,
+          "source_cosine": 0.5265695133354876,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0004914873008146969
+        },
+        "high_target_mean_gap": 11.21356201171875
+      },
+      "prior_direction": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.023176050186157,
+          "source_cosine": 0.6079345951890723,
+          "child_proxy_count": 3,
+          "critic_child_probability": 0.04510678480739898
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 6.560992002487183,
+          "source_cosine": 0.5032775220579029,
+          "child_proxy_count": 2,
+          "critic_child_probability": 0.21627732730667049
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 9.177431297302245,
+          "source_cosine": 0.6042476274472285,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0004440105250523629
+        },
+        "high_target_mean_gap": 15.862210464477538
+      },
+      "fair_anchor_fair": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.034391927719116,
+          "source_cosine": 0.6190156634021112,
+          "child_proxy_count": 1,
+          "critic_child_probability": 0.026169603452558476
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 6.408371448516846,
+          "source_cosine": 0.5583287127760592,
+          "child_proxy_count": 1,
+          "critic_child_probability": 0.12316056253985153
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 8.003888893127442,
+          "source_cosine": 0.5960509079552092,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0004865110448008636
+        },
+        "high_target_mean_gap": 10.038146591186523
+      },
+      "fair_anchor_ldl": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.312405300140381,
+          "source_cosine": 0.6153741619075983,
+          "child_proxy_count": 2,
+          "critic_child_probability": 0.02937211113307967
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 7.247069358825684,
+          "source_cosine": 0.5422964315803002,
+          "child_proxy_count": 2,
+          "critic_child_probability": 0.13894937694021792
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 9.345763397216796,
+          "source_cosine": 0.5988048137824724,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0004475533507502405
+        },
+        "high_target_mean_gap": 11.707215118408204
+      },
+      "ldl_anchor_fair": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 7.825120639801026,
+          "source_cosine": 0.627598308808612,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.026920318896145545
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 6.417889356613159,
+          "source_cosine": 0.5556601583077518,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.1271235490366962
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 10.436518478393555,
+          "source_cosine": 0.6170672117252176,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.0005087723277938494
+        },
+        "high_target_mean_gap": 12.789057159423828
+      },
+      "ldl_anchor_ldl": {
+        "all_targets": {
+          "outputs": 40,
+          "valid": 40,
+          "portraits": 10,
+          "proxy_mae": 6.990455770492554,
+          "source_cosine": 0.6056269874824277,
+          "child_proxy_count": 3,
+          "critic_child_probability": 0.04152052096212629
+        },
+        "older_to_adult": {
+          "outputs": 8,
+          "valid": 8,
+          "portraits": 4,
+          "proxy_mae": 6.361004829406738,
+          "source_cosine": 0.5025884780974591,
+          "child_proxy_count": 2,
+          "critic_child_probability": 0.19781200032593915
+        },
+        "high_targets": {
+          "outputs": 20,
+          "valid": 20,
+          "portraits": 10,
+          "proxy_mae": 9.123789215087891,
+          "source_cosine": 0.6023498120463825,
+          "child_proxy_count": 0,
+          "critic_child_probability": 0.00045440087010319987
+        },
+        "high_target_mean_gap": 15.930792999267577
+      }
+    },
+    "screens": [
+      {
+        "route": "prior_direction",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.3584439754486084,
+        "primary_identity_change": 0.0060213010180756865,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "fair_anchor_fair",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": true,
+          "high_target_identity": true,
+          "high_target_span": false,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.5110645294189453,
+        "primary_identity_change": 0.061072491736232026,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "fair_anchor_ldl",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 2.6723666191101074,
+        "primary_identity_change": 0.04504021054047297,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "ldl_anchor_fair",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": false,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.501546621322632,
+        "primary_identity_change": 0.058403937267924644,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "ldl_anchor_ldl",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.5584311485290527,
+        "primary_identity_change": 0.005332257057631906,
+        "status": "not_promoted_by_numeric_screen"
+      }
+    ],
+    "baseline_route": "old_layer",
+    "note": "No automatic promotion. MiVOLO estimates and source SFace are proxies. Same-target comparisons do not hold attained age/strength constant. Child-proxy counts are diagnostics; executor native visual review decides whether adult faces are plausible."
+  },
+  "factorial_summary": {
+    "run": "e4e-anchor-ablation-20261129-063129",
+    "arms": {
+      "fair_anchor_fair": {
+        "anchor": "fair",
+        "supervision": "fair"
+      },
+      "fair_anchor_ldl": {
+        "anchor": "fair",
+        "supervision": "ldl"
+      },
+      "ldl_anchor_fair": {
+        "anchor": "ldl",
+        "supervision": "fair"
+      },
+      "ldl_anchor_ldl": {
+        "anchor": "ldl",
+        "supervision": "ldl"
+      }
+    },
+    "contrasts": [
+      {
+        "factor": "supervision",
+        "fixed_anchor": "fair",
+        "before": "fair_anchor_fair",
+        "after": "fair_anchor_ldl",
+        "after_minus_before": {
+          "all_targets": {
+            "proxy_mae": 0.278013372421265,
+            "source_cosine": -0.003641501494512922,
+            "child_proxy_count": 1,
+            "critic_child_probability": 0.0032025076805211952
+          },
+          "older_to_adult": {
+            "proxy_mae": 0.8386979103088379,
+            "source_cosine": -0.016032281195759057,
+            "child_proxy_count": 1,
+            "critic_child_probability": 0.01578881440036639
+          },
+          "high_targets": {
+            "proxy_mae": 1.341874504089354,
+            "source_cosine": 0.0027539058272632033,
+            "child_proxy_count": 0,
+            "critic_child_probability": -3.8957694050623126e-05
+          }
+        },
+        "high_target_gap_change": 1.6690685272216808
+      },
+      {
+        "factor": "supervision",
+        "fixed_anchor": "ldl",
+        "before": "ldl_anchor_fair",
+        "after": "ldl_anchor_ldl",
+        "after_minus_before": {
+          "all_targets": {
+            "proxy_mae": -0.8346648693084715,
+            "source_cosine": -0.02197132132618429,
+            "child_proxy_count": 3,
+            "critic_child_probability": 0.014600202065980741
+          },
+          "older_to_adult": {
+            "proxy_mae": -0.0568845272064209,
+            "source_cosine": -0.05307168021029274,
+            "child_proxy_count": 2,
+            "critic_child_probability": 0.07068845128924295
+          },
+          "high_targets": {
+            "proxy_mae": -1.3127292633056644,
+            "source_cosine": -0.014717399678835119,
+            "child_proxy_count": 0,
+            "critic_child_probability": -5.4371457690649484e-05
+          }
+        },
+        "high_target_gap_change": 3.141735839843749
+      },
+      {
+        "factor": "anchor",
+        "fixed_supervision": "fair",
+        "before": "fair_anchor_fair",
+        "after": "ldl_anchor_fair",
+        "after_minus_before": {
+          "all_targets": {
+            "proxy_mae": 0.7907287120819095,
+            "source_cosine": 0.008582645406500777,
+            "child_proxy_count": -1,
+            "critic_child_probability": 0.0007507154435870689
+          },
+          "older_to_adult": {
+            "proxy_mae": 0.009517908096313477,
+            "source_cosine": -0.0026685544683073825,
+            "child_proxy_count": -1,
+            "critic_child_probability": 0.003962986496844678
+          },
+          "high_targets": {
+            "proxy_mae": 2.4326295852661133,
+            "source_cosine": 0.021016303770008404,
+            "child_proxy_count": 0,
+            "critic_child_probability": 2.2261282992985744e-05
+          }
+        },
+        "high_target_gap_change": 2.7509105682373054
+      },
+      {
+        "factor": "anchor",
+        "fixed_supervision": "ldl",
+        "before": "fair_anchor_ldl",
+        "after": "ldl_anchor_ldl",
+        "after_minus_before": {
+          "all_targets": {
+            "proxy_mae": -0.32194952964782697,
+            "source_cosine": -0.00974717442517059,
+            "child_proxy_count": 1,
+            "critic_child_probability": 0.012148409829046615
+          },
+          "older_to_adult": {
+            "proxy_mae": -0.8860645294189453,
+            "source_cosine": -0.03970795348284106,
+            "child_proxy_count": 0,
+            "critic_child_probability": 0.058862623385721236
+          },
+          "high_targets": {
+            "proxy_mae": -0.22197418212890518,
+            "source_cosine": 0.003544998263910082,
+            "child_proxy_count": 0,
+            "critic_child_probability": 6.847519352959385e-06
+          }
+        },
+        "high_target_gap_change": 4.223577880859374
+      }
+    ],
+    "factorial": {
+      "all_targets": {
+        "proxy_mae": {
+          "supervision_average_effect": -0.27832574844360325,
+          "anchor_average_effect": 0.23438959121704128,
+          "interaction_difference_of_differences": -1.1126782417297365
+        },
+        "source_cosine": {
+          "supervision_average_effect": -0.012806411410348606,
+          "anchor_average_effect": -0.0005822645093349066,
+          "interaction_difference_of_differences": -0.018329819831671368
+        },
+        "child_proxy_count": {
+          "supervision_average_effect": 2.0,
+          "anchor_average_effect": 0.0,
+          "interaction_difference_of_differences": 2
+        },
+        "critic_child_probability": {
+          "supervision_average_effect": 0.008901354873250968,
+          "anchor_average_effect": 0.006449562636316842,
+          "interaction_difference_of_differences": 0.011397694385459546
+        }
+      },
+      "older_to_adult": {
+        "proxy_mae": {
+          "supervision_average_effect": 0.3909066915512085,
+          "anchor_average_effect": -0.4382733106613159,
+          "interaction_difference_of_differences": -0.8955824375152588
+        },
+        "source_cosine": {
+          "supervision_average_effect": -0.0345519807030259,
+          "anchor_average_effect": -0.021188253975574223,
+          "interaction_difference_of_differences": -0.03703939901453368
+        },
+        "child_proxy_count": {
+          "supervision_average_effect": 1.5,
+          "anchor_average_effect": -0.5,
+          "interaction_difference_of_differences": 1
+        },
+        "critic_child_probability": {
+          "supervision_average_effect": 0.04323863284480467,
+          "anchor_average_effect": 0.03141280494128296,
+          "interaction_difference_of_differences": 0.05489963688887656
+        }
+      },
+      "high_targets": {
+        "proxy_mae": {
+          "supervision_average_effect": 0.014572620391844815,
+          "anchor_average_effect": 1.105327701568604,
+          "interaction_difference_of_differences": -2.6546037673950185
+        },
+        "source_cosine": {
+          "supervision_average_effect": -0.005981746925785958,
+          "anchor_average_effect": 0.012280651016959243,
+          "interaction_difference_of_differences": -0.017471305506098322
+        },
+        "child_proxy_count": {
+          "supervision_average_effect": 0.0,
+          "anchor_average_effect": 0.0,
+          "interaction_difference_of_differences": 0
+        },
+        "critic_child_probability": {
+          "supervision_average_effect": -4.6664575870636305e-05,
+          "anchor_average_effect": 1.4554401172972564e-05,
+          "interaction_difference_of_differences": -1.541376364002636e-05
+        }
+      }
+    },
+    "numeric_screen": [
+      {
+        "route": "prior_direction",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.3584439754486084,
+        "primary_identity_change": 0.0060213010180756865,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "fair_anchor_fair",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": true,
+          "high_target_identity": true,
+          "high_target_span": false,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.5110645294189453,
+        "primary_identity_change": 0.061072491736232026,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "fair_anchor_ldl",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 2.6723666191101074,
+        "primary_identity_change": 0.04504021054047297,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "ldl_anchor_fair",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": false,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.501546621322632,
+        "primary_identity_change": 0.058403937267924644,
+        "status": "not_promoted_by_numeric_screen"
+      },
+      {
+        "route": "ldl_anchor_ldl",
+        "numeric_pass": false,
+        "checks": {
+          "primary_age": true,
+          "primary_identity": true,
+          "all_targets_age": true,
+          "high_target_age": false,
+          "high_target_identity": true,
+          "high_target_span": true,
+          "missing_faces": true
+        },
+        "primary_mae_improvement": 3.5584311485290527,
+        "primary_identity_change": 0.005332257057631906,
+        "status": "not_promoted_by_numeric_screen"
+      }
+    ],
+    "repeat": {
+      "all_exact": false,
+      "parameter_maximum_differences": {
+        "basis": 0.012097656726837158,
+        "control.knots": 0.0,
+        "control.body.0.weight": 0.016163209453225136,
+        "control.body.0.bias": 0.008680532686412334,
+        "control.body.2.weight": 0.015562664717435837,
+        "control.body.2.bias": 0.006514173001050949,
+        "control.out.weight": 0.03484596684575081,
+        "control.out.bias": 0.003224104642868042,
+        "condition.0.weight": 0.028928479179739952,
+        "condition.0.bias": 0.014583554118871689,
+        "condition.2.weight": 0.02161281742155552,
+        "condition.2.bias": 0.011299919337034225
+      }
+    },
+    "note": "Effects are after-minus-before; negative age error and positive identity are favorable proxies. Same requested targets do not match attained age or edit strength. All ten controller-validation portraits are reused regression/development evidence, not fresh confirmation. No automatic promotion; native adult-stage, attribute and texture review is required."
+  },
+  "aggregate": [
+    {
+      "split": "known_development",
+      "route": "old_layer",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 7.049058843542029,
+      "source_cosine": 0.5869663318198933,
+      "mean_span20to75": 47.40180799696181,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.0,
+      "identity_drops_over02": 0,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "prior_direction",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 9.228409625865796,
+      "source_cosine": 0.6104695187115017,
+      "mean_span20to75": 47.08568827311198,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.023503186891608394,
+      "identity_drops_over02": 11,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "fair_anchor_fair",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 6.551940635398582,
+      "source_cosine": 0.6339518099315763,
+      "mean_span20to75": 43.22713936699761,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.046985478111682945,
+      "identity_drops_over02": 1,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "fair_anchor_ldl",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 7.4909232104266135,
+      "source_cosine": 0.6239438506756978,
+      "mean_span20to75": 44.31425094604492,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.03697751885580446,
+      "identity_drops_over02": 2,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "ldl_anchor_fair",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 7.698936674329969,
+      "source_cosine": 0.6282023259032319,
+      "mean_span20to75": 40.332163916693794,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.04123599408333857,
+      "identity_drops_over02": 7,
+      "missing_faces": 0
+    },
+    {
+      "split": "known_development",
+      "route": "ldl_anchor_ldl",
+      "portraits": 9,
+      "outputs": 54,
+      "valid": 54,
+      "proxy_mae": 9.380176544189453,
+      "source_cosine": 0.6085184768860635,
+      "mean_span20to75": 47.10628212822808,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.021552145066170172,
+      "identity_drops_over02": 12,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "old_layer",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.11237850189209,
+      "source_cosine": 0.5653669703209269,
+      "mean_span20to75": 51.4126392364502,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.0,
+      "identity_drops_over02": 0,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "prior_direction",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.023176050186157,
+      "source_cosine": 0.6079345951890723,
+      "mean_span20to75": 46.61073341369629,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.04256762486814542,
+      "identity_drops_over02": 7,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "fair_anchor_fair",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.034391927719116,
+      "source_cosine": 0.6190156634021112,
+      "mean_span20to75": 41.86124801635742,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.053648693081184404,
+      "identity_drops_over02": 3,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "fair_anchor_ldl",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.312405300140381,
+      "source_cosine": 0.6153741619075983,
+      "mean_span20to75": 44.00848751068115,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.05000719158667145,
+      "identity_drops_over02": 1,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "ldl_anchor_fair",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 7.825120639801026,
+      "source_cosine": 0.627598308808612,
+      "mean_span20to75": 39.42017822265625,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.06223133848768517,
+      "identity_drops_over02": 3,
+      "missing_faces": 0
+    },
+    {
+      "split": "controller_validation",
+      "route": "ldl_anchor_ldl",
+      "portraits": 10,
+      "outputs": 40,
+      "valid": 40,
+      "proxy_mae": 6.990455770492554,
+      "source_cosine": 0.6056269874824277,
+      "mean_span20to75": 46.96085319519043,
+      "baseline_route": "old_layer",
+      "identity_change_vs_baseline": 0.04026001716150089,
+      "identity_drops_over02": 8,
+      "missing_faces": 0
+    }
+  ],
+  "curves": [
+    {
+      "name": "ffhq_61580",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 7.421367645263672,
+        "30": 14.516891479492188,
+        "40": 37.791500091552734,
+        "50": 49.056739807128906,
+        "60": 58.43721389770508,
+        "75": 69.45370483398438
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6733943029071208,
+        "30": 0.7344863367219958,
+        "40": 0.7849119065030734,
+        "50": 0.7923083194637032,
+        "60": 0.7092673786940862,
+        "75": 0.5157355895301234
+      },
+      "proxy_mae": 6.387097040812175,
+      "span20to75": 62.0323371887207,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 8.498783111572266,
+        "30": 12.80801010131836,
+        "40": 18.901500701904297,
+        "50": 38.81324768066406,
+        "60": 47.98842239379883,
+        "75": 63.504669189453125
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6815815038403626,
+        "30": 0.7195545304204165,
+        "40": 0.7586453282357276,
+        "50": 0.7849385918701809,
+        "60": 0.7924734466108737,
+        "75": 0.7081483883012921
+      },
+      "proxy_mae": 14.080894470214844,
+      "span20to75": 55.00588607788086,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 13.2235107421875,
+        "30": 16.249629974365234,
+        "40": 38.99253845214844,
+        "50": 48.96422576904297,
+        "60": 57.707462310791016,
+        "75": 69.72575378417969
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.7276642942026982,
+        "30": 0.7494422288460983,
+        "40": 0.7897942479219553,
+        "50": 0.792538739127407,
+        "60": 0.7624498170637137,
+        "75": 0.639456300327332
+      },
+      "proxy_mae": 5.022813161214192,
+      "span20to75": 56.50224304199219,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 11.305339813232422,
+        "30": 15.659740447998047,
+        "40": 37.36988830566406,
+        "50": 49.24078369140625,
+        "60": 53.94098663330078,
+        "75": 66.19164276123047
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.7097195010879805,
+        "30": 0.7496984347920561,
+        "40": 0.782987321449059,
+        "50": 0.794027584896349,
+        "60": 0.7727455920944731,
+        "75": 0.6459856775532722
+      },
+      "proxy_mae": 6.881936391194661,
+      "span20to75": 54.88630294799805,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 11.445144653320312,
+        "30": 13.307971954345703,
+        "40": 20.339599609375,
+        "50": 39.277015686035156,
+        "60": 48.1642951965332,
+        "75": 60.4633674621582
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6943466179276504,
+        "30": 0.7197677166102714,
+        "40": 0.7586899068873659,
+        "50": 0.7876579645978071,
+        "60": 0.7906929156896736,
+        "75": 0.7291083324640967
+      },
+      "proxy_mae": 13.66710090637207,
+      "span20to75": 49.01822280883789,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61580",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 48.57004928588867,
+        "20": 8.473350524902344,
+        "30": 12.917213439941406,
+        "40": 18.784915924072266,
+        "50": 39.01011657714844,
+        "60": 47.972347259521484,
+        "75": 63.08571243286133
+      },
+      "identity": {
+        "same": 0.7924663100996483,
+        "20": 0.6798882436439145,
+        "30": 0.7141578999693892,
+        "40": 0.7540714840874083,
+        "50": 0.7832702080555586,
+        "60": 0.7926481186150459,
+        "75": 0.7124923211072103
+      },
+      "proxy_mae": 14.126057306925455,
+      "span20to75": 54.612361907958984,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 4.252052307128906,
+        "30": 6.102500915527344,
+        "40": 14.493522644042969,
+        "50": 55.52458190917969,
+        "60": 64.55694580078125,
+        "75": 74.96484375
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.46786088731690356,
+        "30": 0.5591100612144615,
+        "40": 0.6170312775702427,
+        "50": 0.6732367204343697,
+        "60": 0.6679393856736111,
+        "75": 0.6729508595678964
+      },
+      "proxy_mae": 12.54476801554362,
+      "span20to75": 70.7127914428711,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 5.767185211181641,
+        "30": 7.714073181152344,
+        "40": 12.754051208496094,
+        "50": 36.342506408691406,
+        "60": 53.018028259277344,
+        "75": 65.3524398803711
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.5266161193497977,
+        "30": 0.5555102775541094,
+        "40": 0.5944487125252789,
+        "50": 0.640784319701061,
+        "60": 0.6642022256997722,
+        "75": 0.6681059795993194
+      },
+      "proxy_mae": 15.675285975138346,
+      "span20to75": 59.58525466918945,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 11.398353576660156,
+        "30": 22.03887176513672,
+        "40": 47.61470413208008,
+        "50": 57.30654525756836,
+        "60": 65.22138214111328,
+        "75": 74.15034484863281
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.587777911483889,
+        "30": 0.6322451179036059,
+        "40": 0.6441858509059308,
+        "50": 0.6754543552618655,
+        "60": 0.6660142784421175,
+        "75": 0.6846434761970989
+      },
+      "proxy_mae": 6.259176890055339,
+      "span20to75": 62.751991271972656,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 6.743659973144531,
+        "30": 11.839767456054688,
+        "40": 34.936622619628906,
+        "50": 58.17253112792969,
+        "60": 64.31612396240234,
+        "75": 74.39875793457031
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.528025055692639,
+        "30": 0.5700311554213668,
+        "40": 0.6280203108893864,
+        "50": 0.6678774159933945,
+        "60": 0.6686089251443832,
+        "75": 0.6761493321258845
+      },
+      "proxy_mae": 8.261641184488932,
+      "span20to75": 67.65509796142578,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 11.703937530517578,
+        "30": 21.602054595947266,
+        "40": 40.281272888183594,
+        "50": 49.38585662841797,
+        "60": 56.0696907043457,
+        "75": 65.66387176513672
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.5919707121870945,
+        "30": 0.6223882956468105,
+        "40": 0.6335357216870745,
+        "50": 0.6431434070797615,
+        "60": 0.680848668887402,
+        "75": 0.6690371569311865
+      },
+      "proxy_mae": 5.1426436106363935,
+      "span20to75": 53.95993423461914,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_67140",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 66.84276580810547,
+        "20": 5.6801605224609375,
+        "30": 7.653221130371094,
+        "40": 12.420185089111328,
+        "50": 34.99040222167969,
+        "60": 52.90355682373047,
+        "75": 65.33981323242188
+      },
+      "identity": {
+        "same": 0.6698191202473289,
+        "20": 0.5311785157960676,
+        "30": 0.5554130107479138,
+        "40": 0.5921724700979787,
+        "50": 0.6397820210776379,
+        "60": 0.6633303196630894,
+        "75": 0.668149915576875
+      },
+      "proxy_mae": 16.00211016337077,
+      "span20to75": 59.65965270996094,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 13.31930923461914,
+        "30": 36.98295593261719,
+        "40": 50.57615661621094,
+        "50": 59.628761291503906,
+        "60": 67.01472473144531,
+        "75": 73.66734313964844
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.49321503837786107,
+        "30": 0.5610505618499302,
+        "40": 0.6185546976295058,
+        "50": 0.6541356496195716,
+        "60": 0.6285688879531472,
+        "75": 0.43254988139010236
+      },
+      "proxy_mae": 7.035991032918294,
+      "span20to75": 60.3480339050293,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 10.942081451416016,
+        "30": 16.474441528320312,
+        "40": 30.01603126525879,
+        "50": 38.14585876464844,
+        "60": 53.880062103271484,
+        "75": 65.52068328857422
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.43652100793618887,
+        "30": 0.4850653223827581,
+        "40": 0.5233727992011261,
+        "50": 0.5759785161735369,
+        "60": 0.6407024940907499,
+        "75": 0.6443535532414839
+      },
+      "proxy_mae": 10.003473599751791,
+      "span20to75": 54.5786018371582,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 27.651657104492188,
+        "30": 33.464439392089844,
+        "40": 47.11064910888672,
+        "50": 60.126914978027344,
+        "60": 66.71487426757812,
+        "75": 74.93851470947266
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.503014841576411,
+        "30": 0.5406284627818917,
+        "40": 0.6112161545975208,
+        "50": 0.6424271196423021,
+        "60": 0.6212655548964514,
+        "75": 0.5344938972185305
+      },
+      "proxy_mae": 5.855003356933594,
+      "span20to75": 47.28685760498047,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 26.63503646850586,
+        "30": 38.41145324707031,
+        "40": 50.9122428894043,
+        "50": 62.25706100463867,
+        "60": 66.06655883789062,
+        "75": 71.80972290039062
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.5001716580718949,
+        "30": 0.5651905667764144,
+        "40": 0.6249497092245397,
+        "50": 0.6214469870819476,
+        "60": 0.6270133039741178,
+        "75": 0.5210254264871463
+      },
+      "proxy_mae": 7.9121049245198565,
+      "span20to75": 45.174686431884766,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 26.261268615722656,
+        "30": 31.222633361816406,
+        "40": 39.347354888916016,
+        "50": 47.8651237487793,
+        "60": 58.68912887573242,
+        "75": 65.49320983886719
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.5107193509172301,
+        "30": 0.5319065852950257,
+        "40": 0.5801439266849948,
+        "50": 0.612350161513947,
+        "60": 0.6386583368827232,
+        "75": 0.6471141625799031
+      },
+      "proxy_mae": 3.51484743754069,
+      "span20to75": 39.23194122314453,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_60764",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 65.08773040771484,
+        "20": 10.237464904785156,
+        "30": 14.387008666992188,
+        "40": 28.987350463867188,
+        "50": 37.62416076660156,
+        "60": 53.750389099121094,
+        "75": 65.5418930053711
+      },
+      "identity": {
+        "same": 0.6454057721860549,
+        "20": 0.44371539484566447,
+        "30": 0.4763016739703065,
+        "40": 0.5198274325195582,
+        "50": 0.5797883055252219,
+        "60": 0.6366226059854864,
+        "75": 0.6429977900657322
+      },
+      "proxy_mae": 10.745288848876953,
+      "span20to75": 55.30442810058594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 21.857696533203125,
+        "30": 32.1317138671875,
+        "40": 41.71128463745117,
+        "50": 51.002803802490234,
+        "60": 63.10324478149414,
+        "75": 69.60501098632812
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5394435270198673,
+        "30": 0.5977060755064836,
+        "40": 0.6417653812297055,
+        "50": 0.6867482610620961,
+        "60": 0.6950972814661023,
+        "75": 0.6485088065413755
+      },
+      "proxy_mae": 2.5336221059163413,
+      "span20to75": 47.747314453125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 17.560867309570312,
+        "30": 21.652469635009766,
+        "40": 25.65460205078125,
+        "50": 28.62291717529297,
+        "60": 37.36735153198242,
+        "75": 59.19984436035156
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5450433040044125,
+        "30": 0.5583775639563964,
+        "40": 0.6027524546614857,
+        "50": 0.6514070180424458,
+        "60": 0.6902552501714401,
+        "75": 0.6917905053124858
+      },
+      "proxy_mae": 14.156991322835287,
+      "span20to75": 41.63897705078125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 25.344867706298828,
+        "30": 28.11600112915039,
+        "40": 33.684242248535156,
+        "50": 52.95433807373047,
+        "60": 62.310359954833984,
+        "75": 72.39695739746094
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5929532466488201,
+        "30": 0.6322531345367235,
+        "40": 0.6828169042028355,
+        "50": 0.6810439431317564,
+        "60": 0.6930139907600457,
+        "75": 0.6530012233823324
+      },
+      "proxy_mae": 3.568727493286133,
+      "span20to75": 47.05208969116211,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 24.074138641357422,
+        "30": 27.313724517822266,
+        "40": 35.61126708984375,
+        "50": 53.57526779174805,
+        "60": 61.983097076416016,
+        "75": 70.21438598632812
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.56546723898245,
+        "30": 0.6046657776793972,
+        "40": 0.6363029268637764,
+        "50": 0.6921525447462397,
+        "60": 0.6935711482431597,
+        "75": 0.6925756085790646
+      },
+      "proxy_mae": 3.5821876525878906,
+      "span20to75": 46.1402473449707,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 22.557727813720703,
+        "30": 25.47970199584961,
+        "40": 27.95848846435547,
+        "50": 30.85135269165039,
+        "60": 39.218231201171875,
+        "75": 60.42620086669922
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5649212624185851,
+        "30": 0.596851236700042,
+        "40": 0.6347755707358087,
+        "50": 0.6540141729619642,
+        "60": 0.6761606102217206,
+        "75": 0.6909389684604498
+      },
+      "proxy_mae": 12.270625432332357,
+      "span20to75": 37.868473052978516,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_68335",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 60.51468276977539,
+        "20": 16.88046646118164,
+        "30": 21.29971694946289,
+        "40": 24.896202087402344,
+        "50": 28.308773040771484,
+        "60": 37.07213592529297,
+        "75": 59.14291000366211
+      },
+      "identity": {
+        "same": 0.6920854047648817,
+        "20": 0.5417920828816147,
+        "30": 0.5586848370175216,
+        "40": 0.6019285161866034,
+        "50": 0.6420175331064313,
+        "60": 0.6850360538545666,
+        "75": 0.6910869994446863
+      },
+      "proxy_mae": 14.566632588704428,
+      "span20to75": 42.26244354248047,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.35761260986328,
+        "30": 26.429584503173828,
+        "40": 34.34315872192383,
+        "50": 42.36298370361328,
+        "60": 54.554134368896484,
+        "75": 58.12970733642578
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.663986026640655,
+        "30": 0.689120075489494,
+        "40": 0.6141084049568479,
+        "50": 0.5012082115385927,
+        "60": 0.40797823870826366,
+        "75": 0.3547689859689419
+      },
+      "proxy_mae": 6.756340662638347,
+      "span20to75": 36.7720947265625,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.588336944580078,
+        "30": 26.207233428955078,
+        "40": 35.411476135253906,
+        "50": 43.59517288208008,
+        "60": 50.1127815246582,
+        "75": 64.95143127441406
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6730914659368299,
+        "30": 0.6957888912752339,
+        "40": 0.6746408164649087,
+        "50": 0.5633097170514759,
+        "60": 0.4795428005365451,
+        "75": 0.37331356634605406
+      },
+      "proxy_mae": 6.051706949869792,
+      "span20to75": 43.363094329833984,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 22.137283325195312,
+        "30": 24.770336151123047,
+        "40": 32.35149002075195,
+        "50": 41.24713897705078,
+        "60": 47.872432708740234,
+        "75": 55.46773147583008
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6820031471037604,
+        "30": 0.7096821307983638,
+        "40": 0.6930960791592012,
+        "50": 0.6642670573339079,
+        "60": 0.5786157810060608,
+        "75": 0.4856462309507424
+      },
+      "proxy_mae": 9.238025665283203,
+      "span20to75": 33.330448150634766,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.493553161621094,
+        "30": 25.47793960571289,
+        "40": 31.659698486328125,
+        "50": 41.04939270019531,
+        "60": 46.428504943847656,
+        "75": 56.42655563354492
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6724138170943105,
+        "30": 0.6971699942834095,
+        "40": 0.6892117336330704,
+        "50": 0.6223985296662393,
+        "60": 0.5482530396874992,
+        "75": 0.46717606598702194
+      },
+      "proxy_mae": 9.241910298665365,
+      "span20to75": 34.93300247192383,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 23.110240936279297,
+        "30": 24.731830596923828,
+        "40": 37.12224578857422,
+        "50": 46.66807174682617,
+        "60": 53.637184143066406,
+        "75": 66.37712097167969
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6839412416581898,
+        "30": 0.705716394967882,
+        "40": 0.6706764578737859,
+        "50": 0.5810040137023437,
+        "60": 0.5141555251366892,
+        "75": 0.3534541882882948
+      },
+      "proxy_mae": 4.928964614868164,
+      "span20to75": 43.26688003540039,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64376",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 23.379596710205078,
+        "20": 21.421794891357422,
+        "30": 26.19432830810547,
+        "40": 35.70763397216797,
+        "50": 43.66607666015625,
+        "60": 50.10829544067383,
+        "75": 65.04041290283203
+      },
+      "identity": {
+        "same": 0.7002037993549011,
+        "20": 0.6720137876550836,
+        "30": 0.6944114134455814,
+        "40": 0.6739112307026149,
+        "50": 0.554425595977869,
+        "60": 0.47581142737257764,
+        "75": 0.38049770213667056
+      },
+      "proxy_mae": 5.9508412679036455,
+      "span20to75": 43.61861801147461,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 17.766220092773438,
+        "30": 26.909801483154297,
+        "40": 35.02216720581055,
+        "50": 43.366432189941406,
+        "60": 50.98466110229492,
+        "75": 61.532203674316406
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.3997774240574533,
+        "30": 0.5053621975439907,
+        "40": 0.572850707798639,
+        "50": 0.6099124261284429,
+        "60": 0.6086418520147636,
+        "75": 0.5242208173363376
+      },
+      "proxy_mae": 6.569752375284831,
+      "span20to75": 43.76598358154297,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 21.88178253173828,
+        "30": 30.704132080078125,
+        "40": 39.7235221862793,
+        "50": 46.27125549316406,
+        "60": 52.5481071472168,
+        "75": 67.6556625366211
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.4923934611899835,
+        "30": 0.5562595142690896,
+        "40": 0.5996713029775408,
+        "50": 0.6246373453496108,
+        "60": 0.6277913750469613,
+        "75": 0.556335270931289
+      },
+      "proxy_mae": 3.564561208089193,
+      "span20to75": 45.77388000488281,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 21.01837158203125,
+        "30": 25.965660095214844,
+        "40": 36.129478454589844,
+        "50": 43.13111114501953,
+        "60": 49.87157440185547,
+        "75": 63.700965881347656
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.48903120380218723,
+        "30": 0.5257580702635487,
+        "40": 0.5796160747364143,
+        "50": 0.6120140552416042,
+        "60": 0.6334616088987999,
+        "75": 0.6130496427808246
+      },
+      "proxy_mae": 6.203263600667317,
+      "span20to75": 42.682594299316406,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 16.651351928710938,
+        "30": 22.255435943603516,
+        "40": 32.442874908447266,
+        "50": 43.61768341064453,
+        "60": 48.31779098510742,
+        "75": 59.73553466796875
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.4261885873793019,
+        "30": 0.5017212416156769,
+        "40": 0.5641787212892464,
+        "50": 0.6118399910557644,
+        "60": 0.6234076012500882,
+        "75": 0.5730793260164453
+      },
+      "proxy_mae": 8.66322135925293,
+      "span20to75": 43.08418273925781,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 25.86001968383789,
+        "30": 32.655548095703125,
+        "40": 40.26280975341797,
+        "50": 45.96536636352539,
+        "60": 52.780574798583984,
+        "75": 63.133628845214844
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.5283506596272455,
+        "30": 0.5550057788861732,
+        "40": 0.5996366298071183,
+        "50": 0.6247359851992097,
+        "60": 0.6305613367067207,
+        "75": 0.6091626958725196
+      },
+      "proxy_mae": 5.316467920939128,
+      "span20to75": 37.27360916137695,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_64919",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 43.89594650268555,
+        "20": 21.628284454345703,
+        "30": 30.384498596191406,
+        "40": 39.65217590332031,
+        "50": 45.87657928466797,
+        "60": 52.432552337646484,
+        "75": 67.62210845947266
+      },
+      "identity": {
+        "same": 0.6131912942332567,
+        "20": 0.48735215881254457,
+        "30": 0.5512309559625179,
+        "40": 0.5982127021104569,
+        "50": 0.6279558630922175,
+        "60": 0.6251989232856106,
+        "75": 0.5499926607018242
+      },
+      "proxy_mae": 3.5715611775716147,
+      "span20to75": 45.99382400512695,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 21.87561798095703,
+        "30": 28.61425018310547,
+        "40": 39.019813537597656,
+        "50": 44.81068420410156,
+        "60": 51.87320327758789,
+        "75": 60.84703063964844
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.647260512565683,
+        "30": 0.7500145010523931,
+        "40": 0.7078863248862111,
+        "50": 0.5592568356720786,
+        "60": 0.47637812340480046,
+        "75": 0.37361092710274973
+      },
+      "proxy_mae": 5.285106023152669,
+      "span20to75": 38.971412658691406,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 23.17401885986328,
+        "30": 27.55142593383789,
+        "40": 36.47246170043945,
+        "50": 43.2155647277832,
+        "60": 47.94486999511719,
+        "75": 66.4576644897461
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.7104954939045764,
+        "30": 0.7489455742910776,
+        "40": 0.7192224398152758,
+        "50": 0.6672951569648107,
+        "60": 0.5708081108507246,
+        "75": 0.4259228190098987
+      },
+      "proxy_mae": 6.088672002156575,
+      "span20to75": 43.28364562988281,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 25.582439422607422,
+        "30": 29.556358337402344,
+        "40": 36.72480773925781,
+        "50": 45.041015625,
+        "60": 50.82926940917969,
+        "75": 60.00390625
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.7422897567778663,
+        "30": 0.7423042024620705,
+        "40": 0.7129823900857059,
+        "50": 0.6828083366768338,
+        "60": 0.5823399395419875,
+        "75": 0.5104912828800727
+      },
+      "proxy_mae": 6.404513676961263,
+      "span20to75": 34.42146682739258,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 23.902462005615234,
+        "30": 29.302579879760742,
+        "40": 37.8160514831543,
+        "50": 44.46836471557617,
+        "60": 47.201908111572266,
+        "75": 61.83999252319336
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.739210310743535,
+        "30": 0.7447625305883144,
+        "40": 0.7178260504830221,
+        "50": 0.6075013465216206,
+        "60": 0.5372133929509304,
+        "75": 0.4911018935406035
+      },
+      "proxy_mae": 6.378927548726399,
+      "span20to75": 37.937530517578125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 24.21862030029297,
+        "30": 27.707355499267578,
+        "40": 36.529441833496094,
+        "50": 45.557796478271484,
+        "60": 50.22966003417969,
+        "75": 64.68611145019531
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.7447283843793837,
+        "30": 0.7456624966140337,
+        "40": 0.7200652005267965,
+        "50": 0.6830780083876524,
+        "60": 0.5841271728964265,
+        "75": 0.4374538040016809
+      },
+      "proxy_mae": 5.751375834147136,
+      "span20to75": 40.467491149902344,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_61908",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 31.924442291259766,
+        "20": 23.069866180419922,
+        "30": 27.522239685058594,
+        "40": 36.84870147705078,
+        "50": 43.55034637451172,
+        "60": 48.214778900146484,
+        "75": 66.26700592041016
+      },
+      "identity": {
+        "same": 0.72774347151424,
+        "20": 0.7110050997705586,
+        "30": 0.7481397153566591,
+        "40": 0.7198845310352678,
+        "50": 0.6511396792257084,
+        "60": 0.568489229325386,
+        "75": 0.42931465784389433
+      },
+      "proxy_mae": 5.944465637207031,
+      "span20to75": 43.197139739990234,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 21.927936553955078,
+        "30": 31.921422958374023,
+        "40": 38.44662094116211,
+        "50": 44.77861785888672,
+        "60": 54.339195251464844,
+        "75": 58.43367004394531
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6644771601549164,
+        "30": 0.6411638857780986,
+        "40": 0.5598912062760812,
+        "50": 0.4854799807750155,
+        "60": 0.43827270831285803,
+        "75": 0.4339519651343445
+      },
+      "proxy_mae": 5.4752092361450195,
+      "span20to75": 36.505733489990234,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 22.496841430664062,
+        "30": 29.922836303710938,
+        "40": 40.551239013671875,
+        "50": 48.27680969238281,
+        "60": 53.11052322387695,
+        "75": 68.5403823852539
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6650026660280753,
+        "30": 0.6572328769848983,
+        "40": 0.6094469168465929,
+        "50": 0.5711712132897683,
+        "60": 0.5413687812621332,
+        "75": 0.4167786170332813
+      },
+      "proxy_mae": 3.032921473185221,
+      "span20to75": 46.043540954589844,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 24.211261749267578,
+        "30": 28.424697875976562,
+        "40": 38.38671112060547,
+        "50": 45.31526184082031,
+        "60": 51.07783126831055,
+        "75": 59.466392517089844
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6610141214237812,
+        "30": 0.6486849574384663,
+        "40": 0.654594195373722,
+        "50": 0.6166417476702425,
+        "60": 0.5604301385941615,
+        "75": 0.50043992767044
+      },
+      "proxy_mae": 6.090061187744141,
+      "span20to75": 35.255130767822266,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 23.054588317871094,
+        "30": 29.998811721801758,
+        "40": 37.32621765136719,
+        "50": 44.36163330078125,
+        "60": 49.943931579589844,
+        "75": 61.65262222290039
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6661182321938657,
+        "30": 0.6538236027786586,
+        "40": 0.642048313584218,
+        "50": 0.5909989675433966,
+        "60": 0.5771898353220581,
+        "75": 0.4986062610078038
+      },
+      "proxy_mae": 5.795228640238444,
+      "span20to75": 38.5980339050293,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 24.334617614746094,
+        "30": 27.911212921142578,
+        "40": 38.229286193847656,
+        "50": 45.58818817138672,
+        "60": 48.662960052490234,
+        "75": 59.887428283691406
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6566550324844405,
+        "30": 0.6487531573902763,
+        "40": 0.6529645835457246,
+        "50": 0.6058608387648745,
+        "60": 0.5524347791181541,
+        "75": 0.4758682434735707
+      },
+      "proxy_mae": 6.509256998697917,
+      "span20to75": 35.55281066894531,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_62644",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 26.15041732788086,
+        "20": 22.3897705078125,
+        "30": 29.992469787597656,
+        "40": 40.415565490722656,
+        "50": 47.54869842529297,
+        "60": 53.599449157714844,
+        "75": 67.22923278808594
+      },
+      "identity": {
+        "same": 0.6562270196129346,
+        "20": 0.6647568878821629,
+        "30": 0.6566547415787874,
+        "40": 0.6115254680205445,
+        "50": 0.5668883798242967,
+        "60": 0.533294828191554,
+        "75": 0.41425092395727603
+      },
+      "proxy_mae": 3.2392476399739585,
+      "span20to75": 44.83946228027344,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "old_layer",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 21.423099517822266,
+        "30": 27.47265625,
+        "40": 31.892004013061523,
+        "50": 34.48876953125,
+        "60": 46.26414108276367,
+        "75": 51.18367004394531
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.7003573034474802,
+        "30": 0.6957968469169137,
+        "40": 0.6476891331783068,
+        "50": 0.5572879605199844,
+        "60": 0.46001031526179126,
+        "75": 0.3798837844087739
+      },
+      "proxy_mae": 10.853643099466959,
+      "span20to75": 29.760570526123047,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "prior_direction",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 23.247447967529297,
+        "30": 27.264102935791016,
+        "40": 30.481849670410156,
+        "50": 35.508506774902344,
+        "60": 44.84014892578125,
+        "75": 57.74576187133789
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6789865452591044,
+        "30": 0.6987885607714935,
+        "40": 0.6760801087904428,
+        "50": 0.5911305964560891,
+        "60": 0.5536850984461097,
+        "75": 0.4055876941585152
+      },
+      "proxy_mae": 10.401179631551107,
+      "span20to75": 34.498313903808594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "fair_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 26.310482025146484,
+        "30": 27.604236602783203,
+        "40": 30.899612426757812,
+        "50": 37.70142364501953,
+        "60": 47.07801055908203,
+        "75": 56.07191467285156
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6813564142811873,
+        "30": 0.7014210507464569,
+        "40": 0.6665927186911113,
+        "50": 0.5992380787770608,
+        "60": 0.5439112385238878,
+        "75": 0.41982106555531495
+      },
+      "proxy_mae": 10.325880686442057,
+      "span20to75": 29.761432647705078,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "fair_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 23.291553497314453,
+        "30": 27.841529846191406,
+        "40": 31.240055084228516,
+        "50": 36.76731872558594,
+        "60": 44.52501678466797,
+        "75": 53.71072769165039
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6781621885281457,
+        "30": 0.6939761657902462,
+        "40": 0.663606315152198,
+        "50": 0.5835976860151599,
+        "60": 0.582532526912859,
+        "75": 0.4892444640225777
+      },
+      "proxy_mae": 10.701150894165039,
+      "span20to75": 30.419174194335938,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "ldl_anchor_fair",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 26.21661376953125,
+        "30": 27.319725036621094,
+        "40": 30.42676544189453,
+        "50": 35.71599578857422,
+        "60": 42.05251693725586,
+        "75": 52.56672668457031
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6776360666598382,
+        "30": 0.7009814069907919,
+        "40": 0.6776591069280125,
+        "50": 0.6290238189829287,
+        "60": 0.5669607340435214,
+        "75": 0.4468700938916535
+      },
+      "proxy_mae": 12.189147313435873,
+      "span20to75": 26.350112915039062,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_65817",
+      "route": "ldl_anchor_ldl",
+      "split": "known_development",
+      "ages": {
+        "same": 28.597278594970703,
+        "20": 22.809566497802734,
+        "30": 27.153194427490234,
+        "40": 30.660167694091797,
+        "50": 35.90241241455078,
+        "60": 45.16331100463867,
+        "75": 57.278175354003906
+      },
+      "identity": {
+        "same": 0.6934532469860967,
+        "20": 0.6785378309628639,
+        "30": 0.6978656154347664,
+        "40": 0.6697179548044474,
+        "50": 0.5892594665782078,
+        "60": 0.5510886066568945,
+        "75": 0.4008159603011007
+      },
+      "proxy_mae": 10.275384267171225,
+      "span20to75": 34.46860885620117,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 23.096519470214844,
+        "40": 38.45295715332031,
+        "60": 50.757049560546875,
+        "75": 56.7888069152832
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.7106046068851444,
+        "40": 0.5883500142675734,
+        "60": 0.41001375687574276,
+        "75": 0.43212212831709973
+      },
+      "proxy_mae": 8.024426460266113,
+      "span20to75": 33.69228744506836,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 24.560245513916016,
+        "40": 41.52787780761719,
+        "60": 52.24797058105469,
+        "75": 67.57461547851562
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.7103516094228598,
+        "40": 0.6016917614245996,
+        "60": 0.49104013385321166,
+        "75": 0.4373870345381493
+      },
+      "proxy_mae": 5.316384315490723,
+      "span20to75": 43.01436996459961,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 25.67135238647461,
+        "40": 38.995540618896484,
+        "60": 50.85839080810547,
+        "75": 61.85954284667969
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.6953431466729275,
+        "40": 0.6320513317898921,
+        "60": 0.5091061239909231,
+        "75": 0.45193415837237716
+      },
+      "proxy_mae": 7.239469528198242,
+      "span20to75": 36.18819046020508,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 23.853824615478516,
+        "40": 37.74827575683594,
+        "60": 47.46966552734375,
+        "75": 57.212074279785156
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.71258109620811,
+        "40": 0.63585947455991,
+        "60": 0.560815753163072,
+        "75": 0.49627851457959815
+      },
+      "proxy_mae": 9.105952262878418,
+      "span20to75": 33.35824966430664,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 27.056140899658203,
+        "40": 41.25224304199219,
+        "60": 50.909202575683594,
+        "75": 66.90795135498047
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.6919782085568162,
+        "40": 0.6203390720616873,
+        "60": 0.5212578146943029,
+        "75": 0.44277754127197877
+      },
+      "proxy_mae": 6.372807502746582,
+      "span20to75": 39.851810455322266,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_04694",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 28.601085662841797,
+        "20": 24.478164672851562,
+        "40": 42.02056884765625,
+        "60": 52.56167984008789,
+        "75": 66.2283935546875
+      },
+      "identity": {
+        "same": 0.6940227352871083,
+        "20": 0.7098692741482887,
+        "40": 0.5914102113684948,
+        "60": 0.4895032166504129,
+        "75": 0.42970182043494903
+      },
+      "proxy_mae": 5.6771650314331055,
+      "span20to75": 41.75022888183594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.598968505859375,
+        "40": 30.29769515991211,
+        "60": 48.6363639831543,
+        "75": 55.10712432861328
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.724191393354977,
+        "40": 0.6744351346083569,
+        "60": 0.5237984342790074,
+        "75": 0.4291672578324195
+      },
+      "proxy_mae": 10.389446258544922,
+      "span20to75": 34.508155822753906,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.637996673583984,
+        "40": 29.675018310546875,
+        "60": 44.9890251159668,
+        "75": 59.518653869628906
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7304090265543741,
+        "40": 0.688086190997421,
+        "60": 0.5955029424353043,
+        "75": 0.5286191622804648
+      },
+      "proxy_mae": 10.363824844360352,
+      "span20to75": 38.88065719604492,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 22.216793060302734,
+        "40": 30.172090530395508,
+        "60": 47.210365295410156,
+        "75": 54.38451385498047
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7285089447797077,
+        "40": 0.6899546517207793,
+        "60": 0.5983969535832776,
+        "75": 0.5670864502117934
+      },
+      "proxy_mae": 11.36245584487915,
+      "span20to75": 32.167720794677734,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.883342742919922,
+        "40": 30.892822265625,
+        "60": 42.801025390625,
+        "75": 56.358314514160156
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7272489212945272,
+        "40": 0.6768270831312113,
+        "60": 0.549097578970694,
+        "75": 0.5487181975558191
+      },
+      "proxy_mae": 11.457795143127441,
+      "span20to75": 35.474971771240234,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 21.948307037353516,
+        "40": 29.220033645629883,
+        "60": 44.22975158691406,
+        "75": 54.01694107055664
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7295743765095333,
+        "40": 0.6967797553934099,
+        "60": 0.5875465319352606,
+        "75": 0.5800855002593229
+      },
+      "proxy_mae": 12.370395183563232,
+      "span20to75": 32.068634033203125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_07798",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 23.206806182861328,
+        "20": 20.551624298095703,
+        "40": 30.0371150970459,
+        "60": 45.225032806396484,
+        "75": 60.19574737548828
+      },
+      "identity": {
+        "same": 0.7149739768466257,
+        "20": 0.7330987406534906,
+        "40": 0.6851450185264429,
+        "60": 0.593375651361709,
+        "75": 0.5296111033135813
+      },
+      "proxy_mae": 10.02343225479126,
+      "span20to75": 39.64412307739258,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 24.273136138916016,
+        "40": 41.154930114746094,
+        "60": 55.0228271484375,
+        "75": 64.84525299072266
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7545516734624929,
+        "40": 0.7807734238586854,
+        "60": 0.652829828385574,
+        "75": 0.5668020331582715
+      },
+      "proxy_mae": 5.139996528625488,
+      "span20to75": 40.57211685180664,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 24.342639923095703,
+        "40": 38.45249938964844,
+        "60": 52.17967987060547,
+        "75": 66.9415283203125
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7625799039635905,
+        "40": 0.7835530934980948,
+        "60": 0.7668219957846483,
+        "75": 0.6064049943126943
+      },
+      "proxy_mae": 5.442233085632324,
+      "span20to75": 42.5988883972168,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 28.539409637451172,
+        "40": 40.43417739868164,
+        "60": 54.492008209228516,
+        "75": 63.182334899902344
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7757764634310387,
+        "40": 0.7772605510250206,
+        "60": 0.7520093137015775,
+        "75": 0.6415076468201504
+      },
+      "proxy_mae": 6.574810981750488,
+      "span20to75": 34.64292526245117,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 26.35411834716797,
+        "40": 39.53162384033203,
+        "60": 51.42292022705078,
+        "75": 63.75332260131836
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.777276812900175,
+        "40": 0.7851164941231351,
+        "60": 0.7526259350055858,
+        "75": 0.6733984511449969
+      },
+      "proxy_mae": 6.661562919616699,
+      "span20to75": 37.39920425415039,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 27.50995635986328,
+        "40": 39.032188415527344,
+        "60": 54.53764724731445,
+        "75": 65.3946533203125
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7639140146733949,
+        "40": 0.7834734935926257,
+        "60": 0.7726250699968042,
+        "75": 0.6122925966583252
+      },
+      "proxy_mae": 5.886366844177246,
+      "span20to75": 37.88469696044922,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_02181",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 35.39002990722656,
+        "20": 24.375499725341797,
+        "40": 38.52778625488281,
+        "60": 51.06339645385742,
+        "75": 67.31354522705078
+      },
+      "identity": {
+        "same": 0.7862229782252325,
+        "20": 0.7612895970665576,
+        "40": 0.7830244646604918,
+        "60": 0.7491329531304154,
+        "75": 0.6115559182413911
+      },
+      "proxy_mae": 5.617692947387695,
+      "span20to75": 42.938045501708984,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 15.385066986083984,
+        "40": 41.6633186340332,
+        "60": 59.508487701416016,
+        "75": 72.77134704589844
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5221840596869887,
+        "40": 0.6058632691833173,
+        "60": 0.46354151018878553,
+        "75": 0.33378751126167927
+      },
+      "proxy_mae": 2.2496042251586914,
+      "span20to75": 57.38628005981445,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 18.661148071289062,
+        "40": 34.23707962036133,
+        "60": 52.35798645019531,
+        "75": 70.534423828125
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5266929950651353,
+        "40": 0.5679275086606563,
+        "60": 0.5602407339125504,
+        "75": 0.43108137795917506
+      },
+      "proxy_mae": 4.802340507507324,
+      "span20to75": 51.87327575683594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 27.44647979736328,
+        "40": 43.06555938720703,
+        "60": 61.390480041503906,
+        "75": 75.41795349121094
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5441535746081404,
+        "40": 0.5706065395545441,
+        "60": 0.49674160992577726,
+        "75": 0.3985752361425226
+      },
+      "proxy_mae": 3.080118179321289,
+      "span20to75": 47.971473693847656,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 22.33606719970703,
+        "40": 40.86412811279297,
+        "60": 57.265037536621094,
+        "75": 73.69693756103516
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5238489069532393,
+        "40": 0.581513410428759,
+        "60": 0.5011423646194924,
+        "75": 0.4217228079498603
+      },
+      "proxy_mae": 1.8095550537109375,
+      "span20to75": 51.360870361328125,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 23.258647918701172,
+        "40": 35.608306884765625,
+        "60": 51.2592658996582,
+        "75": 64.31739044189453
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5338997357439248,
+        "40": 0.5769297855830282,
+        "60": 0.5647124220289703,
+        "75": 0.44230887949962205
+      },
+      "proxy_mae": 6.768421173095703,
+      "span20to75": 41.05874252319336,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06832",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.018898010253906,
+        "20": 18.180831909179688,
+        "40": 33.498512268066406,
+        "60": 52.63544464111328,
+        "75": 71.0837173461914
+      },
+      "identity": {
+        "same": 0.5675201375237651,
+        "20": 0.5249779188352165,
+        "40": 0.5655871516009505,
+        "60": 0.5560020715151035,
+        "75": 0.43180085400757573
+      },
+      "proxy_mae": 4.900373458862305,
+      "span20to75": 52.90288543701172,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 12.179573059082031,
+        "40": 42.893184661865234,
+        "60": 57.83015823364258,
+        "75": 68.45748138427734
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.48513990833431914,
+        "40": 0.7533812320504896,
+        "60": 0.5330442481110979,
+        "75": 0.3699057620145388
+      },
+      "proxy_mae": 4.85649299621582,
+      "span20to75": 56.27790832519531,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 16.763164520263672,
+        "40": 43.0179328918457,
+        "60": 53.88988494873047,
+        "75": 70.59293365478516
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.5930224233168105,
+        "40": 0.7626070974960296,
+        "60": 0.7022878536884285,
+        "75": 0.4962092189456013
+      },
+      "proxy_mae": 4.192987442016602,
+      "span20to75": 53.829769134521484,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 23.892581939697266,
+        "40": 44.543243408203125,
+        "60": 56.61043930053711,
+        "75": 66.4971694946289
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.6743739117670975,
+        "40": 0.7633649909003197,
+        "60": 0.6872347583912077,
+        "75": 0.5602372743248836
+      },
+      "proxy_mae": 5.082054138183594,
+      "span20to75": 42.60458755493164,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 19.643192291259766,
+        "40": 42.478675842285156,
+        "60": 53.96249771118164,
+        "75": 65.35371398925781
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.6127582438970558,
+        "40": 0.756906843475669,
+        "60": 0.6938363968697376,
+        "75": 0.5345290902701547
+      },
+      "proxy_mae": 4.629817962646484,
+      "span20to75": 45.71052169799805,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 21.73270034790039,
+        "40": 41.741737365722656,
+        "60": 54.61811065673828,
+        "75": 68.92256927490234
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.6474954942719536,
+        "40": 0.7738075197503068,
+        "60": 0.6810095020848155,
+        "75": 0.5288737116452007
+      },
+      "proxy_mae": 3.7334394454956055,
+      "span20to75": 47.18986892700195,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_40476",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 48.30054473876953,
+        "20": 15.99005126953125,
+        "40": 42.77793502807617,
+        "60": 53.870670318603516,
+        "75": 71.38145446777344
+      },
+      "identity": {
+        "same": 0.7511225002658501,
+        "20": 0.5766312370684379,
+        "40": 0.760138684108626,
+        "60": 0.702551791913874,
+        "75": 0.4923364244845221
+      },
+      "proxy_mae": 4.133939743041992,
+      "span20to75": 55.39140319824219,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 29.407546997070312,
+        "40": 47.34053039550781,
+        "60": 58.93952178955078,
+        "75": 67.8877944946289
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7452900481833868,
+        "40": 0.7604740139329733,
+        "60": 0.6324406967101895,
+        "75": 0.5533711842678328
+      },
+      "proxy_mae": 6.230190277099609,
+      "span20to75": 38.480247497558594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 22.09771728515625,
+        "40": 33.50502014160156,
+        "60": 45.80763244628906,
+        "75": 60.07308578491211
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7166816919859493,
+        "40": 0.762607779769578,
+        "60": 0.7684704443873771,
+        "75": 0.6795947839641876
+      },
+      "proxy_mae": 9.427994728088379,
+      "span20to75": 37.97536849975586,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 35.597328186035156,
+        "40": 47.79163360595703,
+        "60": 59.83015060424805,
+        "75": 67.10865020751953
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7691972683336545,
+        "40": 0.7523873001886721,
+        "60": 0.6422352701209786,
+        "75": 0.6144894477052936
+      },
+      "proxy_mae": 7.862540245056152,
+      "span20to75": 31.511322021484375,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 31.574535369873047,
+        "40": 47.07561111450195,
+        "60": 57.56844711303711,
+        "75": 67.3778305053711
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7529040590770246,
+        "40": 0.757657401963266,
+        "60": 0.6479689062612208,
+        "75": 0.6056534632672919
+      },
+      "proxy_mae": 7.175967216491699,
+      "span20to75": 35.80329513549805,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 25.968795776367188,
+        "40": 33.676658630371094,
+        "60": 45.18597412109375,
+        "75": 55.412498474121094
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7320555813810046,
+        "40": 0.767059813860429,
+        "60": 0.7679956794425613,
+        "75": 0.7026305846009051
+      },
+      "proxy_mae": 11.673416137695312,
+      "span20to75": 29.443702697753906,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_14179",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 42.27012634277344,
+        "20": 21.79376220703125,
+        "40": 33.50885009765625,
+        "60": 45.70579528808594,
+        "75": 58.85370635986328
+      },
+      "identity": {
+        "same": 0.7602743200432973,
+        "20": 0.7067015509174477,
+        "40": 0.7595015846353426,
+        "60": 0.7673823204045549,
+        "75": 0.68363022322457
+      },
+      "proxy_mae": 9.681352615356445,
+      "span20to75": 37.05994415283203,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 8.144805908203125,
+        "40": 26.214988708496094,
+        "60": 53.715553283691406,
+        "75": 69.26689910888672
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.5929516819446936,
+        "40": 0.7076405060926798,
+        "60": 0.750324614749525,
+        "75": 0.6450527971387288
+      },
+      "proxy_mae": 9.414438247680664,
+      "span20to75": 61.122093200683594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 14.123336791992188,
+        "40": 29.640981674194336,
+        "60": 49.69911193847656,
+        "75": 66.43738555908203
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.6812408316595568,
+        "40": 0.7222538012229693,
+        "60": 0.7509416681037308,
+        "75": 0.7146620329760618
+      },
+      "proxy_mae": 8.77479600906372,
+      "span20to75": 52.314048767089844,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 16.61199951171875,
+        "40": 29.875656127929688,
+        "60": 51.41138458251953,
+        "75": 62.59354782104492
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.7022186351131622,
+        "40": 0.7282142478008934,
+        "60": 0.7541698794978073,
+        "75": 0.7407934615147604
+      },
+      "proxy_mae": 8.626852989196777,
+      "span20to75": 45.98154830932617,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 13.900226593017578,
+        "40": 28.770767211914062,
+        "60": 50.210140228271484,
+        "75": 62.753475189208984
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.6704762483440663,
+        "40": 0.7145751376464347,
+        "60": 0.757255956796443,
+        "75": 0.7330937740696811
+      },
+      "proxy_mae": 9.841347694396973,
+      "span20to75": 48.853248596191406,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 18.668304443359375,
+        "40": 29.01458168029785,
+        "60": 49.546913146972656,
+        "75": 63.35390853881836
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.70780855918961,
+        "40": 0.7257434837544614,
+        "60": 0.746835558573486,
+        "75": 0.7415443272449491
+      },
+      "proxy_mae": 8.60407304763794,
+      "span20to75": 44.685604095458984,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_28002",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 47.00675582885742,
+        "20": 14.089462280273438,
+        "40": 29.50678253173828,
+        "60": 50.04174041748047,
+        "75": 66.43610382080078
+      },
+      "identity": {
+        "same": 0.7513036790946563,
+        "20": 0.682705143571145,
+        "40": 0.7190532152813169,
+        "60": 0.7494753940356803,
+        "75": 0.7207793848314981
+      },
+      "proxy_mae": 8.731477737426758,
+      "span20to75": 52.346641540527344,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 19.269969940185547,
+        "40": 32.81096649169922,
+        "60": 53.9294548034668,
+        "75": 64.79725646972656
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4849694861989664,
+        "40": 0.6435559981565993,
+        "60": 0.49250708594492504,
+        "75": 0.3422314246168713
+      },
+      "proxy_mae": 6.048088073730469,
+      "span20to75": 45.527286529541016,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 19.514888763427734,
+        "40": 28.534442901611328,
+        "60": 43.872314453125,
+        "75": 61.73536682128906
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4705989298516699,
+        "40": 0.5772509948262851,
+        "60": 0.6554201561523596,
+        "75": 0.5408774115477788
+      },
+      "proxy_mae": 10.335746765136719,
+      "span20to75": 42.22047805786133,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 24.48007583618164,
+        "40": 33.511512756347656,
+        "60": 55.930057525634766,
+        "75": 64.27032470703125
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.5561619664414857,
+        "40": 0.6226615272554591,
+        "60": 0.6341750529281118,
+        "75": 0.43767525403609575
+      },
+      "proxy_mae": 6.442045211791992,
+      "span20to75": 39.79024887084961,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 19.786758422851562,
+        "40": 31.679670333862305,
+        "60": 49.577919006347656,
+        "75": 60.30913162231445
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4817290099314548,
+        "40": 0.644244250974408,
+        "60": 0.5509412746808027,
+        "75": 0.4916707393480294
+      },
+      "proxy_mae": 8.411630153656006,
+      "span20to75": 40.52237319946289,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 22.803543090820312,
+        "40": 28.739471435546875,
+        "60": 43.191429138183594,
+        "75": 56.40751647949219
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.5441084666084848,
+        "40": 0.6167842810952058,
+        "60": 0.6532988507409756,
+        "75": 0.6013383416692469
+      },
+      "proxy_mae": 12.366281509399414,
+      "span20to75": 33.603973388671875,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_01974",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 40.90508270263672,
+        "20": 18.456111907958984,
+        "40": 28.412723541259766,
+        "60": 43.733642578125,
+        "75": 62.466468811035156
+      },
+      "identity": {
+        "same": 0.6536196056859185,
+        "20": 0.4560884988687378,
+        "40": 0.5752580635506344,
+        "60": 0.6568023207330766,
+        "75": 0.5147177654296307
+      },
+      "proxy_mae": 10.482763290405273,
+      "span20to75": 44.01035690307617,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 6.514011383056641,
+        "40": 17.92367172241211,
+        "60": 70.61494445800781,
+        "75": 85.25018310546875
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.347839414688908,
+        "40": 0.4852793413440894,
+        "60": 0.6583011457254335,
+        "75": 0.6001712001509072
+      },
+      "proxy_mae": 14.106861114501953,
+      "span20to75": 78.73617172241211,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 10.371772766113281,
+        "40": 36.90161895751953,
+        "60": 61.25316619873047,
+        "75": 74.24305725097656
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.455641672379997,
+        "40": 0.5637914064535361,
+        "60": 0.6362022245155082,
+        "75": 0.6510182673177705
+      },
+      "proxy_mae": 3.6841793060302734,
+      "span20to75": 63.87128448486328,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 22.653358459472656,
+        "40": 50.742916107177734,
+        "60": 72.66387939453125,
+        "75": 81.49441528320312
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.5506603592162835,
+        "40": 0.6050631112748619,
+        "60": 0.6549069729041415,
+        "75": 0.5914262016540381
+      },
+      "proxy_mae": 8.138642311096191,
+      "span20to75": 58.84105682373047,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 13.865554809570312,
+        "40": 50.92223358154297,
+        "60": 71.80433654785156,
+        "75": 77.70346069335938
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.5014333612608558,
+        "40": 0.597203237434698,
+        "60": 0.6547921631605867,
+        "75": 0.6061781304079146
+      },
+      "proxy_mae": 7.891119003295898,
+      "span20to75": 63.83790588378906,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 18.74274444580078,
+        "40": 45.89747619628906,
+        "60": 61.716590881347656,
+        "75": 74.29447174072266
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.5097798571497587,
+        "40": 0.5915785972271841,
+        "60": 0.6403603339584997,
+        "75": 0.6487587981867116
+      },
+      "proxy_mae": 2.3942127227783203,
+      "span20to75": 55.551727294921875,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_06532",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 74.44060516357422,
+        "20": 11.2325439453125,
+        "40": 38.90057373046875,
+        "60": 61.26662826538086,
+        "75": 74.25862121582031
+      },
+      "identity": {
+        "same": 0.6472752976234262,
+        "20": 0.46786118171545044,
+        "40": 0.572368818985248,
+        "60": 0.6382076684681264,
+        "75": 0.651325576693728
+      },
+      "proxy_mae": 2.968722343444824,
+      "span20to75": 63.02607727050781,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "old_layer",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 11.846603393554688,
+        "40": 42.08050537109375,
+        "60": 63.75261306762695,
+        "75": 79.67044830322266
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.3095895392765452,
+        "40": 0.4062238006161357,
+        "60": 0.5746823046754926,
+        "75": 0.5672953423056306
+      },
+      "proxy_mae": 4.664240837097168,
+      "span20to75": 67.82384490966797,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "prior_direction",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 26.609661102294922,
+        "40": 35.03468322753906,
+        "60": 48.871028900146484,
+        "75": 66.13885498046875
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.2168641631056562,
+        "40": 0.33857837696355236,
+        "60": 0.4948973805336179,
+        "75": 0.57727273173595
+      },
+      "proxy_mae": 7.891273498535156,
+      "span20to75": 39.52919387817383,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "fair_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 30.74664306640625,
+        "40": 42.64314651489258,
+        "60": 65.68988037109375,
+        "75": 79.66004943847656
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.2847067363362243,
+        "40": 0.4169431187701037,
+        "60": 0.5831597193689445,
+        "75": 0.6051573739095211
+      },
+      "proxy_mae": 5.934929847717285,
+      "span20to75": 48.91340637207031,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "fair_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 31.803667068481445,
+        "40": 43.253631591796875,
+        "60": 64.93202209472656,
+        "75": 79.56790161132812
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.29435408259404905,
+        "40": 0.43435612445643457,
+        "60": 0.5816723185742354,
+        "75": 0.6147044589542328
+      },
+      "proxy_mae": 6.139305591583252,
+      "span20to75": 47.76423454284668,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "ldl_anchor_fair",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 34.40576934814453,
+        "40": 43.40142822265625,
+        "60": 53.21123504638672,
+        "75": 67.26879119873047
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.3242150386782267,
+        "40": 0.4252629827590829,
+        "60": 0.5292300536313006,
+        "75": 0.5758621363811138
+      },
+      "proxy_mae": 8.081792831420898,
+      "span20to75": 32.86302185058594,
+      "missing_faces": 0
+    },
+    {
+      "name": "ffhq_08951",
+      "route": "ldl_anchor_ldl",
+      "split": "controller_validation",
+      "ages": {
+        "same": 67.94489288330078,
+        "20": 25.926116943359375,
+        "40": 34.43988037109375,
+        "60": 49.2707405090332,
+        "75": 66.4649429321289
+      },
+      "identity": {
+        "same": 0.5770860810507494,
+        "20": 0.21360830798735125,
+        "40": 0.33376459481978915,
+        "60": 0.5011050050862971,
+        "75": 0.5779987769669541
+      },
+      "proxy_mae": 7.687638282775879,
+      "span20to75": 40.53882598876953,
+      "missing_faces": 0
+    }
+  ],
+  "prior_anchor_shift": {
+    "summary": {
+      "known_development": {
+        "n": 9,
+        "mean_change": 6.708689371744792,
+        "mean_absolute_change": 7.856051127115886,
+        "direction_flips_by_target": {
+          "20": 0,
+          "40": 0,
+          "60": 3,
+          "75": 2
+        }
+      },
+      "controller_validation": {
+        "n": 10,
+        "mean_change": 7.499837112426758,
+        "mean_absolute_change": 7.975201034545899,
+        "direction_flips_by_target": {
+          "20": 0,
+          "40": 1,
+          "60": 0,
+          "75": 2
+        }
+      }
+    },
+    "rows": [
+      {
+        "name": "ffhq_61580",
+        "split": "known_development",
+        "fair_anchor": 49.44384002685547,
+        "ldl_anchor": 60.503196716308594,
+        "change": 11.059356689453125,
+        "direction_flips": [
+          60
+        ]
+      },
+      {
+        "name": "ffhq_67140",
+        "split": "known_development",
+        "fair_anchor": 63.341922760009766,
+        "ldl_anchor": 78.1614990234375,
+        "change": 14.819576263427734,
+        "direction_flips": [
+          75
+        ]
+      },
+      {
+        "name": "ffhq_60764",
+        "split": "known_development",
+        "fair_anchor": 56.836181640625,
+        "ldl_anchor": 73.37838745117188,
+        "change": 16.542205810546875,
+        "direction_flips": [
+          60
+        ]
+      },
+      {
+        "name": "ffhq_68335",
+        "split": "known_development",
+        "fair_anchor": 56.92975616455078,
+        "ldl_anchor": 76.679931640625,
+        "change": 19.75017547607422,
+        "direction_flips": [
+          60,
+          75
+        ]
+      },
+      {
+        "name": "ffhq_64376",
+        "split": "known_development",
+        "fair_anchor": 25.35781478881836,
+        "ldl_anchor": 24.944072723388672,
+        "change": -0.4137420654296875,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_64919",
+        "split": "known_development",
+        "fair_anchor": 50.91838455200195,
+        "ldl_anchor": 46.16899871826172,
+        "change": -4.749385833740234,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_61908",
+        "split": "known_development",
+        "fair_anchor": 33.795989990234375,
+        "ldl_anchor": 35.590702056884766,
+        "change": 1.7947120666503906,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_62644",
+        "split": "known_development",
+        "fair_anchor": 24.68850326538086,
+        "ldl_anchor": 25.223873138427734,
+        "change": 0.535369873046875,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_65817",
+        "split": "known_development",
+        "fair_anchor": 32.75947952270508,
+        "ldl_anchor": 33.799415588378906,
+        "change": 1.0399360656738281,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_04694",
+        "split": "controller_validation",
+        "fair_anchor": 26.970428466796875,
+        "ldl_anchor": 24.593608856201172,
+        "change": -2.376819610595703,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_07798",
+        "split": "controller_validation",
+        "fair_anchor": 25.597797393798828,
+        "ldl_anchor": 27.36300277709961,
+        "change": 1.7652053833007812,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_02181",
+        "split": "controller_validation",
+        "fair_anchor": 33.1452522277832,
+        "ldl_anchor": 35.615867614746094,
+        "change": 2.4706153869628906,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_06832",
+        "split": "controller_validation",
+        "fair_anchor": 45.58225631713867,
+        "ldl_anchor": 54.4697151184082,
+        "change": 8.887458801269531,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_40476",
+        "split": "controller_validation",
+        "fair_anchor": 45.60655212402344,
+        "ldl_anchor": 48.074954986572266,
+        "change": 2.468402862548828,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_14179",
+        "split": "controller_validation",
+        "fair_anchor": 31.109973907470703,
+        "ldl_anchor": 53.094093322753906,
+        "change": 21.984119415283203,
+        "direction_flips": [
+          40
+        ]
+      },
+      {
+        "name": "ffhq_28002",
+        "split": "controller_validation",
+        "fair_anchor": 53.9754638671875,
+        "ldl_anchor": 55.71776580810547,
+        "change": 1.7423019409179688,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_01974",
+        "split": "controller_validation",
+        "fair_anchor": 46.7256965637207,
+        "ldl_anchor": 57.24884796142578,
+        "change": 10.523151397705078,
+        "direction_flips": []
+      },
+      {
+        "name": "ffhq_06532",
+        "split": "controller_validation",
+        "fair_anchor": 63.15533447265625,
+        "ldl_anchor": 76.27498626708984,
+        "change": 13.119651794433594,
+        "direction_flips": [
+          75
+        ]
+      },
+      {
+        "name": "ffhq_08951",
+        "split": "controller_validation",
+        "fair_anchor": 62.87822723388672,
+        "ldl_anchor": 77.29251098632812,
+        "change": 14.414283752441406,
+        "direction_flips": [
+          75
+        ]
+      }
+    ],
+    "note": "Estimated source ages. A sign flip explains changed edit direction, but does not show either anchor is ground truth. Not used to change the fixed training settings."
+  },
+  "prior_model_disagreement": {
+    "rows": [
+      {
+        "route": "old_layer",
+        "target": 20,
+        "n": 10,
+        "continuous_head_mean": 21.349189710617065,
+        "independent_mean": 17.071620178222656,
+        "mean_disagreement": 4.277569532394409
+      },
+      {
+        "route": "old_layer",
+        "target": 40,
+        "n": 10,
+        "continuous_head_mean": 43.18299298286438,
+        "independent_mean": 36.083274841308594,
+        "mean_disagreement": 7.099718141555786
+      },
+      {
+        "route": "old_layer",
+        "target": 60,
+        "n": 10,
+        "continuous_head_mean": 63.13746452331543,
+        "independent_mean": 57.2706974029541,
+        "mean_disagreement": 5.866767120361328
+      },
+      {
+        "route": "old_layer",
+        "target": 75,
+        "n": 10,
+        "continuous_head_mean": 71.59750823974609,
+        "independent_mean": 68.48425941467285,
+        "mean_disagreement": 3.113248825073242
+      },
+      {
+        "route": "ldl_direction",
+        "target": 20,
+        "n": 10,
+        "continuous_head_mean": 24.827607583999633,
+        "independent_mean": 19.76825714111328,
+        "mean_disagreement": 5.059350442886353
+      },
+      {
+        "route": "ldl_direction",
+        "target": 40,
+        "n": 10,
+        "continuous_head_mean": 39.55266094207764,
+        "independent_mean": 35.05271549224854,
+        "mean_disagreement": 4.499945449829101
+      },
+      {
+        "route": "ldl_direction",
+        "target": 60,
+        "n": 10,
+        "continuous_head_mean": 57.70267524719238,
+        "independent_mean": 50.516780090332034,
+        "mean_disagreement": 7.185895156860352
+      },
+      {
+        "route": "ldl_direction",
+        "target": 75,
+        "n": 10,
+        "continuous_head_mean": 72.78961982727051,
+        "independent_mean": 66.37899055480958,
+        "mean_disagreement": 6.4106292724609375
+      }
+    ],
+    "note": "Model disagreement, neither model is chronological truth. Diagnostic only; not used to change current training settings."
+  },
+  "repeat_diagnostics": {
+    "weights": {
+      "all_exact": false,
+      "parameter_maximum_differences": {
+        "basis": 0.012097656726837158,
+        "control.knots": 0.0,
+        "control.body.0.weight": 0.016163209453225136,
+        "control.body.0.bias": 0.008680532686412334,
+        "control.body.2.weight": 0.015562664717435837,
+        "control.body.2.bias": 0.006514173001050949,
+        "control.out.weight": 0.03484596684575081,
+        "control.out.bias": 0.003224104642868042,
+        "condition.0.weight": 0.028928479179739952,
+        "condition.0.bias": 0.014583554118871689,
+        "condition.2.weight": 0.02161281742155552,
+        "condition.2.bias": 0.011299919337034225
+      }
+    },
+    "compared_outputs": 113,
+    "mean_absolute_age_delta": 0.31702721857391625,
+    "maximum_absolute_age_delta": 2.087432861328125,
+    "mean_identity_delta": -0.0017492085561012852,
+    "note": "Repeated initialization/seed/data, but new generic-support loss implementation differs in operation layout/order. Exact bitwise training reproduction failed; numerical origin not isolated operator by operator. This is not an independent seed confirmation.",
+    "rows": [
+      {
+        "name": "ffhq_61580",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.025432586669921875,
+        "identity_delta": -0.0016932601964481098
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": 0.10920333862304688,
+        "identity_delta": -0.00539663045102734
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": -0.11658477783203125,
+        "identity_delta": -0.004573844148319295
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": 0.196868896484375,
+        "identity_delta": -0.0016683838146223096
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": -0.01607513427734375,
+        "identity_delta": 0.00017467200417220496
+      },
+      {
+        "name": "ffhq_61580",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -0.4189567565917969,
+        "identity_delta": 0.00434393280591816
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.08702468872070312,
+        "identity_delta": 0.0045623964462698785
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -0.06085205078125,
+        "identity_delta": -9.726680619559502e-05
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": -0.3338661193847656,
+        "identity_delta": -0.002276242427300179
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": -1.3521041870117188,
+        "identity_delta": -0.001002298623423048
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": -0.114471435546875,
+        "identity_delta": -0.0008719060366827458
+      },
+      {
+        "name": "ffhq_67140",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -0.01262664794921875,
+        "identity_delta": 4.393597755558698e-05
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.7046165466308594,
+        "identity_delta": 0.007194386909475603
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -2.087432861328125,
+        "identity_delta": -0.008763648412451641
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": -1.0286808013916016,
+        "identity_delta": -0.0035453666815679075
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": -0.521697998046875,
+        "identity_delta": 0.003809789351684967
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": -0.12967300415039062,
+        "identity_delta": -0.004079888105263496
+      },
+      {
+        "name": "ffhq_60764",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": 0.021209716796875,
+        "identity_delta": -0.0013557631757517008
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.6804008483886719,
+        "identity_delta": -0.0032512211227977428
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -0.352752685546875,
+        "identity_delta": 0.0003072730611252128
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": -0.7583999633789062,
+        "identity_delta": -0.0008239384748823797
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": -0.3141441345214844,
+        "identity_delta": -0.009389484936014547
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": -0.2952156066894531,
+        "identity_delta": -0.005219196316873509
+      },
+      {
+        "name": "ffhq_68335",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -0.056934356689453125,
+        "identity_delta": -0.0007035058677994366
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.16654205322265625,
+        "identity_delta": -0.0010776782817463193
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -0.012905120849609375,
+        "identity_delta": -0.0013774778296524737
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": 0.2961578369140625,
+        "identity_delta": -0.0007295857622937607
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": 0.07090377807617188,
+        "identity_delta": -0.008884121073606921
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": -0.004486083984375,
+        "identity_delta": -0.003731373163967433
+      },
+      {
+        "name": "ffhq_64376",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": 0.08898162841796875,
+        "identity_delta": 0.007184135790616497
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.2534980773925781,
+        "identity_delta": -0.005041302377438939
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -0.31963348388671875,
+        "identity_delta": -0.005028558306571673
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": -0.07134628295898438,
+        "identity_delta": -0.0014586008670839368
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": -0.39467620849609375,
+        "identity_delta": 0.003318517742606719
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": -0.1155548095703125,
+        "identity_delta": -0.0025924517613507003
+      },
+      {
+        "name": "ffhq_64919",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -0.0335540771484375,
+        "identity_delta": -0.006342610229464807
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.10415267944335938,
+        "identity_delta": 0.0005096058659821434
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -0.029186248779296875,
+        "identity_delta": -0.0008058589344184242
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": 0.3762397766113281,
+        "identity_delta": 0.0006620912199920559
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": 0.3347816467285156,
+        "identity_delta": -0.01615547773910231
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": 0.2699089050292969,
+        "identity_delta": -0.0023188815253385453
+      },
+      {
+        "name": "ffhq_61908",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -0.1906585693359375,
+        "identity_delta": 0.0033918388339956307
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.1070709228515625,
+        "identity_delta": -0.0002457781459124231
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": 0.06963348388671875,
+        "identity_delta": -0.0005781354061108468
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": -0.13567352294921875,
+        "identity_delta": 0.002078551173951615
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": -0.7281112670898438,
+        "identity_delta": -0.004282833465471536
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": 0.4889259338378906,
+        "identity_delta": -0.00807395307057912
+      },
+      {
+        "name": "ffhq_62644",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -1.3111495971679688,
+        "identity_delta": -0.002527693076005255
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "same",
+        "split": "known_development",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "20",
+        "split": "known_development",
+        "age_delta": -0.4378814697265625,
+        "identity_delta": -0.0004487142962404933
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "30",
+        "split": "known_development",
+        "age_delta": -0.11090850830078125,
+        "identity_delta": -0.000922945336727099
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "40",
+        "split": "known_development",
+        "age_delta": 0.17831802368164062,
+        "identity_delta": -0.006362153985995378
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "50",
+        "split": "known_development",
+        "age_delta": 0.3939056396484375,
+        "identity_delta": -0.0018711298778812946
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "60",
+        "split": "known_development",
+        "age_delta": 0.3231620788574219,
+        "identity_delta": -0.0025964917892151718
+      },
+      {
+        "name": "ffhq_65817",
+        "condition": "75",
+        "split": "known_development",
+        "age_delta": -0.4675865173339844,
+        "identity_delta": -0.004771733857414473
+      },
+      {
+        "name": "ffhq_04694",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_04694",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.08208084106445312,
+        "identity_delta": -0.0004823352745710885
+      },
+      {
+        "name": "ffhq_04694",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": 0.4926910400390625,
+        "identity_delta": -0.01028155005610476
+      },
+      {
+        "name": "ffhq_04694",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": 0.3137092590332031,
+        "identity_delta": -0.0015369172027987488
+      },
+      {
+        "name": "ffhq_04694",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": -1.346221923828125,
+        "identity_delta": -0.007685214103200277
+      },
+      {
+        "name": "ffhq_07798",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_07798",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.08637237548828125,
+        "identity_delta": 0.002689714099116447
+      },
+      {
+        "name": "ffhq_07798",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": 0.36209678649902344,
+        "identity_delta": -0.0029411724709780263
+      },
+      {
+        "name": "ffhq_07798",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": 0.2360076904296875,
+        "identity_delta": -0.0021272910735953277
+      },
+      {
+        "name": "ffhq_07798",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.677093505859375,
+        "identity_delta": 0.0009919410331165057
+      },
+      {
+        "name": "ffhq_02181",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_02181",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": 0.03285980224609375,
+        "identity_delta": -0.0012903068970329112
+      },
+      {
+        "name": "ffhq_02181",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": 0.075286865234375,
+        "identity_delta": -0.0005286288376029624
+      },
+      {
+        "name": "ffhq_02181",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": -1.1162834167480469,
+        "identity_delta": -0.017689042654232878
+      },
+      {
+        "name": "ffhq_02181",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.37201690673828125,
+        "identity_delta": 0.00515092392869676
+      },
+      {
+        "name": "ffhq_06832",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_06832",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.480316162109375,
+        "identity_delta": -0.0017150762299188438
+      },
+      {
+        "name": "ffhq_06832",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": -0.7385673522949219,
+        "identity_delta": -0.002340357059705811
+      },
+      {
+        "name": "ffhq_06832",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": 0.27745819091796875,
+        "identity_delta": -0.004238662397446857
+      },
+      {
+        "name": "ffhq_06832",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.5492935180664062,
+        "identity_delta": 0.000719476048400669
+      },
+      {
+        "name": "ffhq_40476",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_40476",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.7731132507324219,
+        "identity_delta": -0.016391186248372658
+      },
+      {
+        "name": "ffhq_40476",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": -0.23999786376953125,
+        "identity_delta": -0.0024684133874036673
+      },
+      {
+        "name": "ffhq_40476",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": -0.019214630126953125,
+        "identity_delta": 0.0002639382254454592
+      },
+      {
+        "name": "ffhq_40476",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.7885208129882812,
+        "identity_delta": -0.003872794461079243
+      },
+      {
+        "name": "ffhq_14179",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_14179",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.303955078125,
+        "identity_delta": -0.009980141068501647
+      },
+      {
+        "name": "ffhq_14179",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": 0.0038299560546875,
+        "identity_delta": -0.00310619513423549
+      },
+      {
+        "name": "ffhq_14179",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": -0.101837158203125,
+        "identity_delta": -0.001088123982822209
+      },
+      {
+        "name": "ffhq_14179",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": -1.2193794250488281,
+        "identity_delta": 0.004035439260382412
+      },
+      {
+        "name": "ffhq_28002",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_28002",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.03387451171875,
+        "identity_delta": 0.0014643119115881342
+      },
+      {
+        "name": "ffhq_28002",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": -0.1341991424560547,
+        "identity_delta": -0.0032005859416524007
+      },
+      {
+        "name": "ffhq_28002",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": 0.34262847900390625,
+        "identity_delta": -0.0014662740680504438
+      },
+      {
+        "name": "ffhq_28002",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": -0.00128173828125,
+        "identity_delta": 0.0061173518554362705
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -1.05877685546875,
+        "identity_delta": -0.014510430982932088
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": -0.1217193603515625,
+        "identity_delta": -0.0019929312756507
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": -0.138671875,
+        "identity_delta": 0.001382164580717049
+      },
+      {
+        "name": "ffhq_01974",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.7311019897460938,
+        "identity_delta": -0.02615964611814814
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": 0.8607711791992188,
+        "identity_delta": 0.01221950933545346
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": 1.9989547729492188,
+        "identity_delta": 0.008577412531711959
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": 0.013462066650390625,
+        "identity_delta": 0.0020054439526181467
+      },
+      {
+        "name": "ffhq_06532",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.01556396484375,
+        "identity_delta": 0.00030730937595757624
+      },
+      {
+        "name": "ffhq_08951",
+        "condition": "same",
+        "split": "controller_validation",
+        "age_delta": 0.0,
+        "identity_delta": 0.0
+      },
+      {
+        "name": "ffhq_08951",
+        "condition": "20",
+        "split": "controller_validation",
+        "age_delta": -0.6835441589355469,
+        "identity_delta": -0.003255855118304951
+      },
+      {
+        "name": "ffhq_08951",
+        "condition": "40",
+        "split": "controller_validation",
+        "age_delta": -0.5948028564453125,
+        "identity_delta": -0.004813782143763212
+      },
+      {
+        "name": "ffhq_08951",
+        "condition": "60",
+        "split": "controller_validation",
+        "age_delta": 0.39971160888671875,
+        "identity_delta": 0.006207624552679147
+      },
+      {
+        "name": "ffhq_08951",
+        "condition": "75",
+        "split": "controller_validation",
+        "age_delta": 0.32608795166015625,
+        "identity_delta": 0.0007260452310041687
+      }
+    ]
+  },
+  "checkpoints": {
+    "fair_anchor_fair.pt": {
+      "bytes": 603906,
+      "sha256": "cf70ff720f38606cef6fe26503f8f9bbc1b79d153cb300863acd2826abb75610",
+      "distribution": "local research only; not released or promoted"
+    },
+    "fair_anchor_ldl.pt": {
+      "bytes": 603826,
+      "sha256": "ab0890b5aa55948a3fa90bee7a349f67c12bff65e54bbfbd58fbf668d925acd9",
+      "distribution": "local research only; not released or promoted"
+    },
+    "ldl_anchor_fair.pt": {
+      "bytes": 603826,
+      "sha256": "c51a047ec448e6c730ee425ffbcf677c1b898f274e58cea672cf9608b33abce4",
+      "distribution": "local research only; not released or promoted"
+    },
+    "ldl_anchor_ldl.pt": {
+      "bytes": 603810,
+      "sha256": "ac3294bd19b38c76b2c1be80f05741d52ea804a34105e9fa9f1755a980b1d9a5",
+      "distribution": "local research only; not released or promoted"
+    }
+  },
+  "source_sha256": {
+    "integration/quality/e4e_anchor_ablation.py": "4fbcc10fce6a0faf6f313a1ca98d7d2dcfd4df3c1c636741c76bbc0d437f409b",
+    "integration/quality/run_e4e_anchor_ablation.sh": "222e5a4dfd4b3dc111146f4836a38fff8c3f31e27fc9fa5aa72f308def36279f",
+    "integration/quality/summarize_e4e_anchor_ablation.py": "4388d238b80bfcf85ef29d6a1c64f891c3739208914ea452772faef6a7b8d905",
+    "integration/quality/summarize_e4e_supervision.py": "35326d6e8fa0e0cb2986c51cb8edf860d7e2ac6df6e174f0328da49e083ddc17",
+    "integration/quality/assess_e4e_controller.py": "f7899cd25b7102f615fb9590f30eaecc0ddbf620e062b7af97f49add9b904196",
+    "integration/quality/e4e_controller_study.py": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25",
+    "integration/e4e_conditional_editor.py": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf",
+    "integration/e4e_age_controller.py": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b"
+  },
+  "assessment_code": {
+    "path": "integration/quality/assess_e4e_controller.py",
+    "sha256": "f7899cd25b7102f615fb9590f30eaecc0ddbf620e062b7af97f49add9b904196",
+    "follow": true,
+    "reused_cache_sha256": "2de14d0ecefd126b3ef39527aacd69cecca3f2b330751079b4f06262b39439dd",
+    "sface_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
+  },
+  "verification": {
+    "pngs_sha256_decoded_native1024": 678,
+    "missing_faces": 0,
+    "same_anchor_count": 114,
+    "same_anchor_all_exact": true,
+    "baseline_parity_count": 226,
+    "baseline_all_pixels_exact": true,
+    "preflight": [
+      {
+        "route": "old_layer",
+        "baseline_maximum": 0.0,
+        "baseline_mean": 0.0
+      },
+      {
+        "route": "prior_direction",
+        "baseline_maximum": 0.0,
+        "baseline_mean": 0.0
+      },
+      {
+        "anchor": "fair",
+        "paired_output_exact": true,
+        "zero_anchor_exact": true
+      },
+      {
+        "anchor": "ldl",
+        "paired_output_exact": true,
+        "zero_anchor_exact": true
+      }
+    ],
+    "backward": {
+      "fair_anchor_fair": {
+        "finite": true,
+        "gradient_abs_sum": 88.1826508268714,
+        "frozen_gradients": false
+      },
+      "fair_anchor_ldl": {
+        "finite": true,
+        "gradient_abs_sum": 199.40240775048733,
+        "frozen_gradients": false
+      },
+      "ldl_anchor_fair": {
+        "finite": true,
+        "gradient_abs_sum": 182.80119919776917,
+        "frozen_gradients": false
+      },
+      "ldl_anchor_ldl": {
+        "finite": true,
+        "gradient_abs_sum": 262.24391010403633,
+        "frozen_gradients": false
+      }
+    },
+    "frozen": {
+      "before": "31c8e39169f3e34d2ea4dc11a8a76a6d11f277278602dac6336579b3a48c52f1",
+      "after": "31c8e39169f3e34d2ea4dc11a8a76a6d11f277278602dac6336579b3a48c52f1",
+      "equal": true
+    },
+    "runtime_source_current_equals_executed": {
+      "integration/quality/e4e_anchor_ablation.py": true,
+      "integration/quality/run_e4e_anchor_ablation.sh": true,
+      "integration/quality/e4e_controller_study.py": true,
+      "integration/e4e_conditional_editor.py": true,
+      "integration/e4e_age_controller.py": true
+    }
+  },
+  "timings": {
+    "worker_seconds": 1141.3070277124643,
+    "peak_torch_allocated_bytes": 5965768704,
+    "warm_decode_mean_seconds": {
+      "old_layer": 0.03768547584788989,
+      "prior_direction": 0.038604007423978993,
+      "fair_anchor_fair": 0.03853744716770881,
+      "fair_anchor_ldl": 0.03850184700789705,
+      "ldl_anchor_fair": 0.038503483465287536,
+      "ldl_anchor_ldl": 0.03853249178985051
+    },
+    "note": "Worker includes checks/loading/inversion cache/four training arms/generation/saving; excludes CPU assessment, queue and prior CPU preparation. Warm decode excludes preprocessing, inversion, PNG and network; no live API timing."
+  },
+  "local_artifact_sha256": {
+    "experiment.json": "1adb58de4825a36d96cef8e85d868ac5fc6b3dfc8d58880a3a5961ba514454c6",
+    "evaluation/report.json": "2b3fc2d6b401905a16d181b39b041e97cb7cf020b46f3645a26784ea9884e238",
+    "assessment.json": "68c812afb34d4bb26f6abee1c31710a3ee2a6f259107742f50a44c2fd0f20e7c",
+    "numeric-screen.json": "01e56ef39b3e1b8ca30bde6146598068d62f466ab502c65c0acbfeb33a2881c7",
+    "factorial-summary.json": "bb8a321baae17f3e24ace34ab067a95961d5d52edcf22896821a74dfa2e3d239",
+    "repeat-diagnostics.json": "d08972624c35d5e3d096fb84db5440fad4f42c4275aa5b463119713a6411077d",
+    "decision.json": "bc5857b426d96cca4c691d96719ff8b1c023fd41e0a8bcab9cd9e49ff49cf353",
+    "worker.log": "2d75869b4d753579e0065e5ac65ba5348989adba9a074d929e1ab4ad717dd2d2",
+    "assessment.log": "38eb0df91ebe6480be63368e189b7f3b2504da1ecbc90fb681549470e635379e"
+  },
+  "decision": {
+    "date": "2026-11-29",
+    "run": "e4e-anchor-ablation-20261129-063129",
+    "promoted": false,
+    "production_changed": false,
+    "new_recommended_gallery": false,
+    "native_visual_pass": false,
+    "reason": "Core adult-stage and original-attribute failures persist in preregistered diagnostic cases; native review rejects promotion independently of the later numerical screen.",
+    "visual_review": {
+      "portraits": 5,
+      "routes_per_portrait": 6,
+      "scope": "Selected diagnostic trajectories plus native75 face crops for64376, not exhaustive19-person human scores.",
+      "reviews": [
+        {
+          "name": "ffhq_67140",
+          "finding": "All four arms still fail credible20/40 adult progression; combinations of juvenile structure and light/gray hair remain."
+        },
+        {
+          "name": "ffhq_60764",
+          "finding": "Fair-anchor routes retain more adult structure at20 than LDL/LDL, but40 can retain old hair/age cues; neither anchor universally resolves stages."
+        },
+        {
+          "name": "ffhq_64376",
+          "finding": "Visible aging remains, but native75 skin crops show regular fine wrinkles and smoothing; no established texture improvement."
+        },
+        {
+          "name": "ffhq_65817",
+          "finding": "Glasses disappear at60 in all four arms; fair-anchor/LDL can show glasses again at75, indicating attribute inconsistency across targets."
+        },
+        {
+          "name": "ffhq_06532",
+          "finding": "20 remains childlike in all arms. Fair-anchor routes can introduce glasses at75; LDL-anchor routes avoid these glasses in this case but do not solve adult progression."
+        }
+      ],
+      "uses_restoration_or_blending": false
+    },
+    "repeat_control_note": "Initial loss/output matched, later training weights differ from previous implementation; final metric differences are reported, with no bitwise training-reproduction claim.",
+    "reserve_images_opened": 0,
+    "checkpoints_local_only": [
+      "fair_anchor_fair.pt",
+      "fair_anchor_ldl.pt",
+      "ldl_anchor_fair.pt",
+      "ldl_anchor_ldl.pt"
+    ],
+    "numeric_pass_by_route": {
+      "prior_direction": false,
+      "fair_anchor_fair": false,
+      "fair_anchor_ldl": false,
+      "ldl_anchor_fair": false,
+      "ldl_anchor_ldl": false
+    },
+    "next": "Keep old anchor and old age supervision fixed as reference; separately test front-layer conditional structural-edit capacity. No blind extension of the same controller, no target/gate changes."
+  },
+  "limitations": [
+    "AAF publisher labels are not verified chronological ages, and low-resolution/age-label domain shifts remain.",
+    "41 reserve images remain unopened. AAF-vs-reserve cross-dataset identity exclusion cannot be verified from existing metadata; no future identity-blind claim without audit.",
+    "Source W+ inversion, fixed generator prior, sparse attribute channels and a frozen feature extractor can remain limiting.",
+    "Positive layer coefficients do not guarantee age monotonicity after an additional conditional direction.",
+    "Four arms identify anchor and supervision-package effects conditional on this small editor, fixed features and training schedule; not all possible age models.",
+    "SFace participates in source exclusion but not training losses; MiVOLO is used only after generation.",
+    "Ten evaluation portraits previously called controller validation have now been repeatedly inspected; treat them as reused development/regression evidence, not fresh confirmation.",
+    "Both anchors and supervisors are estimates, not chronological ground truth. Supervisor factor includes head, binning and target sigma7 versus3.",
+    "All evaluation people are reused development/regression evidence. No fresh blind confirmation, no population-wide or multi-seed conclusion.",
+    "Identity improvements at fixed requested targets can partly reflect weaker attained aging. Fair/fair retains89.52% of60to75 response and81.42% of20to75 span versus old baseline.",
+    "Same seed does not give bitwise cross-implementation training reproduction here. Repeat-control output age delta mean absolute0.317, maximum2.087 including same-anchor requests; small cross-run changes are not established gains.",
+    "No raw images, AAF photos, private portraits, face embeddings or W+ codes in public evidence. New checkpoints remain local; no production change."
+  ]
+}
