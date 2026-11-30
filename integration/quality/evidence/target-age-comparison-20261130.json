@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-30",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "experiment_commit": "ebc31ea436e1816ffcf0c2ff04f0341341c10992",
+  "user_requested_comparison": true,
+  "route": "/age-target-comparison/",
+  "cases": 19,
+  "model_output_configs": 339,
+  "source_photos": 19,
+  "experiment_source_reports": [
+    {
+      "run": "e4e-p0-adapter-20261130-014754",
+      "report_sha256": "e615662bb4a3d3a4cb2aa7dfee5d8c3270556712438e70b796962fb2aa7e228c",
+      "assessment_sha256": "e8e3a87887ba13854131df025c417c4457e45a457f52211f7ac59e160e315b2f"
+    },
+    {
+      "run": "e4e-p0-hybrid-20261130-014825",
+      "report_sha256": "06f1b00466b0280d9ada776fc9dcf14ee287aa6d81c3ea5b40a8018d155884fe",
+      "assessment_sha256": "f371b8222beee2f7bdc57aebca9df9a949a5b74da8e2a376606f37903044c921"
+    }
+  ],
+  "verified_native_assets": 358,
+  "publication_sha256": "488f850edb9568faab80574a8431fbdb693dc59b500773719306fecd84d0c1a5",
+  "template_sha256": "d368575080cc8831ed45fcbe3fcb5d51bfb6a01406545955a2dfcfada1a2bbbe",
+  "page_sha256": "7848e2037ffa57cc45bae2420f8c303dedc5a7a702f33ca221eb386b309db1b9",
+  "browser": {
+    "url": "http://127.0.0.1:65512/age-target-comparison/",
+    "status": 200,
+    "cases": 19,
+    "model_output_configs": 339,
+    "all_cases_switch": true,
+    "all_target_conditions": true,
+    "three_routes_simultaneous": true,
+    "reference": true,
+    "raw_default": true,
+    "native_download": [
+      1024,
+      1024
+    ],
+    "native_download_sha256_exact": true,
+    "playback": true,
+    "hide_scores": true,
+    "montage": [
+      6144,
+      3352
+    ],
+    "montage_native_tile_exact": true,
+    "credits": true,
+    "mobile_width": 390,
+    "no_document_overflow": true,
+    "url_state": true,
+    "errors": [],
+    "bad_responses": [],
+    "new_gpu_tasks": 0
+  },
+  "new_inference": false,
+  "new_gpu_tasks": 0,
+  "live_default_changed": false,
+  "model_semantics_changed": false,
+  "promoted": false,
+  "native_assets": "Exact saved1024PNG;512PNGpreviews only for display. Per-photo attribution and license links retained.",
+  "limitations": [
+    "Repeated development/regression sources,not blind or generalization testing.",
+    "All requested target conditions are shown; validation cases have no30/50outputs.",
+    "Requested age and diagnostic apparent-age estimate are distinct.",
+    "No new source photos,face embeddings,W+or checkpoints in the public commit. Gallery requires existing local experiment artifacts."
+  ]
+}

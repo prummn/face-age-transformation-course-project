@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>指定年龄 · 三方案对照</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+<style>
+:root{--bg:#f5f4ef;--ink:#263d35;--muted:#68756f;--line:#d5ded7;--accent:#286349;--paper:#fffefa;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Segoe UI",sans-serif}main{max-width:1800px;margin:auto;padding:24px 28px 50px}a{color:var(--accent);text-underline-offset:3px}nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}h1{font-size:clamp(26px,3vw,38px);line-height:1.3;margin:15px 0 8px;letter-spacing:-.03em}h2{font-size:21px;margin:0}p{margin:7px 0}.intro,.muted{color:var(--muted);font-size:13px}.intro{max-width:1060px}.toolbar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;padding:14px;margin:20px 0;background:#e8eee7;border:1px solid var(--line);border-radius:12px}label{font-size:12px;display:grid;gap:5px}select,button{font:inherit;color:var(--ink);border:1px solid #b8c8bc;border-radius:7px;background:var(--paper);padding:8px 11px}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #72a48b;outline-offset:3px}.people{display:flex;gap:6px;max-width:100%}#subject{min-width:265px;max-width:100%}.toolbar .right{margin-left:auto}.overview{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px}.source-card{align-self:start;background:var(--paper);padding:10px;border:1px solid var(--line);border-radius:9px}.source-card img{width:100%;display:block}.source-card figcaption{font-size:12px;padding-top:8px}.source-card a{font-size:11px}.matrix-wrap{min-width:0;overflow:auto;padding-bottom:8px}#matrix{display:grid;grid-template-columns:125px repeat(var(--count),minmax(0,1fr));gap:8px;min-width:700px}.column-title{text-align:center;font-size:13px;padding:6px 0;font-weight:650}.row-title{font-size:14px;padding:12px 4px 0;font-weight:650}.row-title small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:5px}.tile{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper);min-width:0}.tile.selected{outline:2px solid var(--accent);outline-offset:-2px}.image-button{display:block;width:100%;padding:0;border:0;border-radius:0;background:#e4e9e3}.image-button img{display:block;width:100%;aspect-ratio:1;object-fit:contain}.tile figcaption{padding:6px 8px;font-size:11px;color:var(--muted)}.tile a{display:block;margin-top:3px}.scores-off .estimate{display:none}section.detail{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}.detail-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.detail-heading label{display:flex;align-items:center;gap:8px}.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.detail-grid figure{margin:0;min-width:0}.detail-grid img{width:100%;display:block;aspect-ratio:1;object-fit:contain;cursor:zoom-in}.detail-grid figcaption{padding:8px 0;font-size:13px}.detail-grid .estimate{display:block;font-size:12px;color:var(--muted)}#status{font-size:13px;min-height:1.6em;color:var(--accent);margin-top:10px}.credit{margin-top:22px;padding-top:15px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}dialog{width:min(1120px,96vw);max-height:96vh;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#142b23bb}dialog header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}dialog img{display:block;max-width:100%;max-height:76vh;margin:auto;width:auto;height:auto}.dialog-actions{text-align:center;margin-top:12px}figure{margin:0}@media(max-width:1000px){.overview{grid-template-columns:130px minmax(0,1fr);gap:12px}#matrix{grid-template-columns:105px repeat(var(--count),minmax(0,1fr));min-width:760px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .right{margin-left:0}}@media(max-width:600px){main{padding:18px 14px 35px}.overview{display:block}.source-card{max-width:190px;margin-bottom:14px}.toolbar{padding:12px}.toolbar .person{width:100%}.people{width:100%}#subject{min-width:0;width:100%}.toolbar .right{width:100%}.toolbar .right button{width:100%}.detail-grid{gap:10px}.matrix-wrap{border:1px solid var(--line);border-radius:8px;padding:6px;max-width:100%}.detail-heading{gap:9px}dialog{padding:10px}}
+.scores-off .estimate{display:none}
+</style>
+<main>
+<nav><a href="/age-e4e-timeline/">之前的强度版轨迹</a><a href="/">时空镜首页</a></nav>
+<h1>指定年龄，三种方案放在一起看</h1>
+<p class="intro">原照相同，每个目标独立生成。依次比较上一轮控龄基线、新增低秩控龄、SAM 差值混合；包含本轮全部19人。之前的强度版轨迹可从上方单独打开。</p>
+<p class="intro"><strong>列标题是请求年龄，下面的参考估龄是独立模型对输出的判断。</strong>当前展示原始模型输出，未做保色或修复。两项研究尚未替换实时镜子；本页看已有结果，无需连接生成服务。</p>
+<div class="toolbar">
+<label class="person">选择人物<div class="people"><button id="prev-person" aria-label="上一位人物">‹</button><select id="subject" aria-label="选择人物"></select><button id="next-person" aria-label="下一位人物">›</button></div></label>
+<label>参考估龄<select id="scores"><option value="on">显示参考估龄</option><option value="off">隐藏，先看外观</option></select></label>
+<div class="right"><button id="export">下载当前人物高清对照</button></div>
+</div>
+<div class="overview">
+<figure class="source-card"><button id="source-button" class="image-button" aria-label="查看原照1024"><img id="source-image" alt="原照"></button><figcaption><strong>原照</strong><div class="estimate" id="source-age"></div><a id="source-download" download>下载原照1024</a></figcaption></figure>
+<div class="matrix-wrap"><div id="matrix" aria-label="三个方案全部年龄对照"></div></div>
+</div>
+<p class="muted">点击任意图片查看原生1024。小屏可左右滑动对照表；下方可以按同一目标放大对比。部分人物只生成了20／40／60／75岁，没有补造30／50岁的结果。</p>
+<section class="detail">
+<div class="detail-heading"><h2>同一目标细看</h2><label>请求年龄<select id="target" aria-label="细看目标年龄"></select></label><button id="play">播放年龄变化</button></div>
+<div id="detail-grid" class="detail-grid"></div>
+<p class="muted">参考估龄不等于照片真实年龄，也不保证生成结果达到该年龄。1024下载保留模型原始像素。</p>
+</section>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="credit"><div id="credit"></div><p>原照来自已有FFHQ／FFHQ-Aging开发与回归集，含裁剪和模型年龄编辑，保留逐图署名及原许可。19人已反复用于研究，不是新盲测集。</p></div>
+</main>
+<dialog id="native-dialog"><header><strong id="native-title"></strong><button id="close-dialog">关闭</button></header><img id="native-image" alt="原生1024图"><div class="dialog-actions"><a id="native-download" download>下载原始1024 PNG</a></div></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),query=new URLSearchParams(location.search);
+let person=Math.max(0,data.cases.findIndex(c=>c.name===query.get('person'))),condition=query.get('target')||'40',timer=null;
+const current=()=>data.cases[person],age=v=>v==null?'未检出':`${v.toFixed(1)} 岁`,title=c=>c==='same'?'同龄重建':`${c} 岁`;
+for(const [i,c] of data.cases.entries())$('subject').add(new Option(`${String(i+1).padStart(2,'0')} · 人像 ${c.name.replace('ffhq_','')}`,c.name));
+if(query.get('scores')==='off')$('scores').value='off';
+function saveURL(){const u=new URL(location.href);u.searchParams.set('person',current().name);u.searchParams.set('target',condition);u.searchParams.set('scores',$('scores').value);history.replaceState(null,'',u);}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$('play').textContent='播放年龄变化';}
+function native(asset,label){stop();$('native-title').textContent=label;$('native-image').src=asset.native;$('native-download').href=asset.native;$('native-download').download=`${current().name}_${label}.png`;$('native-dialog').showModal();}
+function imgButton(asset,label){const b=document.createElement('button');b.className='image-button';b.setAttribute('aria-label',`${label}，查看原生1024`);const im=new Image();im.src=asset.preview;im.alt=label;im.decoding='async';b.append(im);b.onclick=()=>native(asset,label);return b;}
+function download(asset,label){const a=document.createElement('a');a.href=asset.native;a.download=`${current().name}_${label}.png`;a.textContent='下载1024';return a;}
+function selectTarget(value){condition=value;$('target').value=value;detail();for(const tile of $('matrix').querySelectorAll('.tile'))tile.classList.toggle('selected',tile.dataset.condition===condition);saveURL();}
+function detail(){const g=$('detail-grid');g.replaceChildren();const entries=[{asset:current().source,label:'原照'},...data.routes.map(r=>({asset:current().outputs[r.id][condition],label:`${r.label} · ${title(condition)}`}))];
+for(const {asset,label} of entries){const f=document.createElement('figure');f.append(imgButton(asset,label));const cap=document.createElement('figcaption');cap.append(document.createTextNode(label));const score=document.createElement('span');score.className='estimate';score.textContent=`参考估龄 ${age(asset.age)}`;cap.append(score,download(asset,label));f.append(cap);g.append(f);}}
+function render(){stop();const c=current();$('status').textContent='';$('subject').value=c.name;document.body.classList.toggle('scores-off',$('scores').value==='off');$('source-image').src=c.source.preview;$('source-age').textContent=`参考估龄 ${age(c.source.age)}`;$('source-download').href=c.source.native;$('source-download').download=`${c.name}_reference.png`;
+$('target').replaceChildren();for(const v of c.conditions)$('target').add(new Option(title(v),v));if(!c.conditions.includes(condition))condition='40';
+const matrix=$('matrix');matrix.replaceChildren();matrix.style.setProperty('--count',c.conditions.length);matrix.append(document.createElement('div'));
+for(const v of c.conditions){const e=document.createElement('div');e.className='column-title';e.textContent=title(v);matrix.append(e);}
+for(const route of data.routes){const name=document.createElement('div');name.className='row-title';name.textContent=route.label;const small=document.createElement('small');small.textContent=route.detail;name.append(small);matrix.append(name);
+for(const v of c.conditions){const asset=c.outputs[route.id][v],f=document.createElement('figure');f.className='tile';f.dataset.condition=v;f.append(imgButton(asset,`${route.label} · ${title(v)}`));const cap=document.createElement('figcaption'),score=document.createElement('span');score.className='estimate';score.textContent=`参考估龄 ${age(asset.age)}`;cap.append(score,download(asset,`${route.id}_${v}`));f.append(cap);matrix.append(f);}}
+$('credit').replaceChildren();const cr=c.credit;for(const [label,url] of [[cr.author,cr.photo_url],[cr.license,cr.license_url]]){if(!label||!url)continue;const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';$('credit').append(a,document.createTextNode(' · '));}$('credit').append(document.createTextNode(`人像 ${c.name.replace('ffhq_','')}`));selectTarget(condition);}
+function move(step){person=(person+step+data.cases.length)%data.cases.length;render();}
+$('subject').onchange=()=>{person=data.cases.findIndex(c=>c.name===$('subject').value);render();};$('prev-person').onclick=()=>move(-1);$('next-person').onclick=()=>move(1);$('scores').onchange=()=>{document.body.classList.toggle('scores-off',$('scores').value==='off');saveURL();};$('source-button').onclick=()=>native(current().source,'原照');$('target').onchange=()=>{stop();selectTarget($('target').value);};
+$('play').onclick=()=>{if(timer!==null){stop();return;}const advance=()=>{const values=current().conditions.filter(v=>v!=='same');selectTarget(values[(values.indexOf(condition)+1)%values.length]);};advance();timer=setInterval(advance,1500);$('play').textContent='暂停播放';};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+$('close-dialog').onclick=()=>$('native-dialog').close();$('native-dialog').onclick=e=>{if(e.target===$('native-dialog'))$('native-dialog').close();};
+async function load(src){const im=new Image();im.src=src;await im.decode();return im;}
+$('export').onclick=async()=>{stop();const c=current(),button=$('export');button.disabled=true;$('status').textContent='正在制作高清对照…';
+try{const columns=['reference',...c.conditions],width=columns.length*1024,height=3*1096+64,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.fillStyle='#f5f4ef';ctx.fillRect(0,0,width,height);ctx.fillStyle='#263d35';ctx.font='28px sans-serif';ctx.fillText(`${c.name} · 指定年龄三方案对照 · 参考估龄不等于真实年龄`,18,42);
+for(const [row,route] of data.routes.entries()){const list=[c.source,...c.conditions.map(v=>c.outputs[route.id][v])];const images=await Promise.all(list.map(o=>load(o.native)));for(const [col,img] of images.entries()){const x=col*1024,y=64+row*1096;ctx.drawImage(img,x,y);ctx.fillStyle='#263d35';ctx.font='26px sans-serif';ctx.fillText(`${route.label} · ${col===0?'原照':title(c.conditions[col-1])}`,x+18,y+1058);ctx.font='20px sans-serif';ctx.fillText(`参考估龄 ${age(list[col].age)}`,x+18,y+1085);}}
+const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG导出失败');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${c.name}_target_age_comparison.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent=`已下载高清对照 ${width}×${height} PNG，每格保留原始1024像素。`;
+}catch(e){$('status').textContent=`下载未完成：${e.message}。可以分别下载各图1024 PNG。`;}finally{button.disabled=false;}};
+render();
+</script>
+</html>
