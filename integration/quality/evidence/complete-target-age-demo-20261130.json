@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "source_base_commit": "98fa97b6d88f58cc77c4eb1388398c1d9b5147a5",
+  "run": "e4e-demo-complete-20261130-023759",
+  "targets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    60,
+    75
+  ],
+  "cases": 19,
+  "conditions_per_route": 10,
+  "routes": [
+    "controller",
+    "lowrank_adapter",
+    "hybrid_gate"
+  ],
+  "total_output_configs": 570,
+  "new_outputs": 231,
+  "reused_outputs": 339,
+  "new_training": false,
+  "checkpoints_changed": false,
+  "generator_changed": false,
+  "live_default_changed": false,
+  "promoted": false,
+  "checkpoint_artifacts": [
+    {
+      "file": "front_layer16.pt",
+      "sha256": "907d2446e5f9a54f84686236de61578e7438f48b78dcf23546d8efb2820f73d4"
+    },
+    {
+      "file": "lowrank_adapter.pt",
+      "sha256": "044dd1b2dff0513d4c16cc539cb86b840b5955a617db64e7033e9156e95913ab"
+    },
+    {
+      "file": "hybrid_gate.pt",
+      "sha256": "fbe3686da4dd7543c6708a3213eaeb04a4ee5c4bfb5360f321588af74e2b60f0"
+    }
+  ],
+  "source_snapshots": [
+    {
+      "name": "complete_target_age_demo.py",
+      "sha256": "a55c221a0b9c5d73c4b87281602c047ddd05921d527fb2725f1ef9629ea8f264"
+    },
+    {
+      "name": "e4e_age_controller.py",
+      "sha256": "516a5b8e18ef86103a86c14a88088bb7da9d6ae981e12ab81944b25b6593b55b"
+    },
+    {
+      "name": "e4e_conditional_editor.py",
+      "sha256": "9e588160151f3a2ad5f5af5a799f33f946f65a0a76bc23f34227621b1d6a48cf"
+    },
+    {
+      "name": "e4e_controller_study.py",
+      "sha256": "af98695cbeb322e39482675d7f32b33d83deda591f6d40c5b058bcf4891add25"
+    },
+    {
+      "name": "e4e_front_editor.py",
+      "sha256": "6fe555b2de8e60cde420c11313da85f12b13942894f9c78e4eb7f6a06bb98d47"
+    },
+    {
+      "name": "e4e_target_adapters.py",
+      "sha256": "a35396903949104998e3f6ee8a74541f8bb8a4ce17e9648cbe4492267465c62e"
+    },
+    {
+      "name": "run_complete_target_age_demo.sh",
+      "sha256": "5903c874d951ab68cfac3306b96c4b9ba1df5bb949449a20b7e4358f7b6023f0"
+    }
+  ],
+  "job": {
+    "checked_at": "2026-11-30T02:42:11.699072+00:00",
+    "job_id": "j-1796006367-145733",
+    "phase": "Succeeded",
+    "message": "RJob succeeded"
+  },
+  "resource_release": {
+    "checked_at": "2026-11-30T02:42:12.938931+00:00",
+    "own_active_face_age_jobs": 0,
+    "active_names": [],
+    "gpu_limit": 1,
+    "pool": "fdj_gpu_taskpool"
+  },
+  "device": {
+    "gpu": "NVIDIA H200",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4",
+    "device_count": 1
+  },
+  "worker_seconds": 65.74238134734333,
+  "main_peak_memory_bytes": 2835954176,
+  "memory_note": "Mainprocess only; sequentialSAMcache subprocess shares the same single GPU allocation.",
+  "sam_cache": {
+    "sources": 19,
+    "targets": [
+      5,
+      10,
+      15,
+      20,
+      30,
+      40,
+      50,
+      60,
+      75
+    ],
+    "seconds": 3.516162943094969,
+    "before": "e81f3a06dbeb41a4459860065445a000f62bb7f5c05b397edd780394c1989b0f",
+    "after": "e81f3a06dbeb41a4459860065445a000f62bb7f5c05b397edd780394c1989b0f",
+    "equal": true
+  },
+  "generator_compatibility": {
+    "tensors": 171,
+    "all_exact": true
+  },
+  "verification": {
+    "pngs_verified": 570,
+    "all_old_png_sha256_exact": true,
+    "old_report_artifacts_unchanged": true,
+    "same_reconstruction_checks": 19,
+    "old_route_parity_checks": 18,
+    "old_route_maximum_pixel_difference": 0.0,
+    "frozen": {
+      "before": "e5bce2841958601f5f5bbff6e59c10e789495382ef27afd7235187f040e110c7",
+      "after": "e5bce2841958601f5f5bbff6e59c10e789495382ef27afd7235187f040e110c7",
+      "equal": true
+    },
+    "source_snapshots_match_committed_files": true
+  },
+  "independent_diagnostics": {
+    "controller": {
+      "child_extension": {
+        "outputs": 57,
+        "valid": 57,
+        "independent_age_mae": 11.931393606620922,
+        "source_cosine": 0.6002022832546465
+      },
+      "added_adult_conditions": {
+        "outputs": 20,
+        "valid": 20,
+        "independent_age_mae": 4.501157951354981,
+        "source_cosine": 0.6493984458003317
+      },
+      "child_mean_apparent_age": {
+        "5": 20.265136919523542,
+        "10": 21.81846688923083,
+        "15": 23.4776419589394
+      }
+    },
+    "lowrank_adapter": {
+      "child_extension": {
+        "outputs": 57,
+        "valid": 57,
+        "independent_age_mae": 10.119251987390351,
+        "source_cosine": 0.5915954265480111
+      },
+      "added_adult_conditions": {
+        "outputs": 20,
+        "valid": 20,
+        "independent_age_mae": 4.165615844726562,
+        "source_cosine": 0.6425180455232726
+      },
+      "child_mean_apparent_age": {
+        "5": 18.454607110274466,
+        "10": 19.700278231972142,
+        "15": 21.428861316881683
+      }
+    },
+    "hybrid_gate": {
+      "child_extension": {
+        "outputs": 57,
+        "valid": 57,
+        "independent_age_mae": 6.522623898690207,
+        "source_cosine": 0.5918414023416388
+      },
+      "added_adult_conditions": {
+        "outputs": 20,
+        "valid": 20,
+        "independent_age_mae": 4.488761138916016,
+        "source_cosine": 0.6502020841200923
+      },
+      "child_mean_apparent_age": {
+        "5": 12.79714644582648,
+        "10": 15.98273367630808,
+        "15": 18.367738824141654
+      }
+    }
+  },
+  "age_model_sha256": "2db5e05be33b3f120518a86f29a4a65eb0a01c2967219b8787a7dead9b796951",
+  "age_model_source": "https://huggingface.co/Sam-Apostel/mivolo-v2-age-onnx/tree/8eb4cd8f5dd4bd28df2c9a43b24bc54d6d139d36",
+  "publication": {
+    "url": "/age-target-comparison/",
+    "archive": "/age-target-comparison-adult/",
+    "page_sha256": "7f49448f8977c9a6a106e5e94d032668693d71a0d3cba29e3605ae9fb30530ff",
+    "template_sha256": "9eb7dd768a8882f09f94e03fb3c35ac0d4cc1727d6e6d49e31f108959c0d8a11",
+    "publication_sha256": "4a372aa5226190a04db63fe6f18d8440b220744306b349773e52cba66b0854f6",
+    "verified_assets": 589,
+    "atomic_route_swap": true
+  },
+  "browser": {
+    "url": "http://127.0.0.1:65512/age-target-comparison/",
+    "status": 200,
+    "cases": 19,
+    "model_output_configs": 570,
+    "uniform_conditions": true,
+    "child_targets": [
+      "5",
+      "10",
+      "15"
+    ],
+    "all_cases_switch": true,
+    "all_target_conditions": true,
+    "three_routes_simultaneous": true,
+    "reference": true,
+    "raw_default": true,
+    "native_download": [
+      1024,
+      1024
+    ],
+    "native_download_sha256_exact": true,
+    "child_native_download_exact": true,
+    "playback": true,
+    "hide_scores": true,
+    "montage": [
+      11264,
+      3352
+    ],
+    "montage_native_tile_exact": true,
+    "credits": true,
+    "mobile_width": 390,
+    "no_document_overflow": true,
+    "url_state": true,
+    "errors": [],
+    "bad_responses": [],
+    "new_gpu_tasks": 0
+  },
+  "native_review": {
+    "reviewed_cases": [
+      "ffhq_64376",
+      "ffhq_67140",
+      "ffhq_06532",
+      "ffhq_60764"
+    ],
+    "exhaustive": false,
+    "findings": [
+      "67140 and60764 show visibly younger faces at child targets,especially theSAMmixture; this is not exact childhood recovery.",
+      "64376 remains visually too adult at5/10;06532 child/teen conditions remain close.",
+      "All adult old outputs are retained exactly. No best-case filtering or source-pixel restoration."
+    ]
+  },
+  "limitations": [
+    "Children are out-of-training-range targets for the adult adapters. Large score errors remain; not reliable chronological-age control or true childhood reconstruction.",
+    "No new children input photos or age-specific training. Same19 repeatedly used research cases;41reserve images remain unopened.",
+    "570 refers to configurations,not distinct subjects. Aggregate across child and adult targets is not comparable to previous adult-only acceptance.",
+    "Native manual review is limited; independent estimates are proxies,not age truth or teacher acceptance.",
+    "Raw photos,embeddings,W+and checkpoints stay outside public Git. Gallery is served on loopback through existing SSH forwarding."
+  ]
+}
