@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-01",
+  "base_commit": "0f5e0c99b0a5241c570e7adcd0c2bd6c9883d361",
+  "merged_commit": "53879dfdbbef38433c154f288474ffb2c4a22418",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "validation": "Frontend regression with recorded API/PNG fixtures; no new real inference or physical-camera/hand accuracy claim.",
+  "new_gpu_jobs": 0,
+  "backend_and_weights_changed": false,
+  "unchanged_files": [
+    "integration/backend.py",
+    "integration/e4e_live.py",
+    "原型/age-api.js",
+    "integration/quality/target_age_comparison.html"
+  ],
+  "source_sha256": {
+    "原型/人脸年龄变换原型_v5.html": "b6d20cdbe36df48f5b075af2deecbc2388f187cabebef5cf50088f370e25a69b",
+    "原型/age-mirror.js": "393561691cf52bed447ad5cd091ec33df675590bd2f0952400c1f104f3ac1dbe",
+    "原型/age-mirror.css": "aa9629e190ef06654b7453636fb782e49052976f4f8354f3c88033abd8fd3035",
+    "integration/tests/verify_mirror_gestures.py": "6bedde596a0b22e95a5121dc2c3b7126a5654ae52bb950497299619eac08c93e"
+  },
+  "browser_report_sha256": "74b6994cf6c90d5b05ff92ba0fc61926553342edb141db2588cc9d9c7986d2b3",
+  "reports": [
+    {
+      "control": "strength",
+      "grid_cells": 9,
+      "empty_cells": 1,
+      "native_download_pixels_exact": true,
+      "grid_export": [
+        900,
+        1124
+      ],
+      "gestures": {
+        "younger": [
+          "none",
+          "none",
+          "swipeYounger"
+        ],
+        "older": [
+          "none",
+          "none",
+          "swipeOlder"
+        ],
+        "cooldown": "none",
+        "jitter": [
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "phone": [
+          "none",
+          "none",
+          "none"
+        ],
+        "closed": [
+          "none",
+          "none",
+          "none"
+        ],
+        "index": 2,
+        "next": 3
+      },
+      "pause_respected": true,
+      "custom_targets_preserved": true,
+      "clear_releases_stream_and_session": true,
+      "late_camera_released": true,
+      "lost_face_camera_only_5s": true,
+      "disconnected_no_filter_fallback": true,
+      "errors": [],
+      "viewports": [
+        {
+          "width": 1600,
+          "height": 900,
+          "overflow": false,
+          "all_controls_hit": true
+        },
+        {
+          "width": 1080,
+          "height": 1920,
+          "overflow": false,
+          "all_controls_hit": true
+        },
+        {
+          "width": 720,
+          "height": 2560,
+          "overflow": false,
+          "all_controls_hit": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "overflow": false,
+          "all_controls_hit": true
+        }
+      ]
+    },
+    {
+      "control": "target_age",
+      "grid_cells": 9,
+      "empty_cells": 0,
+      "native_download_pixels_exact": true,
+      "grid_export": [
+        900,
+        1124
+      ],
+      "gestures": {
+        "younger": [
+          "none",
+          "none",
+          "swipeYounger"
+        ],
+        "older": [
+          "none",
+          "none",
+          "swipeOlder"
+        ],
+        "cooldown": "none",
+        "jitter": [
+          "none",
+          "none",
+          "none",
+          "none"
+        ],
+        "phone": [
+          "none",
+          "none",
+          "none"
+        ],
+        "closed": [
+          "none",
+          "none",
+          "none"
+        ],
+        "index": 4,
+        "next": 5
+      },
+      "pause_respected": true,
+      "custom_targets_preserved": true,
+      "clear_releases_stream_and_session": true,
+      "late_camera_released": true,
+      "lost_face_camera_only_5s": true,
+      "disconnected_no_filter_fallback": true,
+      "errors": [],
+      "viewports": [
+        {
+          "width": 1600,
+          "height": 900,
+          "overflow": false,
+          "all_controls_hit": true
+        },
+        {
+          "width": 1080,
+          "height": 1920,
+          "overflow": false,
+          "all_controls_hit": true
+        },
+        {
+          "width": 720,
+          "height": 2560,
+          "overflow": false,
+          "all_controls_hit": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "overflow": false,
+          "all_controls_hit": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Recorded API and PNG fixture regression, not a new real-model inference test.",
+    "Hand landmark logic is tested with synthetic samples; physical webcam recognition remains a manual check.",
+    "Existing live backend health was 503; no GPU service started. Static570-output research page retained."
+  ]
+}

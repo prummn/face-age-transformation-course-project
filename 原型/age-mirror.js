@@ -21,6 +21,7 @@ function drawLiveMirror(video,face,now){
  g.setTransform(scaleCos,scaleSin,-scaleSin,scaleCos,c.x-scaleCos*a.x+scaleSin*a.y,c.y-scaleSin*a.x-scaleCos*a.y);
  function layer(target,opacity){
   if(target===null||opacity<=0)return;
+  if(!resultImage(target))return; // 原照/别名页没有生成结果，只显示实时画面
   if(!liveLayers.has(target))liveLayers.set(target,pasteBack(resultImage(target),false));
   g.globalAlpha=opacity;g.drawImage(liveLayers.get(target),0,0);
  }
@@ -43,7 +44,7 @@ function renderMirrorFrame(){
  const age=Number.isFinite(S.age)?S.age:null,source=S.ageInfo?.source;
  const reference=age===null?'当前年龄未设置':source==='model'?`参考估龄约 ${age} 岁`:source==='demo'?`演示占位 ${age} 岁`:`当前 ${age} 岁（手动）`;
  $('#mirrorAge').textContent=page.t===null?'此刻':targetLabel(page.t);
- $('#mirrorAgeReference').textContent=reference+(strengthMode()?' · e4e · 强度不是指定年龄':' · 年龄外观模拟');
+ $('#mirrorAgeReference').textContent=reference+(page.alias?' · 当前照片，未生成':strengthMode()?' · e4e · 强度不是指定年龄':' · 年龄外观模拟');
  if(S.source==='camera'&&S.stream){
   if(mirrorFrameIndex!==S.pageIndex){previousTarget=liveTarget;liveTarget=page.t;changedAt=performance.now();}
   mirrorFrameIndex=S.pageIndex;$('#mirrorNext').style.opacity=0;

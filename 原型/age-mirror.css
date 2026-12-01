@@ -61,3 +61,27 @@ body[data-experience="mirror"] .dialog-card{max-height:calc(var(--mirror-height)
 body[data-experience="mirror"]{display:flow-root;min-height:100dvh;box-sizing:border-box}
 body[data-experience="mirror"]:not([data-view="s-mirror"]):not([data-view="s-warp"]):not([data-view="s-grid"]) main{background:var(--paper)}
 @media(max-aspect-ratio:3/4){body[data-experience="mirror"] .app,body[data-experience="mirror"] .dialog{border-radius:0}}
+
+/* Two rows: grid/gesture above compare/save/retake, clear of playback. */
+body[data-experience="mirror"][data-view="s-grid"]{--mirror-footer:220px}
+body[data-experience="mirror"] #s-grid .result-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-experience="mirror"] #s-grid .result-tools button{grid-column:span 2}
+body[data-experience="mirror"] #s-grid .result-tools :is(#bNineGrid,#bGesture){grid-column:span 3}
+body[data-experience="mirror"] #s-grid>.mirror-caption{bottom:156px}
+body[data-experience="mirror"] #s-grid .page-controls{bottom:164px}
+body[data-experience="mirror"] #s-grid .page-heading{bottom:112px}
+@media(min-width:600px) and (max-aspect-ratio:3/4){
+ body[data-experience="mirror"][data-view="s-grid"]{--mirror-footer:336px}
+ body[data-experience="mirror"] #s-grid>.mirror-caption{bottom:242px}
+ body[data-experience="mirror"] #s-grid .page-controls{bottom:258px}
+ body[data-experience="mirror"] #s-grid .page-heading{bottom:178px}
+}
+body[data-experience="mirror"][data-view="s-overview"] #s-overview{display:flex;flex-direction:column;height:100%;min-height:0;animation:none}
+body[data-experience="mirror"] #s-overview h2{font-size:clamp(20px,4cqw,30px);flex-shrink:0}
+body[data-experience="mirror"] #s-overview .overview-grid{height:auto;flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+body[data-experience="mirror"] #s-overview .overview-card{min-height:0;display:flex;flex-direction:column;border-radius:12px}
+body[data-experience="mirror"] #s-overview .overview-card canvas{flex:1;min-height:0;height:0;aspect-ratio:auto;object-fit:contain;background:#e4e4e8}
+body[data-experience="mirror"] #s-overview .overview-card span{flex-shrink:0;height:auto;padding:6px 4px;font-size:clamp(10px,2.2cqw,18px);line-height:1.4}
+body[data-experience="mirror"] #s-overview .overview-card.is-empty{aspect-ratio:auto;align-items:center;justify-content:center}
+body[data-experience="mirror"] #s-overview .actions{flex-shrink:0;flex-wrap:wrap;gap:8px;margin:0}
+body[data-experience="mirror"] #s-overview .actions button{min-width:0;min-height:40px;padding:8px 6px;font-size:clamp(11px,2.4cqw,20px)}
