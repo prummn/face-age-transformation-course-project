@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--url', default='http://127.0.0.1:65512')
     parser.add_argument('--fixture', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--control',choices=['strength','target_age'],default='strength')
     parser.add_argument('--stall-ms', type=int, default=1600)
     parser.add_argument('--hold-seconds', type=float, default=12)
     args = parser.parse_args()
@@ -43,7 +44,7 @@ def main():
         page.add_init_script('''window.__completionViews=[];window.__completionStalled=false;
             const originalFetch=window.fetch;window.fetch=async(...args)=>{
                 const response=await originalFetch(...args);
-                if(String(args[0]).endsWith('/api/transform')&&JSON.parse(args[1]?.body||'{}').target_scale===10&&!window.__completionStalled){
+                if(String(args[0]).endsWith('/api/transform')&&(JSON.parse(args[1]?.body||'{}').target_scale===10||JSON.parse(args[1]?.body||'{}').target_age===75)&&!window.__completionStalled){
                     window.__completionStalled=true;const until=performance.now()+STALL;
                     while(performance.now()<until){}
                 }return response;
@@ -57,7 +58,7 @@ def main():
             lastSeenAgo:performance.now()-F.lastSeen,session:!!AgeMirrorAPI.state.session})'''
         try:
             page.goto(args.url.rstrip('/') + '/' + quote('人脸年龄变换原型_v5.html') +
-                      '?mode=live&experience=mirror&editor=e4e', wait_until='domcontentloaded')
+                      ('?mode=live&experience=mirror&editor='+('e4e_age' if args.control=='target_age' else 'e4e')), wait_until='domcontentloaded')
             page.wait_for_function('AgeMirrorAPI.state.ready', timeout=30000)
             if not page.evaluate('!!S.stream') and page.locator('#bStartCamera').is_visible():
                 page.locator('#bStartCamera').click()
@@ -66,7 +67,7 @@ def main():
                 page.locator('#bContinue').click()
             page.wait_for_function("S.state==='s-grid'&&S.results.size===8&&!S.generating", timeout=120000)
             assert page.evaluate('window.__completionStalled')
-            assert [request['target_scale'] for request in report['requests']] == SCALES
+            assert [request['target_scale' if args.control=='strength' else 'target_age'] for request in report['requests']] == (SCALES if args.control=='strength' else [5,10,20,30,40,50,60,75])
             subject = page.evaluate('S.staticSelected')
             for _ in range(int(args.hold_seconds * 2)):
                 page.wait_for_timeout(500)

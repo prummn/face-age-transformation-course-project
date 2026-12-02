@@ -172,6 +172,24 @@ class APIContractTests(unittest.TestCase):
         self.assertEqual(response.status_code, 410)
         self.assertNotIn("image", response.json())
 
+    def test_e4e_target_age_routes_the_requested_age_and_rejects_strength(self):
+        token = self.prepare().json()["session_id"]
+        original = backend.engine.transform
+        received = []
+        def record_target(item, age, enhanced, assert_active):
+            received.append(age)
+            return original(item, age, enhanced, assert_active)
+        with patch.object(backend, "ENGINE_PROFILE", "e4e_target_age"), patch.object(backend.engine, "transform", record_target):
+            self.assertEqual(self.client.get('/api/health').json()['control']['defaults'], [5,10,20,30,40,50,60,75])
+            for age in [5,20,40,75]:
+                response = self.client.post('/api/transform',json={'session_id':token,'target_age':age})
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(response.json()['meta']['target_age'],age)
+                self.assertEqual(response.json()['meta']['age_control'],'conditional_e4e_lowrank')
+            for invalid in [{'target_scale':5},{'target_age':40,'target_scale':5},{'target_age':40,'enhance':True},{'target_age':20.5}]:
+                self.assertEqual(self.client.post('/api/transform',json=dict(session_id=token,**invalid)).status_code,422)
+        self.assertEqual(received,[5,20,40,75])
+
 
 if __name__ == "__main__":
     unittest.main()

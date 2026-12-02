@@ -201,9 +201,10 @@ function addLog(message){S.log.push(message);$('#taskLog').textContent=S.log.joi
 function defaultTargets(age){return eightTargets(age).targets;}
 const FIXED_LADDER=[10,20,30,40,50,60,70,80];
 // 8 个目标：-30/-20/-15/-10/+10/+15/+20/+30，越界舍弃；不足按 ±35、±40 补；
-// 仍不足则退回固定 8 档，若当前年龄命中某一档，该档直接用当前照片（alias）。
+// 仍不足则补齐固定八个真实生成目标。
 function eightTargets(age){
  if(strengthMode())return{targets:[...adapters().control.defaults],alias:null};
+ const advertised=adapters().control?.defaults;if(Array.isArray(advertised)&&advertised.length===8&&advertised.every(t=>Number.isInteger(t)&&t>=5&&t<=90)&&new Set(advertised).size===8)return{targets:[...advertised],alias:null};
  const inRange=v=>v>=5&&v<=90;
  const picked=new Set([-30,-20,-15,-10,10,15,20,30].map(d=>age+d).filter(inRange));
  for(const d of [-35,35,-40,40]){if(picked.size>=8)break;const v=age+d;if(inRange(v))picked.add(v);}
@@ -850,7 +851,7 @@ function buildOverview(){
  const original=S.pages.find(p=>p.t===null)||null;
  const others=S.pages.filter(p=>p.t!==null).sort((a,b)=>a.age-b.age).slice(0,8);
  const generated=others.filter(p=>!p.alias&&S.results.has(p.t)).length;
- $('#overviewSubtitle').textContent=`${generated} 张变化 · 1 张原照${strengthMode()?' · 编辑强度不等于岁数':''}`;
+ $('#overviewSubtitle').textContent=`${generated} 张变化 · 1 张原照${strengthMode()?' · 编辑强度不等于岁数':' · 按目标年龄生成'}`;
  $('#bOverviewBack').textContent=S.mode==='mirror'?'返回镜子':'返回手记';
  const ring=[0,1,2,5,8,7,6,3],slots=new Array(9).fill(null);
  slots[4]=original;ring.forEach((slot,i)=>{if(others[i])slots[slot]=others[i];});
@@ -897,7 +898,7 @@ async function saveCanvas(out,name,share=false){
  }catch(error){toast('保存失败，请重试；当前结果已保留。');}finally{release(out);}
 }
 function sharePick(){const p=S.pages[S.pageIndex];if(!p)return;const version=resultVersion(p.alias?null:p.t),out=exportLabel(p.image,p.alias?`${targetLabel(p.t)} · 当前照片，未生成`:p.t===null?`此刻 · ${S.age} 岁`:`${targetLabel(p.t)} · 外观预览`,version.fileLabel);return saveCanvas(out,`时空镜_扉页_${p.t===null?'原照':targetLabel(p.t)}_${version.fileLabel}.png`,true);}
-function saveNativeImage(target){if(!adapters().live)return;const version=resultVersion(target),source=target===null?(S.referenceFace||S.face):resultImage(target);if(!source)return;const out=canvas(source.width,source.height);out.getContext('2d').drawImage(source,0,0);return saveCanvas(out,target===null?(S.referenceFace?'时空镜_对齐原照1024_源图重采样.png':'时空镜_对齐原照256_模型输入.png'):`时空镜_${strengthMode()?'e4e':'SAM'}_${version.fileLabel}${out.width}_${targetLabel(target)}_年龄外观模拟.png`);}
+function saveNativeImage(target){if(!adapters().live)return;const version=resultVersion(target),source=target===null?(S.referenceFace||S.face):resultImage(target);if(!source)return;const out=canvas(source.width,source.height);out.getContext('2d').drawImage(source,0,0);return saveCanvas(out,target===null?(S.referenceFace?'时空镜_对齐原照1024_源图重采样.png':'时空镜_对齐原照256_模型输入.png'):`时空镜_${strengthMode()||S.results.get(target)?.ageMeta?.engine==='e4e / StyleGAN2'?'e4e':'SAM'}_${version.fileLabel}${out.width}_${targetLabel(target)}_年龄外观模拟.png`);}
 function saveNative(){const p=S.pages[S.pageIndex];if(p&&!p.alias)return saveNativeImage(p.t);}
 function savePick(){if(!comparisonImages||S.pick===null)return;const out=canvas($('#cmpA').width,$('#cmpA').height),g=out.getContext('2d');g.drawImage($('#cmpA'),0,0);g.drawImage($('#cmpB'),0,0);const labeled=exportLabel(out,`${S.age} 岁 → ${targetLabel(S.pick)} · ${S.view==='paste'?'回贴':'人脸'}对比`);release(out);return saveCanvas(labeled,`时空镜_${S.view}_对比_${S.age}岁至${targetLabel(S.pick)}.png`);}
 function saveOverview(){

@@ -9,10 +9,12 @@ import threading
 import time
 import webbrowser
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import build_opener, ProxyHandler
 from urllib.parse import quote
 
 from gateway import make_server
+
+urlopen = build_opener(ProxyHandler({})).open
 
 REMOTE_DIR = "/data/home/1120231322/scow/face-age-integration-20261110"
 

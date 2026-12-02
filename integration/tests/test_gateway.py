@@ -6,6 +6,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from urllib.request import build_opener, ProxyHandler
+from unittest.mock import patch
+import os
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gateway import make_server
@@ -56,6 +59,12 @@ class GatewayTests(unittest.TestCase):
         raw = json.dumps({"image": "中文测试"}, ensure_ascii=False).encode()
         with urlopen(Request(self.base + "/api/prepare", data=raw)) as response:
             self.assertEqual(response.read(), raw)
+
+    def test_workspace_proxy_does_not_intercept_local_inference(self):
+        direct=build_opener(ProxyHandler({}))
+        with patch.dict(os.environ,{'http_proxy':'http://127.0.0.1:1','HTTP_PROXY':'http://127.0.0.1:1','no_proxy':'','NO_PROXY':''}):
+            with direct.open(self.base+'/api/health',timeout=3) as response:
+                self.assertTrue(json.load(response)['ready'])
 
     def test_upstream_validation_error_is_preserved(self):
         with self.assertRaises(HTTPError) as error:

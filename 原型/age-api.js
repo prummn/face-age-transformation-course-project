@@ -6,9 +6,10 @@
   const state = {ready:false, checking:false, error:'', session:null, serial:0, health:null};
   const pending = new Map();
   const strengthControl = {kind:'strength',min:-10,max:10,defaults:[-10,-5,-2.5,0,2.5,5,7.5,10]};
-  const requestedE4E = new URLSearchParams(location.search).get('editor') === 'e4e';
+  const requestedEditor = new URLSearchParams(location.search).get('editor');
+  const requestedE4E = ['e4e','e4e_age'].includes(requestedEditor);
   const control = () => {
-    const offered = state.health?.control || (requestedE4E ? strengthControl : {kind:'target_age'});
+    const offered = state.health?.control || (requestedE4E && requestedEditor!=='e4e_age' ? strengthControl : {kind:'target_age'});
     // The existing engine accepts continuous scales. Expand its legacy seven
     // defaults with one real -2.5 request so the grid has eight generated faces.
     const legacy = [-10,-5,0,2.5,5,7.5,10];
@@ -19,21 +20,25 @@
   };
   const strengthMode = () => control().kind === 'strength';
   const $ = selector => document.querySelector(selector);
+  const agePresetMarkup = $('#agePresets').innerHTML;
+  const targetE4E = () => !strengthMode() && (state.health?.engine === 'e4e / StyleGAN2' || requestedEditor==='e4e_age');
 
   function display() {
     document.body.dataset.backend = 'live';
     $('#serviceBadge').hidden = false;
     $('#serviceBadge').dataset.ready = String(state.ready);
-    $('#serviceBadge').textContent = state.ready ? (strengthMode()?'e4e · 原生 1024':'真实模型 · 原生 1024') : state.checking ? '正在连接模型…' : '模型服务未就绪';
+    $('#serviceBadge').textContent = state.ready ? (strengthMode()?'e4e · 原生 1024':targetE4E()?'e4e · 目标年龄 · 原生1024':'真实模型 · 原生 1024') : state.checking ? '正在连接模型…' : '模型服务未就绪';
     $('#servicePanel').hidden = false;
-    $('#serviceState').textContent = state.ready ? (strengthMode() ? 'e4e＋渐进−12已连接 · 编辑强度控制' : '真实估龄与年龄生成已连接。') : state.error || '正在连接自有推理服务器…';
+    $('#serviceState').textContent = state.ready ? (strengthMode() ? 'e4e＋渐进−12已连接 · 编辑强度控制' : targetE4E()?'e4e目标年龄预览已连接 · 按请求年龄生成':'真实估龄与年龄生成已连接。') : state.error || '正在连接自有推理服务器…';
     $('#serviceState').classList.toggle('error',!!state.error);
     $('#bReconnect').disabled = state.checking;
     $('#privacyStorage').textContent = '确认人脸后，将选中人脸及对齐所需的周边区域发送到自有推理服务器，仅在本次会话内存中处理。清除或返回主页会请求删除；断线时服务端到期自动清理。已导出的文件会保留。';
-    $('#privacyModel').textContent = (strengthMode() ? '当前使用e4e＋StyleGAN2与渐进−12眼镜修正，无老化补偿。负强度年轻化，0为模型重建，正强度老化；强度不对应指定年龄。FairFace只提供原照参考估龄。原生输出1024×1024。' : '当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。')+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
+    $('#privacyModel').textContent = (strengthMode() ? '当前使用e4e＋StyleGAN2与渐进−12眼镜修正，无老化补偿。负强度年轻化，0为模型重建，正强度老化；强度不对应指定年龄。FairFace只提供原照参考估龄。原生输出1024×1024。' : targetE4E()?'当前使用e4e目标年龄分支，与研究对比图的全层低秩方案一致。目标年龄直接参与生成，图中标注请求值；实际外观可能有偏差，儿童档为扩展测试。原生输出1024×1024。':'当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。')+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
     $('#privacyCamera').textContent = '电脑 localhost 可调用摄像头；手机摄像头需要可信 HTTPS。上传照片时请确认本人或被摄者同意。';
     $('#capturePrivacy').hidden = false;
-    $('#generationModeNote').textContent = strengthMode() ? 'e4e＋渐进−12 · 编辑强度，不是指定年龄 · 原生1024' : '真实模型生成 · 原生 1024×1024';
+    $('#generationModeNote').textContent = strengthMode() ? 'e4e＋渐进−12 · 编辑强度，不是指定年龄 · 原生1024' : targetE4E()?'e4e目标年龄预览 · 按请求年龄生成 · 原生1024':'真实模型生成 · 原生 1024×1024';
+    $('label[for="currentAgeInput"]').hidden=strengthMode();
+    $('#currentAgeInput').closest('.age-edit').hidden=strengthMode();
     if (strengthMode()) {
       $('label[for="currentAgeInput"]').hidden=true;
       $('#currentAgeInput').closest('.age-edit').hidden=true;
@@ -45,6 +50,14 @@
       if (!$('#agePresets [data-scales]')) $('#agePresets').innerHTML='<button data-scales="all">完整八档</button><button data-scales="older">只看重建与老化</button>';
       $('#bEditAge').textContent='编辑强度';
       $('#bContinue').textContent='生成这组变化';
+    } else {
+      $('#targetEditor summary').textContent='更改目标年龄';
+      $('#targetKind option[value="age"]').textContent='目标年龄';
+      $('#targetKind option[value="delta"]').hidden=false;
+      const input=$('#targetAgeInput');input.min=5;input.max=90;input.step=1;input.placeholder='5–90 岁';input.setAttribute('aria-label','添加目标年龄或年龄差');
+      if ($('#agePresets [data-scales]')) $('#agePresets').innerHTML=agePresetMarkup;
+      $('#bEditAge').textContent='目标年龄设置';
+      $('#bContinue').textContent='生成这组年龄';
     }
     window.dispatchEvent(new CustomEvent('age-service-state',{detail:{ready:state.ready,error:state.error}}));
   }
@@ -82,7 +95,8 @@
       const info = await request('/api/health',{},10000,'health');
       state.health=info;state.ready=info.ready === true;
       if (!state.ready) state.error='模型正在准备，请稍后点击重新连接。';
-      if (requestedE4E && info.control?.kind !== 'strength') {state.ready=false;state.error='当前后端不是e4e强度方案，请等待正确模型连接。';}
+      if (requestedEditor==='e4e_age' && info.control?.kind !== 'target_age') {state.ready=false;state.error='当前后端尚未切换到目标年龄方案。';}
+      if (requestedE4E && info.engine !== 'e4e / StyleGAN2' && info.control?.kind !== 'strength') {state.ready=false;state.error='当前后端不是e4e强度方案，请等待正确模型连接。';}
     } catch(error) {state.ready=false;state.error=error.message;}
     finally {state.checking=false;display();}
     return state.ready;

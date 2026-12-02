@@ -29,10 +29,10 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, model_validator
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 QUALITY_PROFILE = os.environ.get("FACE_AGE_QUALITY", "original")
 ENGINE_PROFILE = os.environ.get("FACE_AGE_ENGINE", "sam")
-if ENGINE_PROFILE not in ("sam", "e4e_minus12"):
+if ENGINE_PROFILE not in ("sam", "e4e_minus12", "e4e_target_age"):
     raise ValueError("Unknown FACE_AGE_ENGINE")
 if os.environ.get("FACE_AGE_STABLE_NUMERICS") == "1":
     # Must be configured before the first CUDA BLAS operation in model loading.
@@ -51,6 +51,9 @@ ENGINE_NAME = "SAM / StyleGAN2"
 if ENGINE_PROFILE == "e4e_minus12":
     ENGINE_NAME = "e4e / StyleGAN2"
     MODEL_NAME = "projected-e4e-minus12 (strength control; no age compensation)"
+elif ENGINE_PROFILE == "e4e_target_age":
+    ENGINE_NAME = "e4e / StyleGAN2"
+    MODEL_NAME = "front_layer16 + lowrank_adapter (target-age research preview)"
 LOG = logging.getLogger("face_age_api")
 
 
@@ -81,6 +84,9 @@ class TransformRequest(BaseModel):
         if ENGINE_PROFILE == "e4e_minus12":
             if self.target_scale is None or self.target_age is not None or self.enhance:
                 raise ValueError("e4e requires target_scale and native output; target_age is unsupported")
+        elif ENGINE_PROFILE == "e4e_target_age":
+            if self.target_age is None or self.target_scale is not None or self.enhance:
+                raise ValueError("e4e target-age preview requires target_age and native output")
         elif self.target_age is None or self.target_scale is not None:
             raise ValueError("SAM requires target_age; target_scale is unsupported")
         return self
@@ -428,7 +434,12 @@ class SamePersonEngine:
 
 
 store = SessionStore()
-if ENGINE_PROFILE == "e4e_minus12":
+if ENGINE_PROFILE == "e4e_target_age":
+    from e4e_target_live import E4ETargetLiveMixin
+    class E4ETargetLiveEngine(E4ETargetLiveMixin, SamePersonEngine):
+        pass
+    engine = E4ETargetLiveEngine()
+elif ENGINE_PROFILE == "e4e_minus12":
     from e4e_live import E4ELiveMixin
     class E4ELiveEngine(E4ELiveMixin, SamePersonEngine):
         pass
@@ -526,7 +537,16 @@ async def unexpected_error(request, exc):
 
 @app.get("/api/health")
 def health():
-    return {"ready": engine.ready, "engine": ENGINE_NAME, "device": engine.device_label, "model": MODEL_NAME, "native_size": 1024, "version": VERSION, "status": "ready" if engine.ready else ("failed" if engine.error else "loading"), "detail": engine.error, "active_sessions": store.count(), "session_ttl_seconds": SESSION_TTL, "numerics": "stable" if ENGINE_PROFILE == "e4e_minus12" or getattr(getattr(engine,"quality_refiner",None),"stable_numerics",False) else "legacy", "control": {"kind": "strength", "min": -10, "max": 10, "defaults": [-10,-5,0,2.5,5,7.5,10], "target_age_supported": False} if ENGINE_PROFILE == "e4e_minus12" else {"kind":"target_age","target_age_supported":True}, "features": {"source_color_preservation": True, "raw_model_output": True}}
+    control = {"kind":"target_age", "target_age_supported":True}
+    if ENGINE_PROFILE == "e4e_minus12":
+        control = {"kind":"strength", "min":-10, "max":10, "defaults":[-10,-5,0,2.5,5,7.5,10], "target_age_supported":False}
+    elif ENGINE_PROFILE == "e4e_target_age":
+        control.update(min=5,max=90,defaults=[5,10,20,30,40,50,60,75],experimental=True)
+    return {"ready":engine.ready, "engine":ENGINE_NAME, "device":engine.device_label, "model":MODEL_NAME,
+            "native_size":1024, "version":VERSION, "status":"ready" if engine.ready else ("failed" if engine.error else "loading"),
+            "detail":engine.error, "active_sessions":store.count(), "session_ttl_seconds":SESSION_TTL,
+            "numerics":"stable" if ENGINE_PROFILE.startswith("e4e_") or getattr(getattr(engine,"quality_refiner",None),"stable_numerics",False) else "legacy",
+            "control":control, "features":{"source_color_preservation":True,"raw_model_output":True}}
 
 
 @app.post("/api/prepare")
@@ -570,6 +590,9 @@ def transform(payload: TransformRequest):
         response = {"image": image_data_url(output), "raw_image": image_data_url(native), "width": output.shape[1], "height": output.shape[0], "request_id": payload.request_id, "meta": {"engine": ENGINE_NAME, "model": MODEL_NAME, "target_age": payload.target_age, "elapsed_seconds": round(elapsed, 3), "output_kind": kind, "alignment": "sam_ffhq", "color_preservation": color_meta, "postprocess_seconds": round(color_elapsed,3), "raw_model_size": 1024}}
         if ENGINE_PROFILE == "e4e_minus12":
             response["meta"].update(target_scale=payload.target_scale, control_kind="strength", target_age_supported=False)
+        elif ENGINE_PROFILE == "e4e_target_age":
+            response["meta"].update(control_kind="target_age",target_age_supported=True,
+                                   age_control="conditional_e4e_lowrank",experimental=True)
         if kind == "super_resolution":
             response["native_image"] = image_data_url(corrected_native)
         if warning:

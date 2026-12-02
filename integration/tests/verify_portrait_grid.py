@@ -26,6 +26,9 @@ def main():
         page.on('request',lambda r:requests.append(r.post_data_json) if r.url.endswith('/api/transform') and r.method=='POST' else None)
         page.goto(args.url+'/'+quote('人脸年龄变换原型_v5.html')+'?mode=live&experience=mirror&editor=e4e',wait_until='domcontentloaded')
         page.wait_for_function('AgeMirrorAPI.state.ready')
+        kind=page.evaluate('AgeMirrorAdapters.control.kind')
+        targets=page.evaluate('AgeMirrorAdapters.control.defaults')
+        field='target_scale' if kind=='strength' else 'target_age'
         page.locator('#file').set_input_files(str(args.photo.resolve()))
         for _ in range(4):
             page.wait_for_function("S.state==='s-grid'||S.state==='s-input'||(S.state==='s-select'&&!document.querySelector('#bSelectConfirm').disabled)",timeout=120000)
@@ -33,9 +36,9 @@ def main():
             if state=='s-grid':break
             page.locator('#bSelectConfirm' if state=='s-select' else '#bContinue').click()
         page.wait_for_function("S.state==='s-grid'&&S.results.size===8&&!S.generating",timeout=90000)
-        assert page.evaluate('S.targets')==SCALES
-        assert [r['target_scale'] for r in requests]==SCALES,requests
-        assert all('target_age' not in r for r in requests)
+        assert page.evaluate('S.targets')==targets
+        assert [r[field] for r in requests]==targets,requests
+        assert all(('target_age' if kind=='strength' else 'target_scale') not in r for r in requests)
         source=page.evaluate('({size:[S.original.width,S.original.height],page:[S.pages[0].image.width,S.pages[0].image.height]})')
         assert source['size'][0]>source['size'][1],source
         page.locator('#bNineGrid').click()
@@ -51,6 +54,9 @@ def main():
             const b=expected.getContext('2d').getImageData(0,0,expected.width,expected.height).data;
             return a.length===b.length&&a.every((v,i)=>v===b[i]);
         })''')
+        if kind=='target_age':
+            assert '强度' not in page.locator('#s-overview').inner_text()
+            assert page.evaluate("[...document.querySelectorAll('#overviewGrid [data-generated=\"true\"]')].every(card=>card.querySelector('strong').textContent===`${card.dataset.target} 岁`&&card.querySelector('small').textContent==='目标年龄')")
         page.locator('#bOverviewPlay').click()
         layouts=[]
         for w,h in [(1600,900),(1440,1050),(1080,1920),(720,2560),(390,844),(320,568)]:
@@ -67,11 +73,12 @@ def main():
         with page.expect_download() as d:page.locator('#bOverviewSave').click()
         target=out/'nine-grid-export.png';d.value.save_as(target)
         size=struct.unpack('>II',target.read_bytes()[16:24]);assert size==(3264,3408),size
-        page.locator('#overviewGrid [data-target="-2.5"]').click()
+        inspect=targets[2]
+        page.locator(f'#overviewGrid [data-target="{inspect}"]').click()
         assert page.locator('#s-detail').is_visible()
-        assert '-2.5' in page.locator('#lblB').text_content()
+        assert str(inspect) in page.locator('#lblB').text_content()
         with page.expect_download() as d:page.locator('#bDetailNativeSave').click()
-        native=out/'native-negative2_5.png';d.value.save_as(native)
+        native=out/'native-selected.png';d.value.save_as(native)
         assert struct.unpack('>II',native.read_bytes()[16:24])==(1024,1024)
         page.locator('#detailColorView [data-color-view="preserved"]').click()
         page.locator('#detailColorView [data-color-view="raw"]').click()
@@ -91,7 +98,7 @@ def main():
         assert page.evaluate('!overviewTimer&&!S.autoTimer&&!S.stream')
         assert not errors,errors
         browser.close()
-    result=dict(passed=True,actual_inference_requests=8,scales=SCALES,native_tiles_pixel_exact=True,source=source,
+    result=dict(passed=True,actual_inference_requests=8,control=kind,targets=targets,native_tiles_pixel_exact=True,source=source,
                 generated_tiles=8,center_source=1,empty_tiles=0,layouts=layouts,export_size=list(size),native_download=[1024,1024],
                 compare_color_return=True,phone_view=True,clear=True,errors=errors,new_gpu_jobs=0)
     (out/'browser.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')

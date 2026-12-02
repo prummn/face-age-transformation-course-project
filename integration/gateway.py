@@ -5,7 +5,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler
+
+# The explicitly selected inference upstream is reached directly. Workspace
+# download proxies must never intercept the loopback GPU tunnel.
+urlopen = build_opener(ProxyHandler({})).open
 
 PROTOTYPE = Path(__file__).resolve().parents[1] / "原型"
 MAX_BODY = 24 * 1024 * 1024

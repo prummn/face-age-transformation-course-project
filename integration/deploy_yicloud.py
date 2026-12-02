@@ -9,7 +9,9 @@ import shlex
 import subprocess
 import sys
 import time
-from urllib.request import urlopen
+from urllib.request import build_opener, ProxyHandler
+
+urlopen = build_opener(ProxyHandler({})).open
 
 ROOT = Path(__file__).resolve().parents[1]
 DEPLOY = ROOT / 'deployment'
@@ -80,8 +82,8 @@ def recorded_job(job, ctx, job_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['start', 'status', 'stop', 'gateway'])
-    parser.add_argument('--engine', choices=['sam','e4e_minus12'], default='sam',
-                        help='Explicit preview engine; e4e uses strength rather than target age')
+    parser.add_argument('--engine', choices=['sam','e4e_minus12','e4e_target_age'], default='sam',
+                        help='Explicit preview engine: strength, or the published low-rank target-age research recipe')
     parser.add_argument('--quality', choices=['original', 'anchor', 'constrained', 'texture', 'texture_robust', 'original_delta'], default='original',
                         help='Explicit opt-in to slower per-photo W+ optimization; original weights stay unchanged')
     parser.add_argument('--max-running-duration', default='24h',
@@ -149,10 +151,13 @@ def main():
                 names = ', '.join(f'{x.Name} ({x.JobId}, {x.Phase})' for x in active.Items)
                 raise RuntimeError('One-card limit: wait for these face-age tasks to finish: ' + names)
             asset_checks = None
-            if args.engine == 'e4e_minus12':
+            if args.engine in ['e4e_minus12','e4e_target_age']:
                 from e4e_live import verify_assets
                 print('Verifying reused e4e weights and runtime before GPU allocation', flush=True)
                 asset_checks = verify_assets()
+                if args.engine == 'e4e_target_age':
+                    from e4e_target_live import verify_target_assets
+                    asset_checks.update(verify_target_assets())
             stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
             run_dir = DEPLOY / 'runs' / stamp
             run_dir.mkdir(parents=True)
