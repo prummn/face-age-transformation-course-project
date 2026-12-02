@@ -405,6 +405,10 @@ function updateTracks(found,now){
  match(0,0,[],new Set());
  F.faces=found.map((input,i)=>{const face={...input},prev=old[assignment[i]];if(prev){used.add(prev.id);face.id=prev.id;const dt=Math.max(1,now-prev.seen);face.vx=(face.x-prev.x)/dt*.7+(prev.vx||0)*.3;face.vy=(face.y-prev.y)/dt*.7+(prev.vy||0)*.3;}else{face.id=F.nextId++;face.vx=face.vy=0;}face.seen=now;return face;}).sort((a,b)=>a.id-b.id);
  F.tracks=[...F.faces,...old.filter(f=>!used.has(f.id))];
+ // Before capture, detector startup or a brief gap can expire a track ID.
+ // Reacquire the sole remaining face only after the selected old track expires.
+ // Results keep their selected track and use the existing lost-face timeout.
+ if(S.state==='s-mirror'&&F.faces.length===1&&F.selectedId!==null&&!F.faces.some(f=>f.id===F.selectedId)&&!old.some(f=>f.id===F.selectedId)){F.selectedId=null;resetAutoCapture();}
  if(F.selectedId===null){if(F.faces.length)F.selectedId=[...F.faces].sort((a,b)=>b.w*b.h*(1-faceDistance(b,{x:.5,y:.5,w:0,h:0}))-a.w*a.h*(1-faceDistance(a,{x:.5,y:.5,w:0,h:0})))[0].id;}
  const chosen=selectedFace();if(chosen)F.lastSeen=now;
  return chosen;

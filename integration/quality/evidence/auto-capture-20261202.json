@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "4a646ec",
+  "issue": "Pre-capture track expired during detector initialization; F.faces had id2 while selectedId remained1, blocking automatic capture indefinitely.",
+  "fix": "Only before capture, reacquire the sole visible face once the prior selected track expires; reset stability and countdown.",
+  "frontend_sha256": "947d7465663f5e53eb6b6e900f60fe459bada794bac786a549fc2e2b80fa1556",
+  "tracking": {
+    "passed": true,
+    "frontend_only": true,
+    "new_gpu_jobs": 0,
+    "checks": {
+      "sole_face_reacquired_and_countdown_reset": true,
+      "short_gap_preserves_track": true,
+      "multiple_faces_require_selection": true,
+      "results_keep_subject_and_last_seen": true,
+      "lost_face_timeout_ms": 5000,
+      "timeout_preserved": true
+    },
+    "errors": []
+  },
+  "camera": {
+    "passed": true,
+    "state": {
+      "source": "camera",
+      "stream": true,
+      "mode": "mirror",
+      "targets": [
+        -10,
+        -5,
+        0,
+        2.5,
+        5,
+        7.5,
+        10
+      ],
+      "pages": 8,
+      "playing": true,
+      "reflection": true
+    },
+    "input": "Prerecorded FFHQ64376 public portrait as camera; real detection, alignment and e4e inference. Not a physical webcam test or head-motion accuracy validation.",
+    "clear_stops_stream_and_session": true,
+    "errors": []
+  },
+  "job_id": "j-1796187545-630059",
+  "new_gpu_jobs": 0,
+  "reused_running_single_gpu_service": true,
+  "physical_camera_and_hand_accuracy_claim": false
+}
