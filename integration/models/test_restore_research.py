@@ -6,10 +6,25 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from restore_research import configure,digest,install,installed,target
 
 
 class RestoreResearchTests(unittest.TestCase):
+    def test_builder_stores_hardlinked_sources_as_regular_files(self):
+        import os
+        import build_research_release as builder
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);stage=root/'stage';assets=stage/'assets';assets.mkdir(parents=True)
+            first=root/'first.png';first.write_bytes(b'identical source bytes')
+            second=root/'second.png';os.link(first,second)
+            with patch.multiple(builder,STAGE=stage,ASSETS=assets,PAYLOAD=stage/'payload',TAG='test'):
+                item=builder.archive('gallery',{'gallery/first.png':first,'gallery/second.png':second})
+            with tarfile.open(stage/'gallery.tar.gz') as archive:
+                self.assertTrue(all(m.isfile() for m in archive.getmembers()))
+            install(root/'restored',item,stage/'gallery.tar.gz')
+            self.assertTrue(installed(root/'restored',item))
+
     def archive(self,folder,name,body,declared=None):
         archive=folder/'sample.tar.gz'
         with tarfile.open(archive,'w:gz') as t:

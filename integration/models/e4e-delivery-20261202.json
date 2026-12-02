@@ -12219,8 +12219,8 @@
       "group": "gallery",
       "format": "tar.gz",
       "filename": "gallery.tar.gz",
-      "bytes": 1281623379,
-      "sha256": "f9d0b457c2d7698aa30d544e447c2293eca51cb9cb0a4605a8ae467067765236",
+      "bytes": 1310074024,
+      "sha256": "9fd1da416c34963307acc825a37da3738f398578847bf5c1b6f04f1207dfbaa3",
       "files": [
         {
           "path": "deployment/shared-research/e4e-delivery/gallery-credits.json",
@@ -18638,25 +18638,25 @@
         {
           "name": "gallery.tar.gz.part006",
           "bytes": 134217728,
-          "sha256": "986d9e7112b24aeda7df986ce8ec6d5825993cf4d9cdafb6a7cb57f2e5489058",
+          "sha256": "c553d7be597c9aae23fec4bdf8844d13cbaf8e1b02a89ab5fdfdd40c3cf4a0a5",
           "tag": "face-age-delivery-2026-12-02"
         },
         {
           "name": "gallery.tar.gz.part007",
           "bytes": 134217728,
-          "sha256": "2fe9ba07140f8067770591733ffdaceba4be75a374035e8ef24b21da530e1c1d",
+          "sha256": "4c2d13e9e50cbb1d051341a09805a178379a12cb1b0a5d0a3936bc69711f7581",
           "tag": "face-age-delivery-2026-12-02"
         },
         {
           "name": "gallery.tar.gz.part008",
           "bytes": 134217728,
-          "sha256": "98c4f88fdc6cc0cc63b9ba8d80404c26c646fb8bf893775ab8297ce48abb8385",
+          "sha256": "b4522a81b5c55ebe4952c7ef69827c14422ed53cf62a7003c34c02166e36a620",
           "tag": "face-age-delivery-2026-12-02"
         },
         {
           "name": "gallery.tar.gz.part009",
-          "bytes": 73663827,
-          "sha256": "93e1ed72deb48932340bf44db59bfdf6907c46c92ac23affeffffa15627b6c3a",
+          "bytes": 102114472,
+          "sha256": "c012dfd3236f784f02e323c4504e6c845957a0704bec1fe472a99b780ac90622",
           "tag": "face-age-delivery-2026-12-02"
         }
       ]
@@ -18747,5 +18747,6 @@
     "integration/run_current_demo.py": "2619dd44e3ca50a8a30a795997fc1b97a29c1667422de62bb3379286db8d8674",
     "integration/verify_e4e_delivery.py": "64dbefb7162d2da3262ed77a12d9b6dccd556e4c1f383045912c03cb613140c4",
     "integration/e4e_demo_requirements.txt": "e81a4d29564b27312103ae7068d2614771cf7dad09aca4b7a899d02c78e95744"
-  }
+  },
+  "archive_format_note": "Tar entries are ordinary files even when original outputs share hardlinks; strict no-link extraction retained."
 }

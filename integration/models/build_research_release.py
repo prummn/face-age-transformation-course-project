@@ -73,7 +73,7 @@ def archive(group,files):
             raise RuntimeError('Existing archive has a different source inventory; preserve it and use a new --stage')
     if not path.exists():
         temp=path.with_suffix('.building')
-        with temp.open('wb') as raw,gzip.GzipFile(filename='',mode='wb',fileobj=raw,compresslevel=1,mtime=0) as gz,tarfile.open(fileobj=gz,mode='w|') as tar:
+        with temp.open('wb') as raw,gzip.GzipFile(filename='',mode='wb',fileobj=raw,compresslevel=1,mtime=0) as gz,tarfile.open(fileobj=gz,mode='w|',dereference=True) as tar:
             for dest,source in sorted(files.items()):
                 assert source.is_file() and not source.is_symlink(),str(source)
                 info=tar.gettarinfo(str(source),arcname=dest);info.uid=info.gid=0;info.uname=info.gname='';info.mtime=0;info.mode=0o644

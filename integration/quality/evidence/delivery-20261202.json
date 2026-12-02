@@ -191,5 +191,326 @@
       }
     ]
   },
-  "verification_scope": "New checkout path, exact staged runtime extraction, verified reused large base files; not a fresh-network full download or model-quality acceptance."
+  "verification_scope": "New checkout path, exact staged runtime extraction, verified reused large base files; not a fresh-network full download or model-quality acceptance.",
+  "staged_restore": {
+    "passed": true,
+    "root": "[local temporary restored checkout]",
+    "groups": [
+      "runtime",
+      "weights",
+      "research",
+      "evidence",
+      "data",
+      "gallery"
+    ],
+    "items": 8,
+    "files": 3635,
+    "seconds": 42.668389515951276,
+    "large_base_models": "Reused and verified in the separate GPU acceptance checkout",
+    "cache_source": "Byte-verified staged assets via cache symlinks, no fresh network download",
+    "fresh_network_download": false
+  },
+  "gallery_browser": {
+    "subjects": 19,
+    "next_person": "ffhq_67140",
+    "teacher_title": "给老师看：从SAM到最新年龄编辑",
+    "teacher_exports": {
+      "teacher-comparison.pdf": 200,
+      "teacher-comparison.zip": 200
+    },
+    "passed": true,
+    "js_errors": [],
+    "failed_responses": [],
+    "new_inference": false,
+    "loaded_image_count": 35
+  },
+  "tests": {
+    "restore_archive": 6,
+    "current_delivery_configuration": 3,
+    "backend_geometry_sessions_contract": 10,
+    "gateway": 6,
+    "all_passed": true
+  },
+  "gpu_platform_final": {
+    "job_id": "j-1796217279-617384",
+    "phase": "Succeeded",
+    "message": "RJob succeeded",
+    "gpus": 1,
+    "training": false
+  },
+  "archive_fix": "Store all source hardlinks as ordinary tar files; strict extraction remains enabled.",
+  "release_upload": {
+    "release_id": 466313383,
+    "tag": "face-age-delivery-2026-12-02",
+    "assets": 44,
+    "bytes": 4770563747,
+    "all_github_sha256_match": true,
+    "draft_verification_completed_before_publish": true,
+    "checks": [
+      {
+        "name": "data.tar.gz.part000",
+        "size": 134217728,
+        "digest": "sha256:33db021799af12bf4a0162b1ca89dfa20e398d0faed9fd33a582c9581d70b3df",
+        "asset_id": 822329413
+      },
+      {
+        "name": "data.tar.gz.part001",
+        "size": 134217728,
+        "digest": "sha256:20d99302de304daf374c10c1ca0cced95b8db8bd60c5a944a298b7d86d19f7bb",
+        "asset_id": 822329394
+      },
+      {
+        "name": "data.tar.gz.part002",
+        "size": 134217728,
+        "digest": "sha256:feaf7470c5acaeb79a8a8eb331b1de3332b8ff5975d3f5941ca7be42d8d9d4c3",
+        "asset_id": 822331565
+      },
+      {
+        "name": "data.tar.gz.part003",
+        "size": 134217728,
+        "digest": "sha256:b68f71d9e1b1fe5008f99819444980a1aff832124bc9542a194ca3fed8f2845e",
+        "asset_id": 822331698
+      },
+      {
+        "name": "data.tar.gz.part004",
+        "size": 134217728,
+        "digest": "sha256:58a6c4b8ae1f0d9c83fd1318845b528f69b1a1027fadc4cc624156e73399b7f2",
+        "asset_id": 822334217
+      },
+      {
+        "name": "data.tar.gz.part005",
+        "size": 134217728,
+        "digest": "sha256:02ba7ea994df9180c8dc5fa67a6d67c084d35a795da7fb23e33134a443c5f2ae",
+        "asset_id": 822334502
+      },
+      {
+        "name": "data.tar.gz.part006",
+        "size": 134217728,
+        "digest": "sha256:2fcf72b85d61d8f3a1d0e335663047cded857d7581cf279b17f08d6d95a6f1d6",
+        "asset_id": 822336727
+      },
+      {
+        "name": "data.tar.gz.part007",
+        "size": 134217728,
+        "digest": "sha256:8c5ca96f9cc8fad80216a78adb52c89b8fec6fe7231090c109d4e03ea034436a",
+        "asset_id": 822336930
+      },
+      {
+        "name": "data.tar.gz.part008",
+        "size": 105257621,
+        "digest": "sha256:a50bfaa28b0357950bd9f6c7e9f19d755dfe96d2a283659e9bf751de98672412",
+        "asset_id": 822339372
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part000",
+        "size": 134217728,
+        "digest": "sha256:67438b4b8aafe956cecd4563ebe80d624ca09d6ae249abe189298c9de241a8eb",
+        "asset_id": 822299270
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part001",
+        "size": 134217728,
+        "digest": "sha256:8773037ce0cdcee7577394ef75e191fecbb73ed6c91bdaa27d35bbdbd744a049",
+        "asset_id": 822280207
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part002",
+        "size": 134217728,
+        "digest": "sha256:f71d4565987132ff2b983d7e6f88ac2787160903302208ed5446d6d2a74d3ce5",
+        "asset_id": 822291415
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part003",
+        "size": 134217728,
+        "digest": "sha256:89ebad5e4c8c0c5a11234bb3c16dff0a9ec5829796a7f1269f7c64804467aa2e",
+        "asset_id": 822289364
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part004",
+        "size": 134217728,
+        "digest": "sha256:7f23cc73766a489d64927c491fca5ed2ec9edb775a9abada27d345165295b50f",
+        "asset_id": 822296462
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part005",
+        "size": 134217728,
+        "digest": "sha256:a871db3e34ace9602cd67c17d78a67c64732b2fd37293d1d5433ae1c076a9cc7",
+        "asset_id": 822284738
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part006",
+        "size": 134217728,
+        "digest": "sha256:4e8a1b8baabf6839a27305a1a69fe45450707a07eb952dd4830a959d4bdf822b",
+        "asset_id": 822299011
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part007",
+        "size": 134217728,
+        "digest": "sha256:e6921a2dffc30ef1a367ea5d58ef08ec871e7e6b51deed5cdf5c31aabd55419f",
+        "asset_id": 822293632
+      },
+      {
+        "name": "e4e_ffhq_encode.pt.part008",
+        "size": 127907856,
+        "digest": "sha256:56492870a2ed09fbf36d2a4486fcbacd6a931bb8f769a8023ed9e0b11eec6471",
+        "asset_id": 822282393
+      },
+      {
+        "name": "evidence.tar.gz",
+        "size": 3178334,
+        "digest": "sha256:1745983bd11fb5e8cd9463bf67f22b423e1cc3cbb47c1f9de08ccb7c216881a5",
+        "asset_id": 822293031
+      },
+      {
+        "name": "front_layer16.pt",
+        "size": 1197601,
+        "digest": "sha256:907d2446e5f9a54f84686236de61578e7438f48b78dcf23546d8efb2820f73d4",
+        "asset_id": 822290431
+      },
+      {
+        "name": "gallery.tar.gz.part000",
+        "size": 134217728,
+        "digest": "sha256:7007ab1a2081fdb4fe5478aa2a5d760928f3ded81c9fd6bf46a406a2d1cd975a",
+        "asset_id": 822388123
+      },
+      {
+        "name": "gallery.tar.gz.part001",
+        "size": 134217728,
+        "digest": "sha256:c5c8c6a6ad20cdebb96db3995c1c387cc1ef433e46ebafeb8c76fbde6824966a",
+        "asset_id": 822388166
+      },
+      {
+        "name": "gallery.tar.gz.part002",
+        "size": 134217728,
+        "digest": "sha256:a9c4051931a888023db6f2b287a321734f48f673f908350aa9f6e837540c1ec8",
+        "asset_id": 822390401
+      },
+      {
+        "name": "gallery.tar.gz.part003",
+        "size": 134217728,
+        "digest": "sha256:9eedb728480a23c7963124bfd49f7e1aaddd79d8815d5e582a8aedcb8c29bf81",
+        "asset_id": 822390707
+      },
+      {
+        "name": "gallery.tar.gz.part004",
+        "size": 134217728,
+        "digest": "sha256:e264dce56717d6bc8bb099c2f05e647812e79ae7516441c71d383ff68e84225b",
+        "asset_id": 822392197
+      },
+      {
+        "name": "gallery.tar.gz.part005",
+        "size": 134217728,
+        "digest": "sha256:d2fde69e4da835613cb8fb3c24ddb3c22f0f4317ff272aa6226a6cfea354a24d",
+        "asset_id": 822392566
+      },
+      {
+        "name": "gallery.tar.gz.part006",
+        "size": 134217728,
+        "digest": "sha256:c553d7be597c9aae23fec4bdf8844d13cbaf8e1b02a89ab5fdfdd40c3cf4a0a5",
+        "asset_id": 822395537
+      },
+      {
+        "name": "gallery.tar.gz.part007",
+        "size": 134217728,
+        "digest": "sha256:4c2d13e9e50cbb1d051341a09805a178379a12cb1b0a5d0a3936bc69711f7581",
+        "asset_id": 822396061
+      },
+      {
+        "name": "gallery.tar.gz.part008",
+        "size": 134217728,
+        "digest": "sha256:b4522a81b5c55ebe4952c7ef69827c14422ed53cf62a7003c34c02166e36a620",
+        "asset_id": 822398612
+      },
+      {
+        "name": "gallery.tar.gz.part009",
+        "size": 102114472,
+        "digest": "sha256:c012dfd3236f784f02e323c4504e6c845957a0704bec1fe472a99b780ac90622",
+        "asset_id": 822398884
+      },
+      {
+        "name": "lowrank_adapter.pt",
+        "size": 328724,
+        "digest": "sha256:044dd1b2dff0513d4c16cc539cb86b840b5955a617db64e7033e9156e95913ab",
+        "asset_id": 822298138
+      },
+      {
+        "name": "manifest.json",
+        "size": 897952,
+        "digest": "sha256:018136c8f43a9428d6cd85d301aed86f4437a75aaaee4e54f65a4220f2a4abf3",
+        "asset_id": 822400547
+      },
+      {
+        "name": "notices.tar.gz",
+        "size": 12680,
+        "digest": "sha256:d32f71ed5d08349944f41cb0d9c189220d1acbb7cb18ea54a3c932b443a373ea",
+        "asset_id": 822352962
+      },
+      {
+        "name": "research.tar.gz",
+        "size": 34721190,
+        "digest": "sha256:bab91815bab722c96e3c3bfee79ebef99c9a31ca93fee62dc66d0158e5a85e0b",
+        "asset_id": 822282351
+      },
+      {
+        "name": "runtime.tar.gz",
+        "size": 8711761,
+        "digest": "sha256:2ff9edba1b5bafd4e7300f7e48a73be3cf5d8130fedb09a17620bb259380b468",
+        "asset_id": 822298532
+      },
+      {
+        "name": "sfe_editor_light.pt.part000",
+        "size": 134217728,
+        "digest": "sha256:008733f32f811db1a608fb9311fc17606a41163d4dfad8f556ca4b8c73d8a889",
+        "asset_id": 822285909
+      },
+      {
+        "name": "sfe_editor_light.pt.part001",
+        "size": 134217728,
+        "digest": "sha256:cadb351c991502993f814d1ede752c5358473ec41e0d327470b4cfc53250c691",
+        "asset_id": 822283607
+      },
+      {
+        "name": "sfe_editor_light.pt.part002",
+        "size": 134217728,
+        "digest": "sha256:1814331b3be4713fe74ab201c85bfce5b03ebe3f5cf709f7efe87b3ad4cf7de8",
+        "asset_id": 822287038
+      },
+      {
+        "name": "sfe_editor_light.pt.part003",
+        "size": 134217728,
+        "digest": "sha256:f3ecac86bd1a39f14594f6bea50bbf58e8cc969082c2ac74c7b4553c8cd2c59e",
+        "asset_id": 822280208
+      },
+      {
+        "name": "sfe_editor_light.pt.part004",
+        "size": 112455045,
+        "digest": "sha256:c2f06f4395bf4ce47ff523f713a3619ac9f2407c4609ea31e433dac22b988ace",
+        "asset_id": 822288101
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 3848,
+        "digest": "sha256:c64bd421504e8f35be10a7aef6ac06877434eb49a294d764fb33e0f4675319f0",
+        "asset_id": 822400935
+      },
+      {
+        "name": "stylegan2-ffhq-config-f.pt.part000",
+        "size": 134217728,
+        "digest": "sha256:d8384e6da1e8a86399ef2b20f092d13ab2f02de621338aa168d228ad4d5ad14b",
+        "asset_id": 822293364
+      },
+      {
+        "name": "stylegan2-ffhq-config-f.pt.part001",
+        "size": 134217728,
+        "digest": "sha256:29e54a6de52e4fd6cfd3fe1a696258d3b85df322779463072655c3bf94f4d9b3",
+        "asset_id": 822290711
+      },
+      {
+        "name": "stylegan2-ffhq-config-f.pt.part002",
+        "size": 113027095,
+        "digest": "sha256:b6dcd9f1ba88778b07868de3b47b9a99dea109e2c26ef9055450c524f9673f08",
+        "asset_id": 822295982
+      }
+    ]
+  }
 }
