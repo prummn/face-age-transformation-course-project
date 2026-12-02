@@ -398,7 +398,11 @@ function detectFaces(image){
 function faceDistance(a,b){return Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2);}
 function overlap(a,b){const w=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return w*h/Math.max(.00001,a.w*a.h+b.w*b.h-w*h);}
 function updateTracks(found,now){
- const old=F.tracks.filter(f=>now-f.seen<1200),used=new Set();
+ // Image decoding and scene composition can pause the main thread during generation.
+ // Keep the captured subject eligible for the existing geometric assignment for
+ // the full lost-face window; other tracks still expire after 1.2 seconds.
+ const lockedMirror=S.mode==='mirror'&&S.source==='camera'&&!!S.original;
+ const old=F.tracks.filter(f=>now-f.seen<(lockedMirror&&f.id===F.selectedId?CONFIG.lostMs:1200)),used=new Set();
  // At most four detections: solve the complete assignment, independent of model order.
  const costs=found.map(face=>old.map(prev=>{const dt=Math.min(500,now-prev.seen),pred={...prev,x:prev.x+(prev.vx||0)*dt,y:prev.y+(prev.vy||0)*dt},d=faceDistance(face,pred)/Math.max(face.w,prev.w),o=overlap(face,pred),scale=Math.abs(Math.log(face.w/prev.w));return d<.9&&scale<.65?d*.65+(1-o)*.35+scale*.2:Infinity;}));
  let bestCost=Infinity,assignment=[];

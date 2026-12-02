@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "c579549",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "job_id": "j-1796204267-147818",
+  "new_gpu_jobs": 0,
+  "reused_running_single_gpu_service": true,
+  "issue": "Captured subject track expired after a browser stall; complete results were cleared by the five-second lost-face rule, triggering a new automatic capture.",
+  "fix": "Keep only the captured mirror subject eligible for the existing geometric assignment within CONFIG.lostMs; other tracks still expire at 1200ms. No unconditional subject reassignment.",
+  "frontend_sha256": "b48b70c0d91d8c548151deaf03701e89c8f6db2e2a7ee37cc0528b1d5039d9b6",
+  "before": {
+    "client_stall_ms": 1600,
+    "generated_results": 8,
+    "subject_track": 2,
+    "visible_track": [
+      3
+    ],
+    "result_visible_seconds_before_unwanted_reset": 3.218,
+    "views": [
+      {
+        "time": 7324.699999809265,
+        "view": "s-warp"
+      },
+      {
+        "time": 7760.599999904633,
+        "view": "s-warp"
+      },
+      {
+        "time": 16477.199999809265,
+        "view": "s-grid"
+      },
+      {
+        "time": 19695.299999713898,
+        "view": "s-mirror"
+      },
+      {
+        "time": 24786.799999713898,
+        "view": "s-warp"
+      },
+      {
+        "time": 25256.900000095367,
+        "view": "s-warp"
+      }
+    ],
+    "errors": []
+  },
+  "after": {
+    "passed": true,
+    "new_gpu_jobs": 0,
+    "stall_ms": 1600,
+    "hold_seconds": 12,
+    "input": "Authorized prerecorded portrait as camera; actual e4e API.",
+    "physical_camera_or_hand_accuracy_claim": false,
+    "errors": [],
+    "deletes": [
+      200
+    ],
+    "generated_results": 8,
+    "grid_cells": 9,
+    "early_reset": false,
+    "lost_face_five_second_clear": true,
+    "no_repeated_generation": true,
+    "views": [
+      {
+        "time": 7687.60000038147,
+        "view": "s-warp"
+      },
+      {
+        "time": 8136.900000095367,
+        "view": "s-warp"
+      },
+      {
+        "time": 16890.300000190735,
+        "view": "s-grid"
+      },
+      {
+        "time": 31551.300000190735,
+        "view": "s-overview"
+      },
+      {
+        "time": 34150.300000190735,
+        "view": "s-grid"
+      },
+      {
+        "time": 39172.800000190735,
+        "view": "s-mirror"
+      }
+    ]
+  },
+  "after_scales": [
+    -10,
+    -5,
+    -2.5,
+    0,
+    2.5,
+    5,
+    7.5,
+    10
+  ],
+  "observed_result_samples": 24,
+  "all_samples_keep_results_and_subject": true,
+  "tracking_regression": {
+    "passed": true,
+    "frontend_only": true,
+    "new_gpu_jobs": 0,
+    "checks": {
+      "sole_face_reacquired_and_countdown_reset": true,
+      "short_gap_preserves_track": true,
+      "multiple_faces_require_selection": true,
+      "unmatched_results_keep_subject_and_last_seen": true,
+      "captured_subject_survives_generation_stall": true,
+      "captured_subject_survives_result_stall": true,
+      "different_face_not_selected": true,
+      "captured_track_expires_after_five_seconds": true,
+      "phone_tracking_unchanged": true,
+      "uploaded_source_tracking_unchanged": true,
+      "lost_face_timeout_ms": 5000,
+      "timeout_preserved": true
+    },
+    "errors": []
+  },
+  "model_and_weights_changed": false,
+  "source": {
+    "id": "FFHQ64376",
+    "author": "KRWonders",
+    "url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "physical_camera_or_hand_accuracy_claim": false
+}
