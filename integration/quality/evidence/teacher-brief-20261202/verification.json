@@ -1,0 +1,485 @@
+{
+  "date": "2026-12-02",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "source_base_commit": "df7dad84a8b6eade87f06e4152c961898d115d5b",
+  "url": "/teacher-brief/",
+  "new_gpu_jobs": 0,
+  "new_inference": false,
+  "new_training": false,
+  "raw_model_outputs": true,
+  "source_reference_sha256_equal_across_routes": true,
+  "native_pngs_verified": 76,
+  "tile_resize_checks": 88,
+  "panels": [
+    {
+      "title": "01 · 年轻源图",
+      "name": "ffhq_64376",
+      "kind": "age",
+      "file": "panels/01_ffhq_64376_timeline.png",
+      "preview": "panels/01_ffhq_64376_timeline.jpg",
+      "size": [
+        3334,
+        1952
+      ],
+      "sha256": "18864a012f3e3640d15fc2ca8df7607fee394aecc45216d46b81a1c593f27957",
+      "preview_sha256": "c8ea07f75a7c7616ea488df96618437391c02d2643464324f2cd11b6634e7b58",
+      "credit": {
+        "photo_url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+        "photo_title": "20170715_113832__KRW0375_FullKR",
+        "author": "KRWonders",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2017-08-10",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "title": "02 · 年长源图 A",
+      "name": "ffhq_67140",
+      "kind": "age",
+      "file": "panels/02_ffhq_67140_timeline.png",
+      "preview": "panels/02_ffhq_67140_timeline.jpg",
+      "size": [
+        3334,
+        1952
+      ],
+      "sha256": "f2862abbdbfd410f7b2c0ab6cfde25e4285d072f8e64beb837ee340ec909c63d",
+      "preview_sha256": "9555d8d06db8255385a7312031f6b5110baa5198265518fe924e7fecd09b33fc",
+      "credit": {
+        "photo_url": "https://www.flickr.com/photos/duyloc/26878285989/",
+        "photo_title": "DSC_9656",
+        "author": "Lộc Phạm",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2017-11-26",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "title": "03 · 年长源图 B",
+      "name": "ffhq_60764",
+      "kind": "age",
+      "file": "panels/03_ffhq_60764_timeline.png",
+      "preview": "panels/03_ffhq_60764_timeline.jpg",
+      "size": [
+        3334,
+        1952
+      ],
+      "sha256": "1a4018b75db55882f0d06325f534eba8eba1d6238e7655f962333aa153bfea19",
+      "preview_sha256": "db12a70409f38116b1e21af8e50cf657c27d009493a76be2d2feef2dd785d06b",
+      "credit": {
+        "photo_url": "https://www.flickr.com/photos/vastateparksstaff/5798075905/",
+        "photo_title": "Strawberry sundae at the Strawberry Festival",
+        "author": "Virginia State Parks",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2011-06-05",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "title": "04 · 戴镜源图",
+      "name": "ffhq_65817",
+      "kind": "age",
+      "file": "panels/04_ffhq_65817_timeline.png",
+      "preview": "panels/04_ffhq_65817_timeline.jpg",
+      "size": [
+        3334,
+        1952
+      ],
+      "sha256": "5b6653c9f0e64d10d6481769bd8f5b430ec723e62c4e2ce4a0a3d364955e96f4",
+      "preview_sha256": "6fca735e02b2580ca94fbc416bbfb50ee332c9643e7b01db7b7ce9bb07d688ae",
+      "credit": {
+        "photo_url": "https://www.flickr.com/photos/tdd/3451732799/",
+        "photo_title": "IMG_7344",
+        "author": "Tomasz Dunn",
+        "country": "Hong Kong",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2009-04-18",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "title": "05 · 眼镜修正 / 64376",
+      "name": "ffhq_64376",
+      "kind": "strength",
+      "file": "panels/05_ffhq_64376_glasses.png",
+      "preview": "panels/05_ffhq_64376_glasses.jpg",
+      "size": [
+        2586,
+        1593
+      ],
+      "sha256": "4e50ca263d9da285ee290374d04f807cb54911be17fb2fb3b258d96a4f39ce1e",
+      "preview_sha256": "8e60dff363c539447ab05d9ff75f56eeefe131a1f38ddad4c9ae410684c89720",
+      "credit": {
+        "photo_url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+        "photo_title": "20170715_113832__KRW0375_FullKR",
+        "author": "KRWonders",
+        "country": "",
+        "license": "Attribution License",
+        "license_url": "https://creativecommons.org/licenses/by/2.0/",
+        "date_uploaded": "2017-08-10",
+        "date_crawled": "2018-10-10"
+      }
+    },
+    {
+      "title": "06 · 眼镜修正 / 67140",
+      "name": "ffhq_67140",
+      "kind": "strength",
+      "file": "panels/06_ffhq_67140_glasses.png",
+      "preview": "panels/06_ffhq_67140_glasses.jpg",
+      "size": [
+        2586,
+        1593
+      ],
+      "sha256": "0cb779116290c770707e28d085bfeed311a3f976164ecd03f58d15c36b442662",
+      "preview_sha256": "ec5284ec9d14a738aad19835109132b1d22feb0d4f792b7944f0c68b74e85745",
+      "credit": {
+        "photo_url": "https://www.flickr.com/photos/duyloc/26878285989/",
+        "photo_title": "DSC_9656",
+        "author": "Lộc Phạm",
+        "country": "",
+        "license": "Public Domain Mark",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "date_uploaded": "2017-11-26",
+        "date_crawled": "2018-10-10"
+      }
+    }
+  ],
+  "source_outputs": [
+    {
+      "file": "deployment/age-quality-final/expanded-ffhq/native1024/64376.png",
+      "sha256": "481aab21dd8d7a6f394b9f57c57b2bbeb1f9d4f74a35619a81e117c23632ac4b"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/wplus_base_same.png",
+      "sha256": "154bc8bb5acd1b1c9a944ebf11fafb14466167b3bc58a44e9e8ec30747ed8344"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/wplus_base_20.png",
+      "sha256": "45f2ceddde3acaf744a6f3797c3e8ebc22b98f1cc6563d890553583dee691654"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/wplus_base_40.png",
+      "sha256": "8bcb94f86b8e7c59401e6b7893e3a54c583f4e1a5efe3cf08248434a36912b8e"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/wplus_base_60.png",
+      "sha256": "c2a51fe6ccdabd8b81e82f9e7f4c1a3f3848bf3f088bc0f325d1480152be9df5"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/wplus_base_75.png",
+      "sha256": "ab347e39ea14f4f9858ba4afd468b2d4f12ce672a51fd0c83fda885ce297f761"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/original_delta_constrained_same.png",
+      "sha256": "154bc8bb5acd1b1c9a944ebf11fafb14466167b3bc58a44e9e8ec30747ed8344"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/original_delta_constrained_20.png",
+      "sha256": "6ff78bd86015e8d1ae52fbbc1a8d45e76259d311e77db39f4d4a6a61bf8c870f"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/original_delta_constrained_40.png",
+      "sha256": "31a7b83c04930fb0f368fc4479bc4141b07ba3478440a03d2e5fb840180ba8d3"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/original_delta_constrained_60.png",
+      "sha256": "2ff5bf2bef18bd74c40f033bc257927477d8a32fbf18e06b531babd830bfdb30"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_64376/original_delta_constrained_75.png",
+      "sha256": "3cf00a53756a657ad7386502b1eda7785412b0ad7cb6948263860dfe10338e6b"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_64376/lowrank_adapter_same.png",
+      "sha256": "a4d44700a31045700c4fe17d782c51447f3e5f3bcd85ff7e7baad6ae742752e2"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_64376/lowrank_adapter_20.png",
+      "sha256": "08619398dedbdd552569b16df260283645cf7f6665c90b1c13e1e4c756546842"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_64376/lowrank_adapter_40.png",
+      "sha256": "815aeffda67a367c45806bce41a0dcb7dd598c7542a391632fa92ed92eef639e"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_64376/lowrank_adapter_60.png",
+      "sha256": "3fb0b3bfd8361f2a66b279a867143b7eda69dc6bae6495781c1797c089657b16"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_64376/lowrank_adapter_75.png",
+      "sha256": "a11f177edce28362e5b4901ddce2cf8b669780ce62f7b14f306f3d2e44aae24a"
+    },
+    {
+      "file": "deployment/age-quality-final/remaining-50plus/native1024/67140.png",
+      "sha256": "6c3e7d3bb3da9adcf36d684c573228870771674d996b4bc3b09184b72dce76ab"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/wplus_base_same.png",
+      "sha256": "fdee3ab7d77973600b5a55ca7265a0fb6ae84e0c6019442a2597df434fe22e1b"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/wplus_base_20.png",
+      "sha256": "d8bd57fde5dbac3ce94deb7fc74052586049943195c0819e5feae1f690a2cb86"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/wplus_base_40.png",
+      "sha256": "1ed6e35c72e1b15f7242a217cd36e4b212401804b292ee8be1003a239572a620"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/wplus_base_60.png",
+      "sha256": "7d2487ddcf6515e03e6b161533b50fbab25013d7a3c04105721374b1e898f800"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/wplus_base_75.png",
+      "sha256": "f0aeb75af4e1a1bd54e2ad832eacb0565d90c9e646eb52e3270fd65c2eecd3f8"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/original_delta_constrained_same.png",
+      "sha256": "fdee3ab7d77973600b5a55ca7265a0fb6ae84e0c6019442a2597df434fe22e1b"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/original_delta_constrained_20.png",
+      "sha256": "c4e7db4694e6295434bfb8d8701fdfda3bd75b0d7290eb6b997b2c6d07c26717"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/original_delta_constrained_40.png",
+      "sha256": "66ef8fd5ccba72b97a79edd318a053d1ba73cc713da1ea824025be1149db7545"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/original_delta_constrained_60.png",
+      "sha256": "0868f43262b0d89429d76e8c545abac0d720daa0454229ce718c7467bcd55850"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_67140/original_delta_constrained_75.png",
+      "sha256": "240d505bc43edcfb4de9161f605b4877e985e28bfc1629df421c29ba6d773525"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_67140/lowrank_adapter_same.png",
+      "sha256": "71c78f2d006e73228b5f24152a628c33bcca78651fbbfadb19820b59ba048312"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_67140/lowrank_adapter_20.png",
+      "sha256": "24b5a0866b2103acd27865b77a87ae1d85c5f3e4929c0508df8427cd1cafd100"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_67140/lowrank_adapter_40.png",
+      "sha256": "bca3ae8818889c19ef21d9a41fc0bc2686e9b17aacb736d22a79ee1804727354"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_67140/lowrank_adapter_60.png",
+      "sha256": "c11ba7da9c9e2250dfbdce93d0a71fbafc93d91056667f2e55192e9d9c9fccff"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_67140/lowrank_adapter_75.png",
+      "sha256": "a4547f47dbc4a6c58c9d761faacb8f1958a40bb20cda38bb4ec3b53e82b1d5d7"
+    },
+    {
+      "file": "deployment/asia-adaptation/20261123/annotated-ffhq/native1024/60764.png",
+      "sha256": "481eacfa34bb430ab7655beef6bd73bab36e6006efada05543611816b45dcf18"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/wplus_base_same.png",
+      "sha256": "d9c19617224fa2bdf1b44608d3513e72018ec8fa4277ff16a19618865a6a0360"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/wplus_base_20.png",
+      "sha256": "d008f588452b48b4e75d2ba64498eb8c9cd3b6777d496a523712e9993c2a7d98"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/wplus_base_40.png",
+      "sha256": "977edacf269b1563771be442a1f0f0146afc073a7dee1e5144983648f83ce2b2"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/wplus_base_60.png",
+      "sha256": "c52ab03e983c6be90488201c85bf05a36521ac492068a6a581318d0ae2c232af"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/wplus_base_75.png",
+      "sha256": "bee9a2029c6ea62f982f6e88bb73ad7bf6d9b1d944e609db529a4a31f59f16a4"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/original_delta_constrained_same.png",
+      "sha256": "d9c19617224fa2bdf1b44608d3513e72018ec8fa4277ff16a19618865a6a0360"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/original_delta_constrained_20.png",
+      "sha256": "1cb6f9420b1119ab1271828c4e67dcc118024a4805b8586b88248bade89f0df9"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/original_delta_constrained_40.png",
+      "sha256": "4846afc8618c5f58aeba4ca8eedf1483451c7776207770b3a8485f4cb1c94efb"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/original_delta_constrained_60.png",
+      "sha256": "52a8b8b464d011747b6f90b4f35fb002dae8c3bac46fda3771a6e66593c50b19"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_60764/original_delta_constrained_75.png",
+      "sha256": "0ea2cd75fdaf2300b2695b6b091935c543a71efc18854f9c1a1a08ad663047cf"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_60764/lowrank_adapter_same.png",
+      "sha256": "2bcedae3ce3b3ac511f119de663d2f6e6800c1fca72aff4c3a04927c16af0b0a"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_60764/lowrank_adapter_20.png",
+      "sha256": "bf2a66cb76a749b4d6dc9c274eee7367fbe9308b7efc960dcb45a61a305d831d"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_60764/lowrank_adapter_40.png",
+      "sha256": "47561e8a3a5cb37f4274ebf419705e2ccaea76f59f56024efac9b5435a875134"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_60764/lowrank_adapter_60.png",
+      "sha256": "7eb344f868feb6ebb72a9e973585795f4e2eb711f9557c8dea7b04133985a66d"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_60764/lowrank_adapter_75.png",
+      "sha256": "1e68e228ce96409209f17db71a26d061df16df5eb8863f5c11bc200e396b931c"
+    },
+    {
+      "file": "deployment/asia-adaptation/20261123/regional-ffhq/native1024/65817.png",
+      "sha256": "640a40190c00ea001e6a375732e9eb089e8a2afc0b2124d13e8cb8fcdcbf6dfa"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/wplus_base_same.png",
+      "sha256": "573699b0d1c8592059b70f76ca60647294102d7f45675e4a206a3e900a1ee387"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/wplus_base_20.png",
+      "sha256": "10f1f0c32473336b7874d237da0fc8bcb73fd6d887fe18d10f5bce5ca088d369"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/wplus_base_40.png",
+      "sha256": "aa91b999dd631d6669b00f6e02b6208258b860dee2e44524fb15035fe7d34acd"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/wplus_base_60.png",
+      "sha256": "7afce5c4f5daf57a46b4824d7956c2f7ff26bf2978b92373958091ed117bcbd3"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/wplus_base_75.png",
+      "sha256": "d2f6c0a1b59687ee3ceb3b8b2099aa283062491c323b0ee3bc48ded7ce219ee2"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/original_delta_constrained_same.png",
+      "sha256": "573699b0d1c8592059b70f76ca60647294102d7f45675e4a206a3e900a1ee387"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/original_delta_constrained_20.png",
+      "sha256": "d95c9728e97d7d6047444ba30d6926e852c3378121db8b1006b5542b25108477"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/original_delta_constrained_40.png",
+      "sha256": "4bb820613d464149212ea8059f9f0d5aa22c121f5d70144720aa01845c0fae6f"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/original_delta_constrained_60.png",
+      "sha256": "92eb3ff9fb6f5eeea6c453f56a4cf97380e9852a7ef0f9b040fb7b9af93ffb9d"
+    },
+    {
+      "file": "deployment/training-runs/original-delta-20261124-160055/evaluation/ffhq_65817/original_delta_constrained_75.png",
+      "sha256": "8603f3c02e96c99354169e787f2ae15c30b881b933cf3a53d999eda8c87ef572"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_65817/lowrank_adapter_same.png",
+      "sha256": "33d98b24f9cfd52634c296d5e80140790c56f895fdfaef21392a81c47492c741"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_65817/lowrank_adapter_20.png",
+      "sha256": "b3c79b2a6b5bd57668ac72427eef5515a4b6a1077cd0a16b5bfd8e5edfdc11d2"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_65817/lowrank_adapter_40.png",
+      "sha256": "ba510a818f59b165fd0103dd3ebd46174086a2d031aca37abfba9e2d2e0ed727"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_65817/lowrank_adapter_60.png",
+      "sha256": "335d112269f7c57e38a14ce3060502d3d992da0122cf46b4368649071dcf3e68"
+    },
+    {
+      "file": "deployment/training-runs/e4e-demo-complete-20261130-023759/evaluation/ffhq_65817/lowrank_adapter_75.png",
+      "sha256": "15dede418e11f0be199dbe91a3cf3ff5b618b27cfbe76f807a737ecf75f4ead5"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/projected_e4e_scale_5.png",
+      "sha256": "444644d158357780deec3a91d50763d56e3682b9f9c3f85e4faa4dafdd821e3c"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/projected_e4e_scale_7.5.png",
+      "sha256": "72104ceb54762aca090a53cf0b30ca518bedaa4275ada6050096efd8873136f1"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/projected_e4e_scale_10.png",
+      "sha256": "4f0f4a89f0a6cc0697b6e3f01f4dbf6ed2565e671f9c71707052804e86e6e90e"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/smooth_minus12_scale_5.png",
+      "sha256": "18639fda135fa4976fbaeff59f9acb124413c46e4f9cb437b69c67b4b7c5b134"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/smooth_minus12_scale_7.5.png",
+      "sha256": "8573357936e850229cadd8ae2e17f2216d04620627d33468d9d4e05ec049209c"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/smooth_minus12_scale_10.png",
+      "sha256": "2e718df39e4f15d5fcfbd3873d012217e325827e6a634650effe112d8a1eacf5"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_67140/projected_e4e_scale_5.png",
+      "sha256": "edea05c427ace7d74151a5bc7a52dc75386756e6d93737ebdaedc82519f06d9f"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_67140/projected_e4e_scale_7.5.png",
+      "sha256": "53d1623375308bf3aaee544c1ade9b71efdc25321f7f1aadf8992d191da0a372"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_67140/projected_e4e_scale_10.png",
+      "sha256": "91fbb7cec9df36cf56c1f58d0d4eb90c9954c5379a2d0ffc196f36d190088fa2"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_67140/smooth_minus12_scale_5.png",
+      "sha256": "96e03a61b1a09ae59c45ef8ecd5e6d85a7d8a9e129f2ecc56b9f691f7ba7e7e9"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_67140/smooth_minus12_scale_7.5.png",
+      "sha256": "c877d71c954c347695818eec56459f256837de249b1b9340d9f8b3381b4b7e2e"
+    },
+    {
+      "file": "deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_67140/smooth_minus12_scale_10.png",
+      "sha256": "504fdb9960f2d29d52245f0b3ecc38319a508bb8de23fe59d58acb8ecb225229"
+    }
+  ],
+  "browser": {
+    "passed": true,
+    "panels": 6,
+    "pdf_pages": 7,
+    "all_panels_http200_sha256_exact": true,
+    "pdf_download_sha256_exact": true,
+    "zip_crc": true,
+    "offline_assets_complete": true,
+    "mobile_width": 390,
+    "no_document_overflow": true,
+    "errors": [],
+    "bad_responses": [],
+    "new_gpu_jobs": 0
+  },
+  "archive": {
+    "pdf_pages": 7,
+    "pdf_sha256": "32975256bed833fe1bf7b1f9f9828ef410a709e5b6a33188a55597fd542b6bae",
+    "zip_bytes": 45967825,
+    "zip_sha256": "ec8f20996bbf44dea176a2fa59c853eeace1aca40a73a24c011299daa57209b6"
+  },
+  "limitations": [
+    "Historic SAM rows include per-photo W+ fitting, not an untouched original release.",
+    "Latest row is the low-rank target-age research branch, not the strength-only live demo.",
+    "Same photos across different historical inference protocols; not a single-variable ablation, blind benchmark or universal improvement claim.",
+    "Shown glasses examples do not imply exact retention of original frames or no unwanted glasses on all inputs."
+  ]
+}
