@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "7644721",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "validation": "UI only using recorded actual model PNG/API fixtures; no GPU or new inference.",
+  "new_gpu_jobs": 0,
+  "files": [
+    {
+      "file": "原型/人脸年龄变换原型_v5.html",
+      "sha256": "2e1b4e3a8dab392d3148211cf52ac057701602c7c9ed4a38ba797ee19cdd1978",
+      "served_bytes_match": true
+    },
+    {
+      "file": "原型/age-mirror.css",
+      "sha256": "3945f97802611a3bf17a9a765b9f1a593fe3b7d50753f987cde52278c55ebefa",
+      "served_bytes_match": true
+    }
+  ],
+  "static_pages_preserved": [
+    "/teacher-brief/",
+    "/age-target-comparison/"
+  ],
+  "generation_or_weights_changed": false,
+  "source": {
+    "id": "FFHQ64376",
+    "author": "KRWonders",
+    "url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "note": "Previously generated age-edited pictures replayed for frontend screenshots."
+  },
+  "readability": {
+    "passed": true,
+    "minimum_enabled_control_and_static_text_contrast": 5.616833837444974,
+    "scope": "Computed text contrast on solid surfaces, not text over variable photographs, physical camera, or generated age accuracy.",
+    "states": [
+      {
+        "state": "capture-1440",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 9.58805705801013
+      },
+      {
+        "state": "processing-1440",
+        "checked_elements": 3,
+        "minimum_enabled_text_contrast": 17.9278402530276
+      },
+      {
+        "state": "capture-390",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 9.58805705801013
+      },
+      {
+        "state": "processing-390",
+        "checked_elements": 3,
+        "minimum_enabled_text_contrast": 17.9278402530276
+      },
+      {
+        "state": "capture-320",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 9.58805705801013
+      },
+      {
+        "state": "processing-320",
+        "checked_elements": 3,
+        "minimum_enabled_text_contrast": 17.9278402530276
+      },
+      {
+        "state": "results-1440",
+        "checked_elements": 10,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "results-1080",
+        "checked_elements": 10,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "results-390",
+        "checked_elements": 10,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "results-320",
+        "checked_elements": 10,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "grid-1600",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "grid-1440",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "grid-1080",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "grid-720",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "grid-390",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "grid-320",
+        "checked_elements": 5,
+        "minimum_enabled_text_contrast": 6.288529680665899
+      },
+      {
+        "state": "detail-390",
+        "checked_elements": 7,
+        "minimum_enabled_text_contrast": 8.413448105002368
+      },
+      {
+        "state": "settings-390",
+        "checked_elements": 6,
+        "minimum_enabled_text_contrast": 5.616833837444974
+      }
+    ],
+    "errors": []
+  },
+  "fixture_regression": {
+    "passed": true,
+    "validation": "Frontend regression with recorded API/PNG fixtures; no new real inference or physical-camera/hand accuracy claim.",
+    "controls": [
+      "strength",
+      "target_age"
+    ],
+    "empty_cells": [
+      0,
+      0
+    ],
+    "errors": [
+      [],
+      []
+    ],
+    "grid_export": [
+      3264,
+      3408
+    ],
+    "receipt": "deployment/frontend-mono-20261202/final-regression/browser.json",
+    "final_published_files_verified": true
+  },
+  "generation_service": "Previous one-hour GPU allocation expired before this styling task; not restarted for UI verification."
+}
