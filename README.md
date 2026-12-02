@@ -1,8 +1,11 @@
 # 基于对抗生成网络的人脸年龄变换系统
 
+**当前完整交付入口：[部署、权重、图谱与复现说明](integration/交付与复现.md)**。当前e4e目标年龄演示、历史研究候选和真实效果限制分开记录；新同学请先读此页。
+
+
 这是《卓越工程实践》课程项目的组内共享工作目录，题目为“基于对抗生成网络的人脸年龄变换系统”。仓库保留课程原始资料、往年文档模板、课堂讨论报告、公开资料检索记录和后续项目文档，方便组员共同查看、讨论和迭代。
 
-**同学先看：[莫贝研究进展与接手指南](integration/研究进展与同学接手.md)**：做了什么、哪些改善有效／未通过、当前基线、高清效果与一键下载。新增[研究资源Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/research-mobei-2026-11-17)按需提供高清演示、固定数据、研究检查点和数值记录；默认看效果无需GPU。
+**同学先看：[项目研究进展与接手指南](integration/研究进展与同学接手.md)**：做了什么、哪些改善有效／未通过、当前基线、高清效果与一键下载。新增[研究资源Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/research-mobei-2026-11-17)按需提供高清演示、固定数据、研究检查点和数值记录；默认看效果无需GPU。
 
 **最新方案直观看效果**：[单页年龄轨迹说明](integration/quality/20261129_e4e单页年龄轨迹.md)，转发后打开 `http://localhost:16512/age-e4e-timeline/`。选一个人，同时看原照和7档e4e渐进−12结果，支持轮播、原始／保色和整组高清下载。Scale表示变化强度，没有固定对应年龄；每图另标独立参考估龄。复用29张开发图的真实输出，无需GPU。
 
@@ -46,11 +49,11 @@
 
 [最新712图数据／权重／报告Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/research-mobei-native-full-2026-11-24)按需恢复，默认仅下载证据和四张署名对照；不自动切换模型。
 
-## 莫贝研究与新机接手（2026-11-16）
+## 模型研究与新机接手（2026-11-16）
 
 独立开发分支 `dev/mobei-gan-portable-20261116` 已整理 CUDA 部署适配、高清数据处理、两组100步GAN训练和固定评估。原始 Release 与线上默认模型保持原样；同龄重建略改善、跨龄身份仍有退步，有限生成器参数更新尚未显示额外收益。
 
-新服务器直接克隆此分支，运行 `bash integration/setup_codex_cli.sh --start`：脚本在需要时安装 Codex CLI，沿用莫贝的 SpacetimeAI 中转站配置，首次仅隐藏询问 API Key，然后让 Codex 自动读取 [迁移与研究接手提示词](integration/迁移与研究接手提示词_20261116.md)。无须另传源码补丁或复制长提示词。
+新服务器直接克隆此分支，运行 `bash integration/setup_codex_cli.sh --start`：脚本在需要时安装 Codex CLI，沿用已有 SpacetimeAI 中转站配置，首次仅隐藏询问 API Key，然后让 Codex 自动读取 [迁移与研究接手提示词](integration/迁移与研究接手提示词_20261116.md)。无须另传源码补丁或复制长提示词。
 
 [新机快速开始](integration/新机器快速开始.md) · [配对实验设置与结果](integration/quality/20261113_高清数据与生成器配对实验.md) · [数据来源核查](integration/quality/20261113_训练数据来源核查与选型.md)。权重／数据／用户照片不进入Git，由Release或原机另行恢复。以下历史昇腾演示入口仍保留；新机请先按本节接手。
 
@@ -58,7 +61,7 @@
 
 最新[重建与潜变量质量改进](integration/quality/20261116_重建与潜变量质量改进.md)已取得更明显的单图身份重建收益，上传人像同龄SFace约.55→.85；高龄纹理和自然度仍待改善。另两组800步通用训练收益有限，未替换默认。真实原生结果入口`/quality-sprint/`，新增可选慢速W+质量模式，不改原始模型文件。
 
-莫贝已确认该版本为[基线v1](integration/quality/baselines/sam-wplus-v1.json)，源码标签`baseline/sam-wplus-v1-20261116`。后续[纹理与年龄约束对照](integration/quality/20261117_基线与纹理年龄对照.md)已完成12图探索、11图追加复核及真实API验收，单独保留在`/quality-next/`。显式`texture`候选平均改善身份与粗糙纹理，有个别高龄退步；基线页面不覆盖，不以共享估龄分数证明真实年龄效果，GPU任务已退出。
+项目负责人已确认该版本为[基线v1](integration/quality/baselines/sam-wplus-v1.json)，源码标签`baseline/sam-wplus-v1-20261116`。后续[纹理与年龄约束对照](integration/quality/20261117_基线与纹理年龄对照.md)已完成12图探索、11图追加复核及真实API验收，单独保留在`/quality-next/`。显式`texture`候选平均改善身份与粗糙纹理，有个别高龄退步；基线页面不覆盖，不以共享估龄分数证明真实年龄效果，GPU任务已退出。
 
 [新增外部人像测试](integration/quality/20261117_新增外部人像测试.md)重试已完成32张官方测试照、320个真实1024输出，`/external-review/`可查看全部基线／纹理候选对照。跨龄身份均值.786→.803，仍有26/128条件退步及暗光、彩色漂移等失败。23图颜色约束配对试验也已完成，复核16图色度误差下降9.66%、身份收益小且区间包含零，未达预设门槛，保留研究结果、不晋升。确定性重复检查、完整失败与图片可下载；GPU任务均结束，不更换基线权重，不把共享估龄当年龄准确性。
 

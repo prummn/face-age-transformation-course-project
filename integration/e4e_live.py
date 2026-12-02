@@ -29,6 +29,11 @@ def verify_assets():
         if h.hexdigest() != expected:
             raise ValueError("Changed e4e asset: " + str(path))
         checks[str(path.relative_to(ROOT))] = expected
+    portable = ROOT / 'integration/models/e4e-delivery-20261202.json'
+    if portable.is_file():
+        for relative, expected in json.loads(portable.read_text())['runtime_checks'].items():
+            check(ROOT / relative, expected)
+        return checks
     for name in ["e4e_ffhq_encode.pt", "sfe_editor_light.pt", "stylegan2-ffhq-config-f.pt"]:
         spec = json.loads((ROOT/"integration/models"/("sfe-"+name+".json")).read_text())
         check(WEIGHTS/name, spec["sha256"])

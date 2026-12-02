@@ -16,12 +16,12 @@ CHANNELS = [(1,97), (1,175), (2,120), (2,288), (6,421), (8,237)]
 
 
 def verify_target_assets():
-    expected = json.loads((RESEARCH/'experiment.json').read_text())['frozen_inputs']
-    evidence = json.loads((ROOT/'integration/quality/evidence/e4e-p0-age-control-20261130.json').read_text())
-    specs = {RESEARCH/'front_layer16.pt': expected[str(RESEARCH/'front_layer16.pt')],
-             RESEARCH/'lowrank_adapter.pt': evidence['runs']['adapter']['checkpoint']['sha256']}
-    for name in ['e4e_age_controller.py','e4e_conditional_editor.py','e4e_front_editor.py','e4e_target_adapters.py']:
-        specs[ROOT/'integration'/name] = expected[str(RESEARCH/'source'/name)]
+    portable = ROOT / 'integration/models/e4e-delivery-20261202.json'
+    if portable.is_file():
+        specs = {ROOT / name: digest for name, digest in
+                 json.loads(portable.read_text())['target_checks'].items()}
+    else:
+        specs = legacy_target_specs()
     checks = {}
     for path, wanted in specs.items():
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -29,6 +29,16 @@ def verify_target_assets():
             raise ValueError('Target-age asset changed: ' + str(path))
         checks[str(path.relative_to(ROOT))] = actual
     return checks
+
+
+def legacy_target_specs():
+    expected = json.loads((RESEARCH/'experiment.json').read_text())['frozen_inputs']
+    evidence = json.loads((ROOT/'integration/quality/evidence/e4e-p0-age-control-20261130.json').read_text())
+    specs = {RESEARCH/'front_layer16.pt': expected[str(RESEARCH/'front_layer16.pt')],
+             RESEARCH/'lowrank_adapter.pt': evidence['runs']['adapter']['checkpoint']['sha256']}
+    for name in ['e4e_age_controller.py','e4e_conditional_editor.py','e4e_front_editor.py','e4e_target_adapters.py']:
+        specs[ROOT/'integration'/name] = expected[str(RESEARCH/'source'/name)]
+    return specs
 
 
 class E4ETargetLiveMixin(E4ELiveMixin):

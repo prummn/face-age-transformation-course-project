@@ -70,3 +70,6 @@ deployment/
 /原型/age-hrfae-covered-review
 
 /原型/teacher-brief
+
+# Isolated environment for the portable demo
+/.venv-age/

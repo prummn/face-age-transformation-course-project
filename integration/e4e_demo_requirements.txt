@@ -1,0 +1,11 @@
+# Python3.10/3.11. Install Torch separately for the machine's CUDA in an isolated venv.
+# The verified runtime is torch2.6.0 + torchvision0.21.0 (CUDA12.4 build).
+numpy==1.26.4
+Pillow==11.3.0
+opencv-python-headless==4.11.0.86
+timm==1.0.22
+pyarrow==20.0.0
+fastapi==0.115.14
+uvicorn==0.34.3
+huggingface-hub==0.36.0
+safetensors==0.6.2
