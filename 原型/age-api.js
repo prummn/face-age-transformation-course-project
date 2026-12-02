@@ -5,9 +5,18 @@
 
   const state = {ready:false, checking:false, error:'', session:null, serial:0, health:null};
   const pending = new Map();
-  const strengthControl = {kind:'strength',min:-10,max:10,defaults:[-10,-5,0,2.5,5,7.5,10]};
+  const strengthControl = {kind:'strength',min:-10,max:10,defaults:[-10,-5,-2.5,0,2.5,5,7.5,10]};
   const requestedE4E = new URLSearchParams(location.search).get('editor') === 'e4e';
-  const control = () => state.health?.control || (requestedE4E ? strengthControl : {kind:'target_age'});
+  const control = () => {
+    const offered = state.health?.control || (requestedE4E ? strengthControl : {kind:'target_age'});
+    // The existing engine accepts continuous scales. Expand its legacy seven
+    // defaults with one real -2.5 request so the grid has eight generated faces.
+    const legacy = [-10,-5,0,2.5,5,7.5,10];
+    if (offered.kind === 'strength' && offered.defaults?.length === legacy.length &&
+        offered.defaults.every((value,index)=>value===legacy[index]) && offered.min<=-2.5 && offered.max>=-2.5)
+      return {...offered,defaults:[...strengthControl.defaults]};
+    return offered;
+  };
   const strengthMode = () => control().kind === 'strength';
   const $ = selector => document.querySelector(selector);
 
@@ -33,7 +42,7 @@
       $('#targetKind option[value="age"]').textContent='编辑强度';
       $('#targetKind option[value="delta"]').hidden=true;
       const input=$('#targetAgeInput');input.min=-10;input.max=10;input.step=.5;input.placeholder='−10 至 10，例如 2.5';input.setAttribute('aria-label','添加编辑强度');
-      if (!$('#agePresets [data-scales]')) $('#agePresets').innerHTML='<button data-scales="all">全部七档</button><button data-scales="older">只看重建与老化</button>';
+      if (!$('#agePresets [data-scales]')) $('#agePresets').innerHTML='<button data-scales="all">完整八档</button><button data-scales="older">只看重建与老化</button>';
       $('#bEditAge').textContent='编辑强度';
       $('#bContinue').textContent='生成这组变化';
     }

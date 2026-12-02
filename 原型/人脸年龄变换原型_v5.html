@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#f4f2ec">
 <title>时空镜 · 年龄手记</title>
 <style>
 :root{--paper:#f5f5f7;--white:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#dedee3;--green:#1d1d1f;--error:#c42b32;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif}
@@ -140,7 +140,7 @@ body[data-backend="live"] #s-grid .age-page{display:flex;flex-direction:column}b
   <p class="small" id="resultDisclosure">演示滤镜</p>
  </section>
  <section id="s-detail" hidden><h2 id="detailMeta">前后对比</h2><div class="view-select"><button class="active" id="bCropView">人脸对比</button><button id="bPasteView">回贴原图</button></div><div class="color-view" id="detailColorView" hidden role="group" aria-label="对比色彩版本"><button data-color-view="preserved">保留原肤色</button><button data-color-view="raw">原始模型</button></div><div class="cmp" id="cmp"><canvas id="cmpA"></canvas><canvas id="cmpB"></canvas><span class="cmp-label left" id="lblA">原始照片</span><span class="cmp-label right" id="lblB">目标年龄</span><div class="handle" id="handle"></div></div><label class="visually-hidden" for="split">对比分割线</label><input type="range" id="split" min="0" max="100" value="50"><div class="row actions"><button id="bBack">返回手记</button><button class="primary" id="bSave">保存对比</button></div><button class="text native-download" id="bDetailNativeSave" hidden>下载原生 1024 PNG</button><p class="help-line" id="detailDisclosure">演示滤镜 · 外观模拟</p></section>
- <section id="s-overview" hidden><h2 id="overviewTitle">九宫格 · 年龄走马灯</h2><div class="overview-grid" id="overviewGrid"></div><div class="row actions"><button id="bOverviewBack">返回手记</button><button id="bOverviewPlay">暂停走马灯</button><button class="primary" id="bOverviewSave">导出拼图</button></div></section>
+ <section id="s-overview" hidden><div class="overview-heading"><p class="overview-eyebrow">时空镜 · 年龄手记</p><h2 id="overviewTitle">同一个你，不同时刻</h2><p class="overview-subtitle" id="overviewSubtitle">原照居中，沿外圈看年龄变化。</p></div><div class="overview-grid" id="overviewGrid"></div><div class="row actions"><button id="bOverviewBack">返回镜子</button><button id="bOverviewPlay">暂停走马灯</button><button class="primary" id="bOverviewSave">保存九宫格</button></div></section>
  </main>
 </div>
 <div class="dialog" id="infoSheet" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle"><div class="dialog-card"><div class="sheet-heading"><h2 id="infoTitle">选项</h2><button class="icon-button" id="bInfoClose" aria-label="关闭选项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -208,8 +208,9 @@ function eightTargets(age){
  const picked=new Set([-30,-20,-15,-10,10,15,20,30].map(d=>age+d).filter(inRange));
  for(const d of [-35,35,-40,40]){if(picked.size>=8)break;const v=age+d;if(inRange(v))picked.add(v);}
  if(picked.size>=8)return{targets:[...picked].sort((a,b)=>a-b).slice(0,8),alias:null};
- const alias=FIXED_LADDER.includes(age)?age:null;
- return{targets:FIXED_LADDER.filter(t=>t!==age),alias};
+ const fallback=FIXED_LADDER.filter(t=>t!==age);
+ for(const value of [5,15,25,35,45,55,65,75,85,90]){if(fallback.length>=8)break;if(value!==age&&!fallback.includes(value))fallback.push(value);}
+ return{targets:fallback.sort((a,b)=>a-b).slice(0,8),alias:null};
 }
 function resetGestures(){
  G.samples=[];G.palmSince=null;G.palmLatched=false;G.lastPose='none';G.hand=null;
@@ -827,23 +828,40 @@ function playOverviewIntro(){
  ring.forEach((slot,k)=>overviewIntroTimers.push(setTimeout(()=>reveal(all[slot]),260+k*300)));
  overviewIntroTimers.push(setTimeout(()=>{if(token===overviewBuild&&S.state==='s-overview')startOverviewPlay();},260+ring.length*300+450));
 }
+function overviewFace(page){
+ // The mirror carousel uses the whole scene; the contact sheet uses the same
+ // FFHQ crop for source and generated faces so camera aspect ratio cannot shrink them.
+ return page.t===null||page.alias?(S.referenceFace||S.face):resultImage(page.t);
+}
+function overviewCaption(page){
+ if(page.t===null)return{title:'此刻',detail:'原照'};
+ if(page.alias)return{title:targetLabel(page.t),detail:'当前照片，未生成'};
+ if(!strengthMode())return{title:`${page.t} 岁`,detail:'目标年龄'};
+ return{title:page.t===0?'重建':page.t<0?'年轻化':'老化',detail:targetLabel(page.t)};
+}
 function buildOverview(){
  clearOverviewIntro();stopOverviewPlay();show('s-overview');
- $('#overviewTitle').textContent=strengthMode()?'九宫格 · 年龄变化（强度控制）':'九宫格 · 年龄走马灯';
+ $('#overviewTitle').textContent='同一个你，不同时刻';
  const grid=$('#overviewGrid');grid.replaceChildren();
  const original=S.pages.find(p=>p.t===null)||null;
  const others=S.pages.filter(p=>p.t!==null).sort((a,b)=>a.age-b.age).slice(0,8);
+ const generated=others.filter(p=>!p.alias&&S.results.has(p.t)).length;
+ $('#overviewSubtitle').textContent=`${generated} 张变化 · 1 张原照${strengthMode()?' · 编辑强度不等于岁数':''}`;
+ $('#bOverviewBack').textContent=S.mode==='mirror'?'返回镜子':'返回手记';
  const ring=[0,1,2,5,8,7,6,3],slots=new Array(9).fill(null);
  slots[4]=original;ring.forEach((slot,i)=>{if(others[i])slots[slot]=others[i];});
- slots.forEach((p,slot)=>{
-  const b=document.createElement('button');b.className='overview-card'+(slot===4?' is-current':'');
-  if(!p){b.disabled=true;b.classList.add('is-empty');b.textContent='未生成';grid.append(b);return;}
-  const c=canvas(p.image.width,p.image.height);c.getContext('2d').drawImage(p.image,0,0,c.width,c.height);
-  const caption=document.createElement('span');
-  caption.textContent=p.t===null?`此刻 · ${S.age} 岁`:`${targetLabel(p.t)}${p.alias?' · 当前照片，未生成':adapters().live?' · '+(resultVersion(p.t).corrected?'保色':'原始'):''}`;
-  b.append(c,caption);
-  b.onclick=()=>{if(p.t!==null&&!p.alias)openDetail(p.t);else toast(p.alias?'这一档使用当前照片。':'这是原始照片。');};
-  grid.append(b);
+ slots.forEach((page,slot)=>{
+  const card=document.createElement('button');card.className='overview-card'+(slot===4?' is-current':'');
+  if(!page){card.disabled=true;card.classList.add('is-empty');card.textContent='未选择此档';grid.append(card);return;}
+  const source=overviewFace(page);if(!source)return;
+  const image=canvas(source.width,source.height);image.getContext('2d').drawImage(source,0,0);
+  const label=overviewCaption(page),caption=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');
+  title.textContent=label.title;detail.textContent=label.detail;caption.append(title,detail);
+  card.dataset.target=page.t===null?'source':String(page.t);card.dataset.generated=String(page.t!==null&&!page.alias);
+  card.setAttribute('aria-label',page.t===null?'原照，查看人脸原图':`${label.title} · ${label.detail}，查看对比`);
+  card.append(image,caption);
+  card.onclick=()=>{if(page.t!==null&&!page.alias)openDetail(page.t);else toast(page.alias?'这一档使用当前照片。':'这是对齐原照，完整照片保留在镜子中。');};
+  grid.append(card);
  });
  playOverviewIntro();
 }
@@ -880,17 +898,25 @@ function saveNative(){const p=S.pages[S.pageIndex];if(p&&!p.alias)return saveNat
 function savePick(){if(!comparisonImages||S.pick===null)return;const out=canvas($('#cmpA').width,$('#cmpA').height),g=out.getContext('2d');g.drawImage($('#cmpA'),0,0);g.drawImage($('#cmpB'),0,0);const labeled=exportLabel(out,`${S.age} 岁 → ${targetLabel(S.pick)} · ${S.view==='paste'?'回贴':'人脸'}对比`);release(out);return saveCanvas(labeled,`时空镜_${S.view}_对比_${S.age}岁至${targetLabel(S.pick)}.png`);}
 function saveOverview(){
  const cards=[...document.querySelectorAll('#overviewGrid .overview-card')];
- const cols=3,cell=300,rowH=352,rows=Math.max(1,Math.ceil(cards.length/cols));
- const sheet=canvas(cols*cell,rows*rowH),g=sheet.getContext('2d');
- g.fillStyle='#f5f3ee';g.fillRect(0,0,sheet.width,sheet.height);
- cards.forEach((card,i)=>{
-  const c=card.querySelector('canvas'),cap=card.querySelector('span');
-  const x=(i%cols)*cell,y=Math.floor(i/cols)*rowH;
-  if(c)g.drawImage(c,x,y,cell,cell);else{g.fillStyle='#eceaf3';g.fillRect(x,y,cell,cell);}
-  g.fillStyle='#28352e';g.font='17px sans-serif';g.fillText(cap?cap.textContent:card.textContent,x+14,y+cell+26,cell-28);
+ if(!cards.length)return;
+ const cell=1024,gap=24,pad=72,top=144,width=pad*2+cell*3+gap*2;
+ const sheet=canvas(width,top+cell*3+gap*2+144),g=sheet.getContext('2d');
+ g.fillStyle='#f4f2ec';g.fillRect(0,0,sheet.width,sheet.height);
+ g.fillStyle='#244c44';g.font='600 52px sans-serif';g.fillText('时空镜 · 同一个你，不同时刻',pad,89);
+ cards.forEach((card,index)=>{
+  const source=card.querySelector('canvas'),label=card.querySelector('span');
+  const x=pad+(index%3)*(cell+gap),y=top+Math.floor(index/3)*(cell+gap);
+  g.fillStyle='#e6e8df';g.fillRect(x,y,cell,cell);
+  if(source)g.drawImage(source,x,y,cell,cell);
+  const shade=g.createLinearGradient(0,y+cell-200,0,y+cell);shade.addColorStop(0,'#102b2600');shade.addColorStop(1,'#102b26dd');
+  g.fillStyle=shade;g.fillRect(x,y+cell-200,cell,200);
+  g.fillStyle='#fffdf7';g.font='600 43px sans-serif';g.fillText(label?.querySelector('strong')?.textContent||card.textContent,x+32,y+cell-74);
+  g.font='30px sans-serif';g.fillText(label?.querySelector('small')?.textContent||'',x+32,y+cell-30);
  });
- const labeled=exportLabel(sheet,'时空镜 · 九宫格',S.colorView==='raw'?'原始模型':adapters().live&&[...S.results.values()].some(r=>r.ageMeta?.color_preservation?.applied)?'保色后处理（不适用的照片保留原始结果）':'原始模型');
- release(sheet);return saveCanvas(labeled,`时空镜_九宫格_${S.age}岁.png`);
+ const version=S.colorView==='raw'?'原始输出':adapters().live&&[...S.results.values()].some(r=>r.ageMeta?.color_preservation?.applied)?'含保色后处理':'原始输出';
+ g.fillStyle='#52675e';g.font='30px sans-serif';
+ g.fillText(`${version} · ${strengthMode()?'编辑强度不等于具体年龄':'列示为请求年龄'} · 年龄外观模拟`,pad,sheet.height-72,width-pad*2);
+ return saveCanvas(sheet,'时空镜_九宫格.png');
 }
 
 // Phone interaction never depends on staying in the camera view.

@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "9009c5d",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "job_id": "j-1796194087-703880",
+  "new_gpu_jobs": 0,
+  "reused_running_single_gpu_service": true,
+  "source": {
+    "id": "FFHQ64376",
+    "author": "KRWonders",
+    "url": "https://www.flickr.com/photos/koreanwonders/36345325941/",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "derivatives": "Landscape validation input and age-edited screenshots"
+  },
+  "production_files": [
+    {
+      "file": "原型/人脸年龄变换原型_v5.html",
+      "sha256": "1cdef71d34469a9fa9097bf9812a9837581b0c1f0b82bac4a67522447f26c33c",
+      "served_bytes_match": true
+    },
+    {
+      "file": "原型/age-api.js",
+      "sha256": "b3574c7705d3282bd808f78c6251f8be00fd98903598d35a72cc3cfadee4f684",
+      "served_bytes_match": true
+    },
+    {
+      "file": "原型/age-mirror.css",
+      "sha256": "96fde9d61db981acefb118643137fa3cbca0b78069eb22a0a75201eaa42f5313",
+      "served_bytes_match": true
+    }
+  ],
+  "static_pages_preserved": [
+    {
+      "path": "/teacher-brief/",
+      "status": 200
+    },
+    {
+      "path": "/age-target-comparison/",
+      "status": 200
+    },
+    {
+      "path": "/age-e4e-timeline/",
+      "status": 200
+    }
+  ],
+  "health_ready_at_publication": true,
+  "api": {
+    "passed": true,
+    "prepare_seconds": 0.499052113853395,
+    "outputs": [
+      {
+        "scale": -10,
+        "request_seconds": 0.8208663258701563,
+        "model_seconds": 0.076,
+        "raw_sha256": "5b8e65578da2307cc71aa91f280b9644dbba35c7d5ea02435183aabb72e9856d",
+        "color_sha256": "5b8e65578da2307cc71aa91f280b9644dbba35c7d5ea02435183aabb72e9856d"
+      },
+      {
+        "scale": -5,
+        "request_seconds": 0.797088379971683,
+        "model_seconds": 0.039,
+        "raw_sha256": "65e6c8a587140c0aa03f35a9b760f531d8adc1a336b6136c7ed6434d92278f4d",
+        "color_sha256": "65e6c8a587140c0aa03f35a9b760f531d8adc1a336b6136c7ed6434d92278f4d"
+      },
+      {
+        "scale": -2.5,
+        "request_seconds": 0.7996643828228116,
+        "model_seconds": 0.039,
+        "raw_sha256": "0af680325282cf2ba23000bdacc4cd5fda7dcdeac9e5cc2a1436233319e4a6df",
+        "color_sha256": "0af680325282cf2ba23000bdacc4cd5fda7dcdeac9e5cc2a1436233319e4a6df"
+      },
+      {
+        "scale": 0,
+        "request_seconds": 0.8078300287015736,
+        "model_seconds": 0.039,
+        "raw_sha256": "db0052d2ae6d408c29b60ce9e8c179e6709bbf0c5a19e8aa3047cc906d5c27ba",
+        "color_sha256": "db0052d2ae6d408c29b60ce9e8c179e6709bbf0c5a19e8aa3047cc906d5c27ba"
+      },
+      {
+        "scale": 2.5,
+        "request_seconds": 0.808055215049535,
+        "model_seconds": 0.039,
+        "raw_sha256": "d1b298c9a5a03b7a6c5571b35ec1ef36d36a9b36a1b3aceb3b2c4b4361aebadf",
+        "color_sha256": "d1b298c9a5a03b7a6c5571b35ec1ef36d36a9b36a1b3aceb3b2c4b4361aebadf"
+      },
+      {
+        "scale": 5,
+        "request_seconds": 0.7962815561331809,
+        "model_seconds": 0.039,
+        "raw_sha256": "36abb234f7dd06d1a4e446ad0090fd282f747d9ae4756d25240c8a15bd9d2aea",
+        "color_sha256": "36abb234f7dd06d1a4e446ad0090fd282f747d9ae4756d25240c8a15bd9d2aea"
+      },
+      {
+        "scale": 7.5,
+        "request_seconds": 0.7794816358946264,
+        "model_seconds": 0.039,
+        "raw_sha256": "2fa3d50ba59ae7805af972e3195ea328b93b10cb643ef2d7fa84d52f5b985c72",
+        "color_sha256": "2fa3d50ba59ae7805af972e3195ea328b93b10cb643ef2d7fa84d52f5b985c72"
+      },
+      {
+        "scale": 10,
+        "request_seconds": 0.7606647787615657,
+        "model_seconds": 0.038,
+        "raw_sha256": "af35706788c058de2971cab3cec31fc98681247f43f5559b475d1fc481bec31f",
+        "color_sha256": "af35706788c058de2971cab3cec31fc98681247f43f5559b475d1fc481bec31f"
+      }
+    ],
+    "invalid_controls_rejected": [
+      {
+        "target_age": 75
+      },
+      {
+        "target_scale": 11
+      },
+      {
+        "target_scale": 2.5,
+        "target_age": 40
+      },
+      {
+        "target_scale": 0,
+        "enhance": true
+      }
+    ],
+    "deleted_session_status": 410,
+    "inflight_delete_statuses": [
+      410,
+      410,
+      410
+    ]
+  },
+  "previous_seven_scales_pixel_exact": [
+    -10,
+    -5,
+    0,
+    2.5,
+    5,
+    7.5,
+    10
+  ],
+  "previous_api_receipt": "deployment/runs/20261202-045905/acceptance/api.json",
+  "real_browser": {
+    "passed": true,
+    "actual_inference_requests": 8,
+    "scales": [
+      -10,
+      -5,
+      -2.5,
+      0,
+      2.5,
+      5,
+      7.5,
+      10
+    ],
+    "native_tiles_pixel_exact": true,
+    "source": {
+      "size": [
+        1800,
+        1013
+      ],
+      "page": [
+        1800,
+        1013
+      ]
+    },
+    "generated_tiles": 8,
+    "center_source": 1,
+    "empty_tiles": 0,
+    "export_size": [
+      3264,
+      3408
+    ],
+    "native_download": [
+      1024,
+      1024
+    ],
+    "compare_color_return": true,
+    "phone_view": true,
+    "clear": true,
+    "errors": [],
+    "new_gpu_jobs": 0
+  },
+  "responsive_layouts": [
+    {
+      "width": 1600,
+      "height": 900,
+      "overflow": false,
+      "square_tiles": true,
+      "all_actions_visible_and_clickable": true
+    },
+    {
+      "width": 1440,
+      "height": 1050,
+      "overflow": false,
+      "square_tiles": true,
+      "all_actions_visible_and_clickable": true
+    },
+    {
+      "width": 1080,
+      "height": 1920,
+      "overflow": false,
+      "square_tiles": true,
+      "all_actions_visible_and_clickable": true
+    },
+    {
+      "width": 720,
+      "height": 2560,
+      "overflow": false,
+      "square_tiles": true,
+      "all_actions_visible_and_clickable": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "square_tiles": true,
+      "all_actions_visible_and_clickable": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": false,
+      "square_tiles": true,
+      "all_actions_visible_and_clickable": true
+    }
+  ],
+  "prerecorded_camera": {
+    "passed": true,
+    "state": {
+      "source": "camera",
+      "stream": true,
+      "mode": "mirror",
+      "targets": [
+        -10,
+        -5,
+        -2.5,
+        0,
+        2.5,
+        5,
+        7.5,
+        10
+      ],
+      "pages": 9,
+      "playing": true,
+      "reflection": true
+    },
+    "input": "Prerecorded FFHQ64376 public portrait as camera; real detection, alignment and e4e inference. Not a physical webcam test or head-motion accuracy validation.",
+    "clear_stops_stream_and_session": true,
+    "errors": []
+  },
+  "auto_capture_tracking": {
+    "passed": true,
+    "frontend_only": true,
+    "new_gpu_jobs": 0,
+    "checks": {
+      "sole_face_reacquired_and_countdown_reset": true,
+      "short_gap_preserves_track": true,
+      "multiple_faces_require_selection": true,
+      "results_keep_subject_and_last_seen": true,
+      "lost_face_timeout_ms": 5000,
+      "timeout_preserved": true
+    },
+    "errors": []
+  },
+  "recorded_fixture_regression": {
+    "passed": true,
+    "validation": "Frontend regression with recorded API/PNG fixtures; no new real inference or physical-camera/hand accuracy claim.",
+    "controls": [
+      "strength",
+      "target_age"
+    ],
+    "all_errors": [
+      [],
+      []
+    ],
+    "new_gpu_jobs": 0
+  },
+  "physical_camera_and_hand_accuracy_claim": false,
+  "checked_utc": "2026-12-02T07:37:08.046097+00:00"
+}

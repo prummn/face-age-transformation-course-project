@@ -16,7 +16,7 @@ from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 
-SCALES = [-10, -5, 0, 2.5, 5, 7.5, 10]
+SCALES = [-10, -5, -2.5, 0, 2.5, 5, 7.5, 10]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -27,7 +27,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument('--fixtures', type=Path, required=True, help='Existing 20261129 real e4e acceptance directory')
+    parser.add_argument('--fixtures', type=Path, required=True, help='Recorded real e4e acceptance directory with all eight scale PNGs including -2.5')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--chrome', default='/tmp/face-age-chrome/chrome')
     args = parser.parse_args()
@@ -53,7 +53,7 @@ def main():
                     path = route.request.url.split('/api/', 1)[1]
                     data = {}
                     if path == 'health':
-                        control = {'kind':kind, 'defaults':SCALES, 'target_age_supported':kind=='target_age'}
+                        control = {'kind':kind, 'min':-10, 'max':10, 'defaults':[-10,-5,0,2.5,5,7.5,10], 'target_age_supported':kind=='target_age'}
                         data = {'ready':True, 'control':control, 'features':{'source_color_preservation':True}}
                     elif path == 'prepare':
                         data = {'session_id':'frontend-fixture', 'alignment':'sam_ffhq', 'aligned_image':aligned,
@@ -110,10 +110,11 @@ def main():
                 page.wait_for_function("document.querySelectorAll('#overviewGrid .in').length===9 && !!overviewTimer")
                 assert page.locator('#overviewGrid .overview-card').count() == 9
                 assert page.locator('#overviewGrid .overview-card').nth(4).get_attribute('class').find('is-current') >= 0
-                assert page.locator('#overviewGrid .is-empty').count() == (1 if kind=='strength' else 0)
+                assert page.locator('#overviewGrid .is-empty').count() == 0
                 captions = page.locator('#overviewGrid .overview-card:not(.is-current) span').all_text_contents()
                 if kind == 'strength':
-                    assert all('强度' in value for value in captions)
+                    assert page.locator('#overviewGrid .overview-card:not(.is-current) small').count()==8
+                    assert all('强度' in value for value in page.locator('#overviewGrid .overview-card:not(.is-current) small').all_text_contents())
                 before = page.locator('#overviewGrid .is-active').evaluate('(el)=>[...el.parentNode.children].indexOf(el)')
                 page.wait_for_timeout(1500)
                 assert page.locator('#overviewGrid .is-active').count() == 1
@@ -134,7 +135,7 @@ def main():
                 with page.expect_download() as event:
                     page.locator('#bOverviewSave').click()
                 grid_path = out/f'{kind}-grid.png';event.value.save_as(grid_path)
-                assert struct.unpack('>II',grid_path.read_bytes()[16:24]) == (900,1124)
+                assert struct.unpack('>II',grid_path.read_bytes()[16:24]) == (3264,3408)
                 page.locator('#overviewGrid .overview-card:not(.is-empty):not(.is-current)').first.click()
                 assert page.locator('#s-detail').is_visible()
                 assert ('强度' in page.locator('#lblB').text_content()) == (kind=='strength')
@@ -188,14 +189,11 @@ def main():
                 page.locator('#agePresets [data-scales="older"]' if kind=='strength' else '#agePresets [data-preset="decades"]').click()
                 page.locator('#bContinue').click();page.wait_for_function("S.state==='s-grid'&&!S.generating")
                 assert page.evaluate('S.targets') == custom
-                # Alias slots may reuse only an explicitly labelled source photo in age mode.
+                # Extreme source ages still request eight generated outputs, without a source alias.
                 if kind == 'target_age':
                     page.evaluate("showInput();S.targetsTouched=false;document.querySelector('#currentAgeInput').value=10")
                     page.locator('#bContinue').click();page.wait_for_function("S.state==='s-grid'&&!S.generating")
-                    assert page.evaluate('S.alias===10 && !S.results.has(10)')
-                    page.evaluate('goPage(S.pages.findIndex(p=>p.alias))')
-                    assert page.locator('#bNativeSave').is_hidden() and page.locator('#bCompareNow').is_disabled()
-                    assert '未进行模型生成' in page.locator('#resultDisclosure').text_content()
+                    assert page.evaluate('S.alias===null && S.targets.length===8 && S.results.size===8 && !S.targets.includes(10)')
                 # Start camera for gestures on an uploaded source; closing it must release the stream.
                 page.evaluate('stopCamera();S.gestureCamera=false;S.gestureEnabled=false')
                 page.locator('#bGesture').click();page.wait_for_function('!!S.stream && S.gestureCamera')
@@ -233,8 +231,8 @@ def main():
                 page.route('**/api/health',lambda r:r.fulfill(status=503,content_type='application/json',body='{"detail":"fixture offline"}'))
                 page.evaluate('AgeMirrorAPI.health()')
                 assert page.evaluate('!AgeMirrorAPI.state.ready && !!AgeMirrorAdapters.live && !!AgeMirrorAdapters.generate')
-                reports.append({'control':kind,'layout':layout,'grid_cells':9,'empty_cells':1 if kind=='strength' else 0,
-                    'native_download_pixels_exact':True,'grid_export':[900,1124], 'gestures':gestures,
+                reports.append({'control':kind,'layout':layout,'grid_cells':9,'empty_cells':0,
+                    'native_download_pixels_exact':True,'grid_export':[3264,3408], 'gestures':gestures,
                     'pause_respected':True,'custom_targets_preserved':True,'clear_releases_stream_and_session':True,'late_camera_released':late_camera,'lost_face_camera_only_5s':True,
                     'disconnected_no_filter_fallback':True,'errors':errors})
                 context.close()

@@ -14,7 +14,7 @@ from urllib.request import build_opener, ProxyHandler, Request
 
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO = ROOT/'deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/reference.png'
-SCALES = [-10,-5,0,2.5,5,7.5,10]
+SCALES = [-10,-5,-2.5,0,2.5,5,7.5,10]
 
 
 def api(url, out):
@@ -93,10 +93,10 @@ def browser(url, out):
                 assert not p.locator('.age-edit').is_visible()
                 assert '强度' in p.locator('#targetEditor summary').text_content()
                 p.locator('#bContinue').click()
-        p.wait_for_function("S.state==='s-grid'&&S.results.size===7",timeout=120000)
+        p.wait_for_function("S.state==='s-grid'&&S.results.size===8",timeout=120000)
         state=p.evaluate("({mode:S.mode,targets:S.targets,pages:S.pages.length,model:AgeMirrorAPI.state.health.model,playing:!!S.autoTimer,raw:S.colorView})")
         (out/'browser-state.json').write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n')
-        assert state['targets']==SCALES and state['pages']==8 and state['mode']=='mirror' and state['raw']=='raw',state
+        assert state['targets']==SCALES and state['pages']==9 and state['mode']=='mirror' and state['raw']=='raw',state
         before=p.evaluate('S.pageIndex');p.wait_for_function('(i)=>S.pageIndex!==i',arg=before,timeout=7000)
         p.evaluate('stopPlay();goPage(5)')
         assert '强度' in p.locator('#mirrorAge').text_content()
@@ -143,7 +143,7 @@ def camera(url, out):
             p.locator('#bStartCamera').click()
         p.wait_for_function("S.state==='s-grid'||S.state==='s-input'",timeout=120000)
         if p.evaluate("S.state==='s-input'"):p.locator('#bContinue').click()
-        p.wait_for_function("S.state==='s-grid'&&S.results.size===7",timeout=120000)
+        p.wait_for_function("S.state==='s-grid'&&S.results.size===8",timeout=120000)
         state=p.evaluate("({source:S.source,stream:!!S.stream,mode:S.mode,targets:S.targets,pages:S.pages.length,playing:!!S.autoTimer,reflection:document.querySelector('#immersiveMirror').classList.contains('camera-reflection')})")
         assert state['source']=='camera' and state['stream'] and state['reflection'] and state['targets']==SCALES,state
         p.evaluate('stopPlay();goPage(5)')
