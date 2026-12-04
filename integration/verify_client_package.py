@@ -38,7 +38,7 @@ def main():
     try:
         with tempfile.TemporaryDirectory() as clean:
             # No repo resources or installed Python are available in this cwd.
-            proc=subprocess.Popen(cmd,cwd=clean,env=dict(os.environ,FACE_AGE_CLIENT_API_TOKEN='packaging-fixture'),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+            proc=subprocess.Popen(cmd,cwd=clean,env=dict(os.environ,FACE_AGE_CLIENT_API_TOKEN='packaging-fixture'),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8')
             try:
                 deadline=time.monotonic()+12;base=f'http://127.0.0.1:{port}'
                 while time.monotonic()<deadline:

@@ -7,6 +7,8 @@ on:
       - '.github/workflows/portable-clients.yml'
       - 'integration/client*'
       - 'integration/frontend_bundle.py'
+      - 'integration/verify_client_package.py'
+      - 'integration/package_client_artifact.py'
       - 'integration/gateway.py'
       - 'android/**'
 permissions:
