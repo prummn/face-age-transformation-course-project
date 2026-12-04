@@ -1,6 +1,8 @@
 """Loopback, same-origin bridge to a configurable inference API."""
 import json
 import os
+import ssl
+import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,7 +18,15 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-urlopen = build_opener(ProxyHandler({}), NoRedirect()).open
+from urllib.request import HTTPSHandler
+
+tls_context = ssl.create_default_context()
+bundled_ca = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent)) / 'certs/cacert.pem'
+if bundled_ca.is_file():
+    # Add Mozilla roots to OS trust; keep locally installed organizational roots.
+    # Frozen macOS Python cannot rely on the build machine's OpenSSL CA path.
+    tls_context.load_verify_locations(cafile=str(bundled_ca))
+urlopen = build_opener(ProxyHandler({}), NoRedirect(), HTTPSHandler(context=tls_context)).open
 
 PROTOTYPE = Path(os.environ.get("FACE_AGE_PROTOTYPE_DIR",
                                str(Path(__file__).resolve().parents[1] / "原型"))).resolve()
