@@ -12,6 +12,23 @@
 
 环境使用Python3.12、torch2.6.0/torchvision0.21.0的CUDA12.4依赖组合和现有演示依赖；原镜像conda base中的Python3.13/torch2.8不升级不卸载。依赖安装镜像不改变要求的版本。大文件传输使用镜像时，仍必须核验官方清单中的每个分片、完整模型、归档成员的大小和SHA256。
 
+## 已完成的无卡验收（2026-12-04）
+
+[验证记录](../../quality/evidence/suanjia-staging-20261204.json)保存实际版本与结果：约2.20GiB的live配置已恢复，24个Release资产及完整文件／归档成员通过大小和SHA256核验，47项运行时／目标年龄资源校验通过；`pip check`通过。真实后端、生成器、编码器、StyleSpace及FairFace模块均成功导入，检查峰值RSS约597MiB，无OOM。没有加载完整模型张量，也没有执行真实模型推理。
+
+`check`通过；`start`在无卡状态明确拒绝，`status`报告未运行，`stop`不影响其他进程。8765／65512没有开启。本次未租卡、未训练、未接入线上队列；开卡后的真实验收仍须完成。GPU驱动在无卡容器中观察为535.247.01，实际挂卡后的兼容性以CUDA初始化和参考图校验为准，不更换共享驱动。
+
+需要复查时，在算家云项目目录执行：
+
+```sh
+.venv-age/bin/python integration/restore_current_demo.py --profile live --verify-only
+.venv-age/bin/python -m pip check
+# 此脚本专用于无卡准备验收，不加载模型，不代表推理ready
+.venv-age/bin/python integration/hosts/suanjia/verify_prepared.py
+```
+
+日志中的 `environment-ready.json`、`weights-ready.json`、`verification.json`分别记录依赖、完整权重核验和模块导入结果；`check.log`及`start-preflight.log`记录无卡启停验证。下载断点与已校验资产保留在项目`deployment/release-cache/`，无需重复下载。
+
 ## 管理连接
 
 平台提供的2020端口先经过服务器菜单，认证方法只有password，不能直接把平台入口改成公钥免密。当前采用独立管理链路：

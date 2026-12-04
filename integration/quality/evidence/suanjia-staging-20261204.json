@@ -1,0 +1,105 @@
+{
+  "recorded_at_utc": "2026-12-04T06:19:12.959458+00:00",
+  "outcome": "prepared_without_gpu",
+  "code_verified_commit": "bb879c6aa3ef3b795a255a9bf56d092cc0eb7e29",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "environment": {
+    "python": "3.12.3 (main, Aug 14 2025, 17:47:21) [GCC 13.3.0]",
+    "packages": {
+      "torch": "2.6.0",
+      "torchvision": "0.21.0",
+      "numpy": "1.26.4",
+      "Pillow": "11.3.0",
+      "opencv-python-headless": "4.11.0.86",
+      "timm": "1.0.22",
+      "pyarrow": "20.0.0",
+      "fastapi": "0.115.14",
+      "uvicorn": "0.34.3"
+    },
+    "shared_environment_modified": false
+  },
+  "weights": {
+    "release": "face-age-delivery-2026-12-02",
+    "profile": "live",
+    "transport": "https://ghfast.top/https://github.com/",
+    "canonical_manifest_changed": false,
+    "part_sizes_and_sha256_verified": true,
+    "full_files_and_archive_inventory_verified": true,
+    "timestamp": 1796364505.0007443
+  },
+  "runtime_imports": {
+    "passed": true,
+    "python": "3.12.3 (main, Aug 14 2025, 17:47:21) [GCC 13.3.0]",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda_build": "12.4",
+    "cuda_available": false,
+    "gpu_count": 0,
+    "backend_imported": true,
+    "backend_ready": false,
+    "runtime_modules_imported": [
+      "inference_only",
+      "stylespace",
+      "faceattr"
+    ],
+    "initialization_skipped": true,
+    "weights_and_runtime_hashes": 47,
+    "torch_threads": 1,
+    "peak_rss_mib": 597.0,
+    "actual_model_inference_performed": false,
+    "reason": "No-GPU staging instance; full model load requires an assigned card and more RAM"
+  },
+  "instance": {
+    "os": "Ubuntu 24.04",
+    "cpu_cores_quota": 0.5,
+    "cgroup_memory_bytes": 1073741824,
+    "assigned_gpu_count": 0,
+    "persistent_disk_gib": 50,
+    "nvidia_driver_observed": "535.247.01"
+  },
+  "existing_conda_preserved": {
+    "python": "3.13.5",
+    "torch": "2.8.0",
+    "torchvision": "0.23.0",
+    "numpy": "2.3.3"
+  },
+  "live_inventory": {
+    "items": 10,
+    "assets": 24,
+    "bytes": 2357538160
+  },
+  "checks": {
+    "pip_check": "passed",
+    "canonical_part_and_complete_sha256": "passed",
+    "runtime_and_target_hash_count": 47,
+    "no_gpu_start_refused": "passed",
+    "status_no_model_process": "passed",
+    "stop_without_unrelated_processes": "passed",
+    "ports_8765_65512_listening": false,
+    "oom_kill_count": 0,
+    "ssh_public_key_login": "passed",
+    "relay_reconnection": "passed"
+  },
+  "management": {
+    "workspace_ssh_alias": "face-age-suanjia",
+    "platform_2020_accepts_public_key": false,
+    "relay_bind_scope": "loopback only",
+    "public_model_api_opened": false,
+    "credentials_added_to_repository": false
+  },
+  "paths": {
+    "repo": "/root/sj-tmp/face-age-transformation-course-project",
+    "venv": "/root/sj-tmp/face-age-env",
+    "logs": "/root/sj-tmp/face-age-bootstrap",
+    "launcher": "/root/start_face_age.sh"
+  },
+  "paid_gpu_requested": false,
+  "training_started": false,
+  "cloud_queue_consumer_started": false,
+  "production_upstream_changed": false,
+  "pending": [
+    "Assign at most one idle CUDA GPU and increase instance RAM (minimum 8GiB; recommended 16GiB+)",
+    "Run model warmup, CPU/CUDA reference parity and real prepare/transform/cancellation acceptance",
+    "Connect validated node to cloud queue as an optional compute provider"
+  ]
+}
