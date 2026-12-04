@@ -1,0 +1,60 @@
+# 算家云备用推理主机
+
+此目录为已授权的算家云无卡实例准备当前e4e/StyleGAN2推理环境；不调用租卡接口，不训练，不自动替换线上仪电服务。
+
+## 目录和版本
+
+- 源码：`/root/sj-tmp/face-age-transformation-course-project`，研究分支 `dev/mobei-gan-portable-20261116`；实际准备提交见交付证据。
+- 独立环境：`/root/sj-tmp/face-age-env`，项目 `.venv-age` 为指向该环境的软链接。
+- 权重/运行时：项目 `deployment/` 下，沿用固定Release `face-age-delivery-2026-12-02` 的 `live` 配置（runtime、weights、base、evidence）。不恢复历史训练全集和27GiB全归档。
+- 准备日志、版本清单和私有启动配置：`/root/sj-tmp/face-age-bootstrap`。`server.env` 仅本机root可读，不提交Git。
+- 系统盘30GB，持久数据盘50GB。无卡实例实际cgroup为0.5核/1GB内存；`free -h`显示宿主机总内存，不能据此认为实例有1TB可用。
+
+环境使用Python3.12、torch2.6.0/torchvision0.21.0的CUDA12.4依赖组合和现有演示依赖；原镜像conda base中的Python3.13/torch2.8不升级不卸载。依赖安装镜像不改变要求的版本。大文件传输使用镜像时，仍必须核验官方清单中的每个分片、完整模型、归档成员的大小和SHA256。
+
+## 管理连接
+
+平台提供的2020端口先经过服务器菜单，认证方法只有password，不能直接把平台入口改成公钥免密。当前采用独立管理链路：
+
+```
+当前开发工作区 → 腾讯云SSH跳板 → 腾讯云127.0.0.1:22240 → 算家云127.0.0.1:22122
+```
+
+当前工作区的SSH别名为 `face-age-suanjia`；该别名和独立管理私钥位于工作区 `/root/.ssh/`，不在仓库/安装包。算家云用自己的机器密钥主动连接腾讯云受限账户，只允许建立此指定回环转发、不能交互登录。22122和22240都不监听公网；平台原密码登录不改动。
+
+```sh
+# 仅适用于已经配置别名和独立密钥的开发工作区
+ssh face-age-suanjia
+```
+
+这不代表其他人的笔记本已自动拥有管理权限；需要时添加各自的公钥，不复制或公开现有私钥。终端用户仍使用腾讯云HTTPS入口，不需要这些管理连接。
+
+实例重启后若后台进程被平台清除，可在平台终端运行：
+
+```sh
+bash /root/sj-tmp/face-age-transformation-course-project/integration/hosts/suanjia/start_access.sh
+```
+
+系统盘和数据盘均按平台说明停机保留，但实例释放/迁移/重置的保留规则须以平台控制台为准。后台监督进程不等于在容器重建后会自动复活；不修改原平台启动脚本。
+
+## 开卡后的检查与启停
+
+无卡状态只准备下载和环境，**1GB内存不足以加载完整模型**。后续在平台控制台手动选择最多一张获授权GPU，并提高实例内存；启动器最低检查8GiB，建议16GiB或以上。演示曾在H200观察约3.55GiB显存，这不是峰值或所有卡的保证；普通CUDA卡建议至少8GiB显存并实测。
+
+```sh
+# 检查文件、包版本和是否有已分配GPU；不会申请GPU
+bash /root/start_face_age.sh check
+# 有GPU且通过内存/占用预检后启动当前真实模型
+bash /root/start_face_age.sh start
+# 状态与日志
+bash /root/start_face_age.sh status
+tail -n 50 /root/sj-tmp/face-age-bootstrap/service.log
+# 只停止该启动器记录且核对过的本项目进程
+bash /root/start_face_age.sh stop
+```
+
+模型后端127.0.0.1:8765、网页网关127.0.0.1:65512；设置独立API令牌，不直接公开未鉴权服务。模型就绪以携带令牌的 `/api/v1/health` 为准，不能把进程存在当作ready。
+
+开卡后的真实验收：模型加载/预热、参考图配方重放、选脸对齐、八目标1024PNG（原始/保色）、非法输入和在途清除。无卡准备不能代替这些验收。
+
+本次不启动无卡节点的云队列消费代理，避免不能推理的节点领取用户任务。待GPU真实验收通过后，再将其接入腾讯云为可选计算来源，用户域名与邀请码无需改动。

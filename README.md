@@ -4,6 +4,8 @@
 
 **跨平台客户端：[云端登录测试包](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-cloud-client-preview-2026-12-04)**。双击进入 `https://api.prummn.site/`，个人激活后拍照生成，无需用户运行SSH；[云端部署与资源限制](integration/cloud/README.md)。当前真实生成验收受仪电任务池配额不足阻塞，入口已上线。
 
+**算家云备用主机**：[环境准备、免密管理与开卡后启停](integration/hosts/suanjia/README.md)。权重沿用当前交付版；无卡阶段只检查环境和文件，不领取线上生成任务。
+
 这是《卓越工程实践》课程项目的组内共享工作目录，题目为“基于对抗生成网络的人脸年龄变换系统”。仓库保留课程原始资料、往年文档模板、课堂讨论报告、公开资料检索记录和后续项目文档，方便组员共同查看、讨论和迭代。
 
 **同学先看：[项目研究进展与接手指南](integration/研究进展与同学接手.md)**：做了什么、哪些改善有效／未通过、当前基线、高清效果与一键下载。新增[研究资源Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/research-mobei-2026-11-17)按需提供高清演示、固定数据、研究检查点和数值记录；默认看效果无需GPU。
