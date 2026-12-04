@@ -3,7 +3,7 @@
 - Windows x64：`face-age-client-windows-x64.zip` → 双击 `face-age-client.exe`，进入系统浏览器。
 - Linux x64：`face-age-client-linux-x64.tar.gz` → `./face-age-client`，进入系统浏览器。
 - macOS Apple Silicon / Intel：下载对应 `macos-arm64` / `macos-x64` ZIP，解压打开 `FaceAgeClient.app`。
-- Android：下载 [Android 0.3.0 测试版](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204)，加载同一HTTPS入口，使用应用内WebView；本版包含最新进度、平台状态和竖屏铺满取景。需较新的WebView/WebGL/WASM。
+- Android：直接下载 [Android 0.3.0 APK](https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-android-0.3.0-20261204/face-age-client-android-0.3.0.apk)，加载同一HTTPS入口，使用应用内WebView；本版包含最新进度、平台状态和竖屏铺满取景。首次只需个人激活码。若要求填写地址／令牌，请在系统应用信息检查是否仍是0.1.0旧版，再安装此带版本号的APK。需较新的WebView/WebGL/WASM。
 
 管理员登录后访问 `/admin`，可为同学创建一次性个人激活码、设置额度、停用账户。各设备邀请码仅首次兑换，长期会话通过安全HttpOnly Cookie管理；凭据和平台密钥不打进安装包。个人照片与任务有归属校验，不能读取或清除他人结果。
 

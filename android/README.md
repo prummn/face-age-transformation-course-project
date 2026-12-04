@@ -1,6 +1,8 @@
 # Android时空镜客户端
 
-可直接从[客户端测试版Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204)下载 `face-age-client-android-test.apk`；以下为源码构建方式。
+直接下载 [Android 0.3.0 安装包](https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-android-0.3.0-20261204/face-age-client-android-0.3.0.apk)，或查看[对应Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204)。带版本号的附件与同页 `face-age-client-android-test.apk` 内容相同；以下为源码构建方式。
+
+如果打开后要求填写HTTP/HTTPS地址和服务令牌，请在系统“设置 → 应用 → 时空镜”核对版本。0.1.0是旧手动连接器，应安装上面的0.3.0；新版首次打开只要求个人激活码。旧发布页也有同名 `face-age-client-android-test.apk`，请按此处带版本号的链接下载。若签名冲突不能覆盖安装，再卸载旧版后安装；卸载会清除该应用的本机登录数据。
 
 直接用Android Studio打开本目录，或在JDK17+、Android SDK35/build-tools35.0.0环境运行：
 
