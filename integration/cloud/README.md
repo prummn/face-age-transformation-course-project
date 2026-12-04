@@ -1,0 +1,63 @@
+# 个人登录入口与GPU代理
+
+当前入口：`https://api.prummn.site/`。普通使用者首次输入个人激活码，之后由系统浏览器的Secure/HttpOnly/SameSite会话自动续期。新桌面包双击打开此地址，Android WebView也直接加载此受信源。用户不需要SSH、Python或平台账号。
+
+## 已部署位置
+
+- 腾讯云：`82.156.15.24`，Ubuntu22.04，云服务 `/opt/face-age-cloud/code/cloud`，白名单前端 `/opt/face-age-cloud/web`。
+- 独立环境：`/opt/face-age-cloud/venv`。系统Python及已有MySQL、原站点未升级/替换。
+- 账户数据库：`/var/lib/face-age-cloud/accounts.sqlite`，服务用户 `faceage-cloud`，目录0700/数据库0600。仅保存散列凭据、身份与额度，不保存照片和潜变量。
+- 图像、任务载荷、结果和模型会话映射仅在网关内存；结果客户端接收后确认释放，未接收结果2分钟过期，其他任务15分钟，选脸会话空闲30分钟。清除会话阻止迟到结果发布。
+- 云服务只绑定127.0.0.1:18780。Nginx新增 `api.prummn.site` 虚拟主机提供可信HTTPS，保留 `prummn.site` 原HTTP页面。代理关闭请求/响应磁盘缓冲，API不缓存、静态MediaPipe文件可缓存。
+- 仪电CPU代理位于原项目 `deployment/cloud-agent/`，配置与日志不进Git。常驻代理主动HTTPS拉任务，平台SDK凭据仅保留在仪电。GPU仍通过既有内网反向隧道18765提供真实api/v1。
+
+## 管理员的操作
+
+首次项目管理员激活码通过私有交付提供，不写仓库。登录后打开 `https://api.prummn.site/admin`，可给同学创建一次性激活码、设置每日请求额度和停用用户。一个邀请码绑定一次设备/浏览器登录；清除浏览器凭据或更换设备后需新的邀请。
+
+服务端应急生成管理员邀请（管理员维护使用，不是终端用户操作）：
+
+```sh
+cd /opt/face-age-cloud/code
+sudo -u faceage-cloud /opt/face-age-cloud/venv/bin/python -m cloud.server invite --admin --label 管理员 --quota 2000
+```
+
+首版采用短期访问会话（15分钟）与原子轮换刷新凭据（14天）。令牌仅在安全Cookie中传输，刷新凭据散列保存；用户、机器和管理员权限分开。网页登录优先采用浏览器自身的会话保护，不再要求客户端自行把刷新密钥写入跨平台JSON。机器密钥由服务端CLI生成后单独交付计算代理，不打进安装包。
+
+## 服务启停与日志
+
+腾讯云：
+
+```sh
+sudo systemctl status face-age-cloud
+sudo systemctl restart face-age-cloud
+sudo journalctl -u face-age-cloud -f
+sudo systemctl stop face-age-cloud
+```
+
+Nginx配置 `/etc/nginx/sites-available/face-age-api.conf`。修改先 `sudo nginx -t`，再reload；不要停止原网站。TLS证书 `/etc/letsencrypt/live/face-age-api/`，续期由专用timer管理。
+
+仪电工作区代理一次性管理员启动：
+
+```sh
+bash integration/cloud/run_agent.sh >> deployment/cloud-agent/agent.log 2>&1 &
+```
+
+监督进程/代理各有独占锁防止重复运行。停止记录的监督进程会让代理释放**自身记录且仍匹配的**本项目GPU任务；不操作他人的服务或训练。可通过 `/proc/<PID>/cmdline` 核对后，对 `deployment/cloud-agent/supervisor.pid` 记录的PID发送TERM。异常退出时还有平台单任务1小时上限兜底。
+
+## 自动算力与限制
+
+- 健康检查、激活登录、打开网页不唤醒GPU。确认人脸发起实际处理才入队。
+- 代理复用当前目标年龄配方，最多1张GPU。平台排队上限10分钟、单任务上限1小时，空闲5分钟释放自己创建的任务；默认每日代理租约预算2小时（包含等待/准备，保守计时）。
+- 默认个人每日200次处理请求，一组8年龄通常9次；管理员可调整。云队列最多8个活动任务、每用户最多2个，照片内存预算256MiB。
+- GPU容器 `Internet=False` 保持原样，联网工作区承担转发；工作区停止、额度耗尽或平台无卡时会显示不可用/等待。
+- 云服务重启丢失内存中的任务/图片，会使旧处理失效；代理收到新的服务epoch会清理已知后端会话。刷新登录可恢复账户，原照片需重新处理。
+- 当前模型仍是e4e/StyleGAN2目标年龄研究预览，5/10岁、高龄和实拍身份保持的既有质量限制未解决。
+
+## 验证
+
+```sh
+PYTHONPATH=integration FACE_AGE_SKIP_INIT=1 python -m unittest discover -s integration/tests -p test_cloud_gateway.py -v
+```
+
+协议测试使用明确的测试计算节点，仅证明权限与生命周期，不证明真实生成。实际云端生成记录单独交付。Windows/macOS/Linux摄像头与Android真机/RK3288尚须设备验收，发行签名尚未完成。

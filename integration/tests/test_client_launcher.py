@@ -19,6 +19,12 @@ class ClientLauncherTests(unittest.TestCase):
             self.assertIn(required, paths)
         self.assertFalse(any('review' in path for path in paths))
 
+    def test_double_click_opens_cloud_without_ssh_or_gpu_wait(self):
+        with patch.object(sys,'argv',['face-age-client']),patch.object(client_launcher.webbrowser,'open',return_value=True) as browser,patch.object(client_launcher,'run') as legacy:
+            self.assertEqual(client_launcher.main(),0)
+            browser.assert_called_once_with('https://api.prummn.site/')
+            legacy.assert_not_called()
+
     def test_resource_root_source_mode(self):
         self.assertEqual(client_launcher.resource_root(), Path(__file__).resolve().parents[2])
 

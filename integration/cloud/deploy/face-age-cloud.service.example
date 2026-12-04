@@ -1,0 +1,20 @@
+[Unit]
+Description=Face Age authenticated cloud gateway
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=faceage-cloud
+Group=faceage-cloud
+WorkingDirectory=/opt/face-age-cloud/code
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/face-age-cloud/venv/bin/python -m cloud.server serve --web /opt/face-age-cloud/web --public-url https://api.prummn.site
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/face-age-cloud
+[Install]
+WantedBy=multi-user.target

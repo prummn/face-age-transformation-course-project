@@ -1,0 +1,117 @@
+"""Cloud authentication, tenancy, leases and cancellation; no real model."""
+import json
+from pathlib import Path
+import secrets
+import sys
+import tempfile
+import unittest
+from fastapi.testclient import TestClient
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from cloud.server import create_app
+
+class CloudGatewayTests(unittest.TestCase):
+    def setUp(self):
+        self.folder=tempfile.TemporaryDirectory();self.root=Path(self.folder.name)
+        self.app=create_app(self.root/'db.sqlite',self.root,'https://testserver')
+        self.accounts=self.app.state.accounts;self.queue=self.app.state.queue
+        self.admin=self.client('admin');self.alice=self.client();self.bob=self.client()
+        self.worker=self.accounts.worker_create('fixture-worker')
+        self.wh={'Authorization':'Bearer '+self.worker['token']}
+        self.w=TestClient(self.app,base_url='https://testserver')
+        self.w.post('/worker/v1/heartbeat',headers=self.wh,json={'state':'sleeping','health':{}})
+    def tearDown(self):self.folder.cleanup()
+    def client(self,role='user'):
+        client=TestClient(self.app,base_url='https://testserver')
+        code=self.accounts.invite(role=role)
+        response=client.post('/auth/activate',json={'code':code})
+        self.assertEqual(response.status_code,200)
+        return client
+    def prepare(self,client=None,nonce=None):
+        return (client or self.alice).post('/api/prepare',headers={'X-Request-ID':nonce or secrets.token_urlsafe(24)},json={'image':'data:image/png;base64,fixture','face':{'x':.1,'y':.1,'w':.5,'h':.5}})
+    def lease(self):return self.queue.lease(self.worker['worker_id'])
+    def complete_prepare(self):
+        job=self.prepare().json();lease=self.lease()
+        response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{'session_id':'remote_fixture_session_1234','aligned_image':'fixture','alignment':'sam_ffhq'}})
+        self.assertEqual(response.status_code,200)
+        return job,lease
+    def test_routes_require_correct_user_or_machine(self):
+        blank=TestClient(self.app,base_url='https://testserver')
+        self.assertEqual(blank.get('/api/health').status_code,401)
+        self.assertEqual(blank.post('/api/prepare',content=b'bad').status_code,401)
+        self.assertEqual(self.alice.post('/worker/v1/heartbeat',json={'state':'ready'}).status_code,401)
+        self.assertEqual(self.w.get('/api/health',headers=self.wh).status_code,401)
+    def test_invitation_single_use_and_only_hashes_persist(self):
+        code=self.accounts.invite();c=TestClient(self.app,base_url='https://testserver')
+        first=c.post('/auth/activate',json={'code':code});self.assertEqual(first.status_code,200)
+        self.assertEqual(c.post('/auth/activate',json={'code':code}).status_code,401)
+        self.assertIn('httponly',first.headers['set-cookie'].lower());self.assertIn('secure',first.headers['set-cookie'].lower())
+        self.assertNotIn(code,(self.root/'db.sqlite').read_bytes().decode('latin1'))
+        self.assertNotIn('access_token',first.json())
+    def test_refresh_rotates_and_rejects_previous_secret(self):
+        old=self.alice.cookies.get('__Host-face_age_refresh')
+        self.assertEqual(self.alice.post('/auth/refresh',json={}).status_code,200)
+        self.assertNotEqual(old,self.alice.cookies.get('__Host-face_age_refresh'))
+        self.assertEqual(self.alice.post('/auth/refresh',json={'refresh_token':old}).status_code,401)
+    def test_origin_is_checked_even_for_valid_cookie(self):
+        response=self.alice.post('/auth/logout',headers={'Origin':'https://other.example'})
+        self.assertEqual(response.status_code,403)
+        self.assertEqual(self.alice.get('/api/cloud/me').status_code,200)
+    def test_regular_user_cannot_create_invites_or_list_users(self):
+        self.assertEqual(self.alice.get('/api/cloud/admin/users').status_code,403)
+        self.assertEqual(self.alice.post('/api/cloud/admin/invites',json={}).status_code,403)
+        self.assertEqual(self.admin.post('/api/cloud/admin/invites',json={'label':'classmate'}).status_code,200)
+    def test_sleeping_gpu_is_not_reported_model_ready(self):
+        info=self.alice.get('/api/v1/health').json()
+        self.assertFalse(info['ready']);self.assertTrue(info['cloud']['accepting_requests'])
+        self.assertEqual(len(self.queue.jobs),0)
+    def test_cancel_before_upload_arrives_tombstones_request(self):
+        nonce=secrets.token_urlsafe(24)
+        self.assertEqual(self.alice.delete('/api/cloud/requests/'+nonce).status_code,200)
+        self.assertEqual(self.prepare(nonce=nonce).status_code,410)
+    def test_user_cannot_read_cancel_or_delete_another_users_data(self):
+        job=self.prepare().json()
+        self.assertEqual(self.bob.get('/api/cloud/jobs/'+job['job_id']).status_code,404)
+        self.assertEqual(self.bob.delete('/api/sessions/'+job['session_id']).status_code,404)
+        self.assertEqual(self.bob.delete('/api/cloud/jobs/'+job['job_id']+'/result').status_code,404)
+        self.assertEqual(self.queue.jobs[job['job_id']].state,'queued')
+    def test_clear_during_prepare_rejects_late_worker_result(self):
+        job=self.prepare().json();lease=self.lease()
+        self.assertEqual(self.alice.delete('/api/sessions/'+job['session_id']).status_code,200)
+        response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{'session_id':'remote_session_fixture_123'}})
+        self.assertEqual(response.status_code,410)
+        self.assertIsNone(self.queue.jobs[job['job_id']].result)
+    def test_prepare_returns_cloud_session_and_transform_targets_remote(self):
+        job,lease=self.complete_prepare();body=self.alice.get('/api/cloud/jobs/'+job['job_id']).json()
+        self.assertEqual(body['result']['session_id'],job['session_id'])
+        self.assertNotEqual(body['result']['session_id'],'remote_fixture_session_1234')
+        self.alice.delete('/api/cloud/jobs/'+job['job_id']+'/result')
+        self.assertFalse(self.queue.sessions[job['session_id']].cancelled)
+        response=self.alice.post('/api/transform',headers={'X-Request-ID':secrets.token_urlsafe(24)},json={'session_id':job['session_id'],'target_age':60})
+        self.assertEqual(response.status_code,202)
+        self.assertEqual(self.lease()['payload']['session_id'],'remote_fixture_session_1234')
+    def test_invalid_target_age_does_not_create_job(self):
+        job,_=self.complete_prepare()
+        for value in (4,91,True,'60'):
+            self.assertEqual(self.alice.post('/api/transform',headers={'X-Request-ID':secrets.token_urlsafe(24)},json={'session_id':job['session_id'],'target_age':value}).status_code,422)
+        self.assertEqual(len(self.queue.jobs),1)
+    def test_completion_is_idempotent_with_same_lease(self):
+        job,lease=self.complete_prepare()
+        response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{'session_id':'remote_fixture_session_1234'}})
+        self.assertEqual(response.status_code,200)
+    def test_lease_expiry_cannot_publish(self):
+        job=self.prepare().json();lease=self.lease()
+        self.queue.jobs[job['job_id']].lease_until=0
+        response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{}})
+        self.assertEqual(response.status_code,410)
+    def test_request_retry_is_idempotent_but_payload_change_is_not(self):
+        nonce=secrets.token_urlsafe(24);first=self.prepare(nonce=nonce);second=self.prepare(nonce=nonce)
+        self.assertEqual(first.json()['job_id'],second.json()['job_id'])
+        self.assertEqual(len(self.queue.jobs),1)
+    def test_revoking_account_invalidates_access_and_refresh(self):
+        uid=self.alice.get('/api/cloud/me').json()['id']
+        self.assertEqual(self.admin.delete('/api/cloud/admin/users/'+uid).status_code,200)
+        self.assertEqual(self.alice.get('/api/cloud/me').status_code,401)
+        self.assertEqual(self.alice.post('/auth/refresh',json={}).status_code,401)
+        self.assertFalse(any(s.owner==uid and not s.cancelled for s in self.queue.sessions.values()))
+
+if __name__=='__main__':unittest.main()

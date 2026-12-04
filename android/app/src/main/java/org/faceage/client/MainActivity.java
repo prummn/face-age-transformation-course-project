@@ -20,6 +20,7 @@ import java.util.concurrent.*;
 /** Thin client. No GPU model, platform account, API token on disk or TLS bypass. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net";
+    private static final String CLOUD_URL="https://api.prummn.site/";
     private static final int CAMERA=10, PICK=11, SAVE=12, MAX_BODY=24*1024*1024, MAX_RESPONSE=40*1024*1024;
     private WebView web;
     private volatile String service="", token="";
@@ -34,21 +35,20 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         service=getPreferences(MODE_PRIVATE).getString("service","");
         LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);
-        Button settings=new Button(this);settings.setText("时空镜 · 连接设置 / 更换服务器");
-        settings.setOnClickListener(v->showSettings());layout.addView(settings);
+        Button settings=new Button(this);settings.setText("时空镜 · 返回主页");
+        settings.setOnClickListener(v->web.loadUrl(CLOUD_URL));layout.addView(settings);
         web=new WebView(this);layout.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(layout);
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(false);
         s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);
-        android.webkit.CookieManager.getInstance().setAcceptCookie(false);
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         web.addJavascriptInterface(new Bridge(),"FaceAgeNative");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest req){return !trusted(req.getUrl());}
             @Override public boolean shouldOverrideUrlLoading(WebView view,String url){return !trusted(Uri.parse(url));}
-            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){return asset(req.getUrl());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){if(isCloud(req.getUrl()))return null;return asset(req.getUrl());}
         });
         web.setWebChromeClient(new WebChromeClient(){
             @Override public void onPermissionRequest(PermissionRequest request){runOnUiThread(()->{
@@ -66,10 +66,11 @@ public final class MainActivity extends Activity {
             }
         });
         web.setDownloadListener((url,agent,disposition,type,length)->toast("请使用页面中的保存按钮导出PNG。"));
-        showSettings();
+        web.loadUrl(CLOUD_URL);
     }
 
-    private static boolean trusted(Uri uri){return "https".equals(uri.getScheme())&&"appassets.androidplatform.net".equals(uri.getHost())&&uri.getPort()==-1;}
+    private static boolean isCloud(Uri uri){return "https".equals(uri.getScheme())&&"api.prummn.site".equals(uri.getHost())&&(uri.getPort()==-1||uri.getPort()==443);}
+    private static boolean trusted(Uri uri){if(isCloud(uri))return true;return "https".equals(uri.getScheme())&&"appassets.androidplatform.net".equals(uri.getHost())&&uri.getPort()==-1;}
     private void showSettings(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(35,15,35,15);
         EditText address=new EditText(this);address.setSingleLine();address.setHint("https://age.example.org");address.setText(service);box.addView(address);
@@ -226,7 +227,7 @@ public final class MainActivity extends Activity {
         }
     }
     private void toast(String text){runOnUiThread(()->{if(!destroyed)Toast.makeText(this,text,Toast.LENGTH_LONG).show();});}
-    @Override protected void onPause(){if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onPause(){android.webkit.CookieManager.getInstance().flush();if(web!=null)web.onPause();super.onPause();}
     @Override protected void onStop(){
         if(web!=null)web.evaluateJavascript("if(typeof stopCamera==='function')stopCamera();",null);
         super.onStop();

@@ -17,6 +17,8 @@ from urllib.request import Request
 import webbrowser
 from gateway import make_server, urlopen
 
+CLOUD_URL='https://api.prummn.site/'
+
 
 def resource_root():
     return Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1])).resolve()
@@ -166,12 +168,11 @@ def main(argv=None):
     signal.signal(signal.SIGTERM,stop)
     graphical = argv is None and len(sys.argv)==1
     try:
-        # Double-click starts settings; CLI also works without a desktop session.
+        # Public invitation login and model wake-up happen entirely on the cloud.
         if graphical:
-            from client_settings import collect_settings
-            values=collect_settings()
-            if values is None:return 0
-            return run(merge_options(args,values),show_status=True)
+            print('正在打开时空镜：'+CLOUD_URL,flush=True)
+            if not webbrowser.open(CLOUD_URL):raise RuntimeError('无法打开系统浏览器，请访问 '+CLOUD_URL)
+            return 0
         return run(merge_options(args,read_config(args.config)))
     except KeyboardInterrupt:return 0
     except (OSError,ValueError,RuntimeError,ImportError) as e:

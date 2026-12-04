@@ -30,9 +30,13 @@
     $('#serviceBadge').textContent = state.ready ? (strengthMode()?'e4e · 原生 1024':targetE4E()?'e4e · 目标年龄 · 原生1024':'真实模型 · 原生 1024') : state.checking ? '正在连接模型…' : '模型服务未就绪';
     $('#servicePanel').hidden = false;
     $('#serviceState').textContent = state.ready ? (strengthMode() ? 'e4e＋渐进−12已连接 · 编辑强度控制' : targetE4E()?'e4e目标年龄预览已连接 · 按请求年龄生成':'真实估龄与年龄生成已连接。') : state.error || '正在连接自有推理服务器…';
+    if (state.health?.cloud && state.ready && !state.health.ready) {
+      $('#serviceBadge').textContent='云服务已连接 · 生成时准备GPU';
+      $('#serviceState').textContent=state.health.cloud.detail || '已连接应用服务，生成时自动准备GPU。';
+    }
     $('#serviceState').classList.toggle('error',!!state.error);
     $('#bReconnect').disabled = state.checking;
-    $('#privacyStorage').textContent = '确认人脸后，将选中人脸及对齐所需的周边区域发送到自有推理服务器，仅在本次会话内存中处理。清除或返回主页会请求删除；断线时服务端到期自动清理。已导出的文件会保留。';
+    $('#privacyStorage').textContent = '确认人脸后，将选中人脸及对齐所需的周边区域发送到应用服务与生成主机，仅在本次会话内存中处理。清除或返回主页会请求删除；断线时服务端到期自动清理。已导出的文件会保留。';
     $('#privacyModel').textContent = (strengthMode() ? '当前使用e4e＋StyleGAN2与渐进−12眼镜修正，无老化补偿。负强度年轻化，0为模型重建，正强度老化；强度不对应指定年龄。FairFace只提供原照参考估龄。原生输出1024×1024。' : targetE4E()?'当前使用e4e目标年龄分支，与研究对比图的全层低秩方案一致。目标年龄直接参与生成，图中标注请求值；实际外观可能有偏差，儿童档为扩展测试。原生输出1024×1024。':'当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。')+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
     $('#privacyCamera').textContent = '电脑 localhost 可调用摄像头；手机摄像头需要可信 HTTPS。上传照片时请确认本人或被摄者同意。';
     $('#capturePrivacy').hidden = false;
@@ -65,11 +69,35 @@
   async function request(path, options={}, timeout=60000, kind='request') {
     const controller = new AbortController();
     pending.set(controller,kind);
-    let timedOut = false;
+    let timedOut = false, jobId=null, finished=false;
+    const cloudPost=!!window.AgeCloud && options.method==='POST';
+    const nonce=cloudPost?crypto.randomUUID():null;
+    if(cloudPost)timeout=Math.max(timeout,900000);
     const timer = setTimeout(() => {timedOut=true;controller.abort();},timeout);
     try {
-      const response = await fetch(path,{...options,headers:{'Content-Type':'application/json',...options.headers},cache:'no-store',signal:controller.signal});
-      const payload = await response.json().catch(() => null);
+      const response = await fetch(path,{...options,headers:{'Content-Type':'application/json',...(nonce?{'X-Request-ID':nonce}:{}),...options.headers},cache:'no-store',signal:controller.signal});
+      let payload = await response.json().catch(() => null);
+      if(response.status===202 && payload?.job_id){
+        jobId=payload.job_id;
+        while(true){
+          if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
+          const poll=await fetch('/api/cloud/jobs/'+encodeURIComponent(jobId),{cache:'no-store',signal:controller.signal});
+          const info=await poll.json();
+          if(!poll.ok)throw new Error(info.detail||'任务状态读取失败');
+          window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{state:info.state,detail:info.detail}}));
+          if(info.state==='succeeded'){
+            payload=info.result;finished=true;
+            fetch('/api/cloud/jobs/'+encodeURIComponent(jobId)+'/result',{method:'DELETE',keepalive:true}).catch(()=>{});
+            break;
+          }
+          if(['failed','cancelled'].includes(info.state))throw new Error(info.detail||'本次处理未完成');
+          await new Promise((resolve,reject)=>{
+            const abort=()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'))};
+            const timer=setTimeout(()=>{controller.signal.removeEventListener('abort',abort);resolve()},700);
+            controller.signal.addEventListener('abort',abort,{once:true});
+          });
+        }
+      }
       if (!response.ok) {
         let detail = payload?.detail;
         if (typeof detail !== 'string') detail = payload?.message || `服务返回错误（${response.status}）`;
@@ -85,7 +113,11 @@
         throw new Error(state.error);
       }
       throw error;
-    } finally {clearTimeout(timer);pending.delete(controller);}
+    } finally {
+      clearTimeout(timer);pending.delete(controller);
+      if(nonce&&!finished)fetch('/api/cloud/requests/'+encodeURIComponent(nonce),{method:'DELETE',keepalive:true}).catch(()=>{});
+      if(jobId)window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{done:true}}));
+    }
   }
 
   async function health() {
@@ -93,8 +125,8 @@
     state.checking=true;state.error='';display();
     try {
       const info = await request('/api/health',{},10000,'health');
-      state.health=info;state.ready=info.ready === true;
-      if (!state.ready) state.error='模型正在准备，请稍后点击重新连接。';
+      state.health=info;state.ready=info.ready === true || info.cloud?.accepting_requests===true;
+      if (!state.ready) state.error=info.cloud?.detail || '模型正在准备，请稍后点击重新连接。';
       if (requestedEditor==='e4e_age' && info.control?.kind !== 'target_age') {state.ready=false;state.error='当前后端尚未切换到目标年龄方案。';}
       if (requestedE4E && info.engine !== 'e4e / StyleGAN2' && info.control?.kind !== 'strength') {state.ready=false;state.error='当前后端不是e4e强度方案，请等待正确模型连接。';}
     } catch(error) {state.ready=false;state.error=error.message;}
