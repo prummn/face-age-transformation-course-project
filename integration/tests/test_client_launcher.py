@@ -61,7 +61,7 @@ class ClientLauncherTests(unittest.TestCase):
 
     def test_packaged_root_uses_meipass(self):
         with patch.object(client_launcher.sys, "_MEIPASS", "/tmp/fake-client", create=True):
-            self.assertEqual(client_launcher.resource_root(), Path("/tmp/fake-client"))
+            self.assertEqual(client_launcher.resource_root(), Path("/tmp/fake-client").resolve())
 
 
 if __name__ == "__main__":

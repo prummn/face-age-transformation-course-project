@@ -202,7 +202,8 @@ public final class MainActivity extends Activity {
                 runOnUiThread(()->{
                     if(exportBytes!=null){toast("请先完成上一次保存。");return;}exportBytes=bytes;
                     Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/png");
-                    intent.putExtra(Intent.EXTRA_TITLE,filename.replaceAll("[^\\p{L}\\p{N}._-]","_").substring(0,Math.min(filename.length(),100)));
+                    String safeName=filename.replaceAll("[^\\p{L}\\p{N}._-]","_");
+                    intent.putExtra(Intent.EXTRA_TITLE,safeName.isEmpty()?"face-age.png":safeName.substring(0,Math.min(safeName.length(),100)));
                     try{startActivityForResult(intent,SAVE);}catch(ActivityNotFoundException e){exportBytes=null;toast("系统未提供文件保存器。");}
                 });
             }catch(Exception e){toast("PNG导出失败。");}

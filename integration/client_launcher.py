@@ -11,7 +11,6 @@ import signal
 import socket
 import subprocess
 import sys
-import tempfile
 import time
 from urllib.parse import urlsplit
 from urllib.request import Request
@@ -160,7 +159,11 @@ def run(args, *, show_status=False):
 
 
 def main(argv=None):
+    for stream in (sys.stdout,sys.stderr):
+        if hasattr(stream,'reconfigure'):stream.reconfigure(encoding='utf-8')
     p=make_parser();args=p.parse_args(argv)
+    def stop(*unused):raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM,stop)
     graphical = argv is None and len(sys.argv)==1
     try:
         # Double-click starts settings; CLI also works without a desktop session.

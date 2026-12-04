@@ -34,6 +34,16 @@ jobs:
       - run: python -m unittest discover -s integration/tests -p test_client_launcher.py -v
       - run: python -m unittest discover -s integration/tests -p test_remote_gateway.py -v
       - run: python -m PyInstaller --clean --noconfirm integration/client_launcher.spec
+      - name: Test packaged UI and authenticated proxy
+        shell: bash
+        env:
+          CLIENT_PLATFORM: ${{ matrix.platform }}
+        run: |
+          if [[ "$CLIENT_PLATFORM" == windows-* ]]; then
+            python integration/verify_client_package.py dist/face-age-client.exe --output deployment/packaged-check
+          else
+            python integration/verify_client_package.py dist/face-age-client --output deployment/packaged-check
+          fi
       - name: Test and archive native executable
         shell: bash
         env:
@@ -57,6 +67,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
