@@ -89,3 +89,8 @@ PYTHONPATH=integration FACE_AGE_SKIP_INIT=1 python -m unittest discover -s integ
 算家云代理与模型目录见[备用主机说明](../hosts/suanjia/README.md)。代理使用独立机器凭据及本地后端令牌，均只保存在该主机私有配置，不随APK或仓库分发。
 
 本轮实际验证：管理员通过 HTTPS 选择算家云后，公开 FFHQ64376 测试照的准备和 60 岁目标生成由 RTX 3090 完成，原始输出为 1024×1024 PNG；切回仪电后，已建立的照片会话仍留在算家云，删除后返回成功。验证记录见[平台切换真实验收](../quality/evidence/cloud-provider-live-20261204.json)。
+
+
+## 算家云关机后的恢复
+
+实例重新开机不会自动恢复后台模型／代理。在该实例的平台终端执行 `bash /root/start_face_age.sh start`，再用 `bash /root/start_face_age.sh status` 检查，并等待网站“算家云”显示就绪。统一入口也恢复管理中继，并按节点配置验证／恢复应用域名映射。仅开机或仅运行 `start_access.sh` 均不足以连接生成服务。完整路径、日志、DNS故障与本轮真实生成耗时见[算家云主机说明](../hosts/suanjia/README.md#重启恢复与域名解析故障2026-12-04)。当前未配置平台侧开机自启，未自动租卡或关机。

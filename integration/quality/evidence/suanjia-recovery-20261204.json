@@ -1,0 +1,115 @@
+{
+  "scope": "Real authenticated Tencent HTTPS to restarted Suanjia RTX3090; no GPU rented.",
+  "changes_model": false,
+  "rents_gpu": false,
+  "checks": [
+    "Cloud sees the existing Suanjia worker online and ready",
+    "Real prepare and 60-year target returned decodable raw and preserved 1024 PNGs",
+    "Temporary model session cleared"
+  ],
+  "providers": {
+    "selected": "suanjia",
+    "can_select": false,
+    "scope": "new_sessions",
+    "providers": [
+      {
+        "id": "yicloud",
+        "label": "仪电",
+        "billing": "free",
+        "note": "免费，可能需要排队；仅处理照片时申请一张卡。",
+        "online": true,
+        "state": "sleeping",
+        "ready": false,
+        "detail": "生成时自动准备GPU"
+      },
+      {
+        "id": "suanjia",
+        "label": "算家云",
+        "billing": "paid",
+        "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。",
+        "online": true,
+        "state": "ready",
+        "ready": true,
+        "detail": "模型已就绪"
+      }
+    ],
+    "automatic_fallback": false
+  },
+  "health": {
+    "ready": true,
+    "status": "ready",
+    "engine": "e4e / StyleGAN2",
+    "native_size": 1024,
+    "cloud": {
+      "provider": {
+        "id": "suanjia",
+        "label": "算家云",
+        "billing": "paid",
+        "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。"
+      },
+      "automatic_fallback": false,
+      "accepting_requests": true,
+      "compute_ready": true,
+      "compute_state": "ready",
+      "detail": "模型已就绪",
+      "queued": 0,
+      "progress": {
+        "phase": "ready",
+        "phase_started_at": 1796389021.7184305,
+        "retry_at": null
+      },
+      "worker_update_age_seconds": 0.1
+    }
+  },
+  "input_bytes": 303071,
+  "input_format": "JPEG quality 95 from the same public reference",
+  "prepare_full_seconds": 53.322,
+  "reference_age": {
+    "age": 25,
+    "source": "model",
+    "model": "FairFace",
+    "regression": null,
+    "probabilities": null
+  },
+  "transform_full_seconds": 107.153,
+  "model_seconds": 0.319,
+  "outputs": [
+    {
+      "kind": "image",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "e4ed7b9cb718da417b3832c7459da95d34841fa8923276f84705d24eb24e7577"
+    },
+    {
+      "kind": "raw_image",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "e4ed7b9cb718da417b3832c7459da95d34841fa8923276f84705d24eb24e7577"
+    }
+  ],
+  "passed": true,
+  "date": "2026-12-04",
+  "source_portrait": "FFHQ64376 / KRWonders / CC BY2.0",
+  "earlier_failures": [
+    "Full PNG prepare request expired after dispatch",
+    "Subsequent prepare request also expired; neither counted as a successful recovery"
+  ],
+  "limitations": [
+    "No platform boot hook configured; one start command is required after instance restart",
+    "Input JPEG success does not resolve larger PNG request timeouts",
+    "Full timings include this development workspace network and client polling; no phone speed test",
+    "No model or weight changes; raw and preserved output hashes identical for this sample under existing color-protection rules"
+  ],
+  "runtime": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "visible_gpu_count": 1,
+    "memory_used_after_model_load_mib": 3506,
+    "repo": "/root/sj-tmp/face-age-transformation-course-project",
+    "backend_log": "deployment/local-runs/20261204-204626/backend.log",
+    "agent_log": "deployment/cloud-agent/agent.log"
+  }
+}
