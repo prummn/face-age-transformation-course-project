@@ -13,6 +13,9 @@ import os
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gateway import make_server
 
+# Test traffic must also bypass workspace download proxies.
+urlopen = build_opener(ProxyHandler({})).open
+
 
 class FakeAPI(BaseHTTPRequestHandler):
     def do_GET(self):

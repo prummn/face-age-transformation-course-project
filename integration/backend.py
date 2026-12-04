@@ -55,6 +55,19 @@ elif ENGINE_PROFILE == "e4e_target_age":
     ENGINE_NAME = "e4e / StyleGAN2"
     MODEL_NAME = "front_layer16 + lowrank_adapter (target-age research preview)"
 LOG = logging.getLogger("face_age_api")
+API_TOKEN = os.environ.get("FACE_AGE_API_TOKEN", "").strip()
+API_V1 = "1"
+
+
+def require_api_token(request: Request):
+    """Protect the versioned remote API when a deployment token is configured."""
+    if not API_TOKEN:
+        return
+    expected = "Bearer " + API_TOKEN
+    supplied = request.headers.get("Authorization", "")
+    if not secrets.compare_digest(supplied.encode(), expected.encode()):
+        raise HTTPException(401, "需要有效的生成服务令牌。",
+                            headers={"WWW-Authenticate": "Bearer"})
 
 
 class SelectedFace(BaseModel):
@@ -510,6 +523,13 @@ app.add_middleware(RequestSizeLimit)
 
 @app.middleware("http")
 async def privacy_headers(request: Request, call_next):
+    # Authenticate before parsing an image body. Protect legacy aliases as well:
+    # a configured remote token must never be bypassable through /api/prepare.
+    if API_TOKEN and request.url.path.startswith('/api/'):
+        supplied = request.headers.get('Authorization', '')
+        if not secrets.compare_digest(supplied.encode(), ('Bearer '+API_TOKEN).encode()):
+            return JSONResponse({'detail': '需要有效的生成服务令牌。'}, status_code=401,
+                                headers={'WWW-Authenticate': 'Bearer', 'Cache-Control': 'no-store'})
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -605,6 +625,45 @@ def transform(payload: TransformRequest):
 def delete_session(session_id: str):
     store.delete(session_id)
     return {"deleted": True}
+
+
+# Stable remote contract. The original /api paths remain for the existing
+# same-origin classroom page; remote Android/native clients use /api/v1 and can
+# be protected with FACE_AGE_API_TOKEN without changing model semantics.
+@app.get("/api/v1/health")
+def health_v1(request: Request):
+    require_api_token(request)
+    result = health()
+    result["api_version"] = API_V1
+    result["authentication"] = "bearer" if API_TOKEN else "none"
+    return result
+
+
+@app.get("/api/v1/capabilities")
+def capabilities_v1(request: Request):
+    require_api_token(request)
+    result = health()
+    return {"api_version": API_V1, "engine": result["engine"],
+            "control": result["control"], "native_size": result["native_size"],
+            "features": result["features"], "authentication": "bearer" if API_TOKEN else "none"}
+
+
+@app.post("/api/v1/prepare")
+def prepare_v1(payload: PrepareRequest, request: Request):
+    require_api_token(request)
+    return prepare(payload)
+
+
+@app.post("/api/v1/transform")
+def transform_v1(payload: TransformRequest, request: Request):
+    require_api_token(request)
+    return transform(payload)
+
+
+@app.delete("/api/v1/sessions/{session_id}")
+def delete_session_v1(session_id: str, request: Request):
+    require_api_token(request)
+    return delete_session(session_id)
 
 
 def main():

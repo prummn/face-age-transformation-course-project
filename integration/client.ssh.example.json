@@ -1,0 +1,8 @@
+{
+  "mode": "ssh",
+  "host": "my-gpu-host",
+  "remote_port": 65512,
+  "page_port": 16512,
+  "health_timeout": 60,
+  "experience": "mirror"
+}

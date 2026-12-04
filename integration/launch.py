@@ -1,6 +1,7 @@
 """Start the classroom prototype, its SSH tunnel, and the isolated Ascend API."""
 import argparse
 import json
+import os
 import shlex
 import socket
 import subprocess
@@ -9,7 +10,7 @@ import threading
 import time
 import webbrowser
 from urllib.error import URLError
-from urllib.request import build_opener, ProxyHandler
+from urllib.request import Request, build_opener, ProxyHandler
 from urllib.parse import quote
 
 from gateway import make_server
@@ -21,7 +22,9 @@ REMOTE_DIR = "/data/home/1120231322/scow/face-age-integration-20261110"
 
 def health(url):
     try:
-        with urlopen(url + "/api/health", timeout=3) as response:
+        token = os.environ.get('FACE_AGE_CLIENT_API_TOKEN', '')
+        req = Request(url + "/api/health", headers={'Authorization': 'Bearer '+token} if token else {})
+        with urlopen(req, timeout=3) as response:
             return json.load(response)
     except (OSError, URLError, ValueError):
         return None

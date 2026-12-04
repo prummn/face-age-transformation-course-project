@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.faceage.client'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.faceage.client'
+        minSdk 25
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs += [layout.buildDirectory.dir('generated/frontend').get().asFile]
+    buildTypes { release { minifyEnabled false } }
+}
+tasks.register('prepareFrontend', Exec) {
+    workingDir rootProject.projectDir.parentFile
+    commandLine(System.getenv('PYTHON') ?: 'python3', 'integration/frontend_bundle.py', '--dest',
+        layout.buildDirectory.dir('generated/frontend').get().asFile.absolutePath)
+    inputs.files(fileTree('../../原型/assets'), file('../../原型/人脸年龄变换原型_v5.html'), file('../../原型/age-api.js'), file('../../原型/age-mirror.js'), file('../../原型/age-mirror.css'), file('../../integration/frontend_bundle.py'))
+    outputs.dir(layout.buildDirectory.dir('generated/frontend'))
+}
+tasks.named('preBuild').configure { dependsOn 'prepareFrontend' }

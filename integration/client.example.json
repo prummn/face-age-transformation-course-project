@@ -1,0 +1,8 @@
+{
+  "mode": "direct",
+  "direct_url": "https://age.example.org",
+  "page_port": 16512,
+  "token_env": "FACE_AGE_CLIENT_API_TOKEN",
+  "experience": "mirror",
+  "health_timeout": 60
+}

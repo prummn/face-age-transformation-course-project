@@ -30,7 +30,7 @@ def main():
             try:server.serve_forever()
             except KeyboardInterrupt:pass
         return
-    if a.duration<1 or a.device<0:p.error('duration and device must be positive/nonnegative')
+    if a.duration<0 or a.device<0:p.error('duration and device must be nonnegative')
     if a.port==a.backend_port:p.error('Page and backend ports must differ')
     from e4e_live import verify_assets
     verify_assets()
@@ -45,6 +45,10 @@ def main():
     assigned=[v.strip() for v in visible.split(',') if v.strip()] if visible is not None else None
     if assigned is not None and a.device>=len(assigned):raise ValueError('Device exceeds current CUDA allocation')
     env=dict(os.environ,CUDA_VISIBLE_DEVICES=assigned[a.device] if assigned is not None else str(a.device),FACE_AGE_DEVICE='cuda:0',FACE_AGE_ENGINE=a.engine,FACE_AGE_QUALITY='original',FACE_AGE_BASE=str(ROOT/'deployment/model-files/face-age'),FACE_AGE_STABLE_NUMERICS='1',CUBLAS_WORKSPACE_CONFIG=':4096:8',HF_HUB_OFFLINE='1',OMP_NUM_THREADS='4',MKL_NUM_THREADS='4')
+    # The local same-origin page may call legacy /api paths; versioned native
+    # clients receive a token through the gateway without exposing it in HTML.
+    if os.environ.get('FACE_AGE_API_TOKEN'):
+        env['FACE_AGE_CLIENT_API_TOKEN'] = os.environ['FACE_AGE_API_TOKEN']
     run=ROOT/'deployment/local-runs'/time.strftime('%Y%m%d-%H%M%S');run.mkdir(parents=True,exist_ok=False)
     env['FACE_AGE_RUN_DIR']=str(run)
     processes=[]
@@ -59,19 +63,31 @@ def main():
         while time.monotonic()<deadline:
             if backend.poll() is not None:raise RuntimeError('Backend exited; inspect '+str(run/'backend.log'))
             try:
-                with opener.open(f'http://127.0.0.1:{a.backend_port}/api/health',timeout=2) as r:health=json.load(r)
+                from urllib.request import Request
+                req=Request(f'http://127.0.0.1:{a.backend_port}/api/health',headers={'Authorization':'Bearer '+env['FACE_AGE_API_TOKEN']} if env.get('FACE_AGE_API_TOKEN') else {})
+                with opener.open(req,timeout=2) as r:health=json.load(r)
                 if health.get('ready'):break
                 if health.get('status') in ['failed','error']:raise RuntimeError(str(health))
             except OSError:pass
             time.sleep(1)
         else:raise TimeoutError('Model startup exceeded five minutes')
-        gateway=subprocess.Popen([sys.executable,'-u',str(ROOT/'integration/launch.py'),'--upstream',f'http://127.0.0.1:{a.backend_port}','--port',str(a.port),'--no-browser'],stdout=(run/'gateway.log').open('wb'),stderr=subprocess.STDOUT)
+        gateway=subprocess.Popen([sys.executable,'-u',str(ROOT/'integration/launch.py'),'--upstream',f'http://127.0.0.1:{a.backend_port}','--port',str(a.port),'--no-browser'],env=env,stdout=(run/'gateway.log').open('wb'),stderr=subprocess.STDOUT)
         processes.append(gateway)
+        # Report ready only after the authenticated same-origin path also works.
+        gateway_deadline=time.monotonic()+20
+        while time.monotonic()<gateway_deadline:
+            if gateway.poll() is not None:raise RuntimeError('Gateway exited; inspect '+str(run/'gateway.log'))
+            try:
+                with opener.open(f'http://127.0.0.1:{a.port}/api/health',timeout=2) as response:
+                    if json.load(response).get('ready'):break
+            except OSError:pass
+            time.sleep(.2)
+        else:raise TimeoutError('Gateway not ready; inspect '+str(run/'gateway.log'))
         editor='e4e_age' if a.engine=='e4e_target_age' else 'e4e'
         print(f'Ready: http://localhost:{a.port}/人脸年龄变换原型_v5.html?mode=live&experience=mirror&editor={editor}',flush=True)
         print('Ctrl+C stops only these processes. Runtime limit: '+str(a.duration)+' seconds.',flush=True)
-        deadline=time.monotonic()+a.duration
-        while time.monotonic()<deadline:
+        deadline=time.monotonic()+a.duration if a.duration else None
+        while deadline is None or time.monotonic()<deadline:
             if any(proc.poll() is not None for proc in processes):raise RuntimeError('A demo process exited; inspect '+str(run))
             time.sleep(1)
     except KeyboardInterrupt:pass

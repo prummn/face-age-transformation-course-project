@@ -1,0 +1,2 @@
+# Build-time only; the client itself uses Python standard library at runtime.
+pyinstaller>=6.10,<7

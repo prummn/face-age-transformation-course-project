@@ -1,0 +1,18 @@
+[Unit]
+Description=Face Age remote generation service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/face-age
+EnvironmentFile=/etc/face-age/server.env
+ExecStart=/opt/face-age/.venv-age/bin/python /opt/face-age/integration/run_current_demo.py --duration 0
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

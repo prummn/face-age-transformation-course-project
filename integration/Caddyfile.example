@@ -1,0 +1,19 @@
+# Replace age.example.org with a domain resolving to YOUR generation host.
+# Caddy obtains a public TLS certificate when DNS and inbound 80/443 permit.
+# For a private LAN use a certificate trusted by every client; never bypass TLS.
+age.example.org {
+    request_body {
+        max_size 21MB
+    }
+    @api path /api/v1/*
+    handle @api {
+        reverse_proxy 127.0.0.1:8765 {
+            transport http {
+                response_header_timeout 180s
+            }
+        }
+    }
+    handle {
+        respond "Face Age API v1. Connect using the client." 404
+    }
+}

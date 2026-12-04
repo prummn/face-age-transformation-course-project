@@ -73,3 +73,10 @@ deployment/
 
 # Isolated environment for the portable demo
 /.venv-age/
+
+# Desktop/Android build artifacts
+/dist/
+/build/
+/android/.gradle/
+/android/local.properties
+/android/app/build/

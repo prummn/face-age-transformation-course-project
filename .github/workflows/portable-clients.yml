@@ -1,0 +1,72 @@
+name: Portable clients
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/mobei-gan-portable-20261116]
+    paths:
+      - '.github/workflows/portable-clients.yml'
+      - 'integration/client*'
+      - 'integration/frontend_bundle.py'
+      - 'integration/gateway.py'
+      - 'android/**'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, platform: linux-x64}
+          - {os: windows-latest, platform: windows-x64}
+          - {os: macos-15, platform: macos-arm64}
+          - {os: macos-15-intel, platform: macos-x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify desktop dependencies
+        run: python -c "import tkinter; print(tkinter.TkVersion)"
+      - run: python -m pip install -r integration/client_requirements.txt
+      - run: python -m unittest discover -s integration/tests -p test_client_launcher.py -v
+      - run: python -m unittest discover -s integration/tests -p test_remote_gateway.py -v
+      - run: python -m PyInstaller --clean --noconfirm integration/client_launcher.spec
+      - name: Test and archive native executable
+        shell: bash
+        env:
+          CLIENT_PLATFORM: ${{ matrix.platform }}
+        run: python integration/package_client_artifact.py --platform "$CLIENT_PLATFORM" --output deployment/client-artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: face-age-client-${{ matrix.platform }}
+          path: deployment/client-artifacts/*
+          retention-days: 30
+  android:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build test-signed APK
+        working-directory: android
+        run: gradle --no-daemon --max-workers=2 assembleDebug
+      - name: Archive APK and provenance
+        run: python integration/package_client_artifact.py --platform android --output deployment/client-artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: face-age-client-android
+          path: deployment/client-artifacts/*
+          retention-days: 30

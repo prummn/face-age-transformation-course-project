@@ -1,17 +1,25 @@
-"""Local, same-origin bridge from the existing prototype to the Ascend API."""
+"""Loopback, same-origin bridge to a configurable inference API."""
 import json
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
-from urllib.request import Request, build_opener, ProxyHandler
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 
 # The explicitly selected inference upstream is reached directly. Workspace
 # download proxies must never intercept the loopback GPU tunnel.
-urlopen = build_opener(ProxyHandler({})).open
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # A misconfigured upstream must never send the bearer token elsewhere.
+        return None
 
-PROTOTYPE = Path(__file__).resolve().parents[1] / "原型"
+
+urlopen = build_opener(ProxyHandler({}), NoRedirect()).open
+
+PROTOTYPE = Path(os.environ.get("FACE_AGE_PROTOTYPE_DIR",
+                               str(Path(__file__).resolve().parents[1] / "原型"))).resolve()
 MAX_BODY = 24 * 1024 * 1024
 
 
@@ -19,9 +27,15 @@ class Gateway(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       ".mjs": "text/javascript", ".wasm": "application/wasm"}
 
-    def __init__(self, *args, upstream, **kwargs):
+    def __init__(self, *args, upstream, prototype=None, api_prefix=None, token=None, **kwargs):
         self.upstream = upstream.rstrip("/")
-        super().__init__(*args, directory=str(PROTOTYPE), **kwargs)
+        self.api_prefix = api_prefix
+        self.token = token
+        super().__init__(*args, directory=str(prototype or PROTOTYPE), **kwargs)
+
+    def log_message(self, *args):
+        # Session IDs in DELETE URLs and user-controlled request paths are not logs.
+        pass
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
@@ -37,10 +51,14 @@ class Gateway(SimpleHTTPRequestHandler):
         self.wfile.write(raw)
 
     def proxy(self):
+        host = urlsplit('http://' + self.headers.get('Host', '')).hostname
+        if host not in {'127.0.0.1', 'localhost', '::1'}:
+            self.json_error(403, "只接受本机网页请求。")
+            return
         path = urlsplit(self.path).path
-        allowed = (path == "/api/health" and self.command == "GET"
-                   or path in ("/api/prepare", "/api/transform") and self.command == "POST"
-                   or path.startswith("/api/sessions/") and self.command == "DELETE")
+        allowed = (path in ("/api/health", "/api/v1/health", "/api/v1/capabilities") and self.command == "GET"
+                   or path in ("/api/prepare", "/api/transform", "/api/v1/prepare", "/api/v1/transform") and self.command == "POST"
+                   or (path.startswith("/api/sessions/") or path.startswith("/api/v1/sessions/")) and self.command == "DELETE")
         if not allowed:
             self.json_error(404, "接口不存在。")
             return
@@ -62,13 +80,27 @@ class Gateway(SimpleHTTPRequestHandler):
             if body is not None and len(body) != length:
                 self.json_error(400, "图片传输未完成，请重试。")
                 return
-            req = Request(self.upstream + path, data=body, method=self.command,
-                          headers={"Content-Type": "application/json"})
+            headers = {"Content-Type": "application/json"}
+            authorization = self.headers.get("Authorization")
+            if authorization:
+                headers["Authorization"] = authorization
+            elif self.token is not None or os.environ.get("FACE_AGE_CLIENT_API_TOKEN"):
+                value = self.token if self.token is not None else os.environ["FACE_AGE_CLIENT_API_TOKEN"]
+                if value:
+                    headers["Authorization"] = "Bearer " + value
+            remote_path = path
+            if self.api_prefix and not path.startswith('/api/v1/'):
+                remote_path = self.api_prefix + path[len('/api'):]
+            req = Request(self.upstream + remote_path, data=body, method=self.command,
+                          headers=headers)
             try:
                 response = urlopen(req, timeout=150 if self.command == "POST" else 8)
             except HTTPError as exc:
                 response = exc
             with response:
+                if 300 <= response.status < 400:
+                    self.json_error(502, "生成服务地址发生重定向，请配置最终服务根地址。")
+                    return
                 data = response.read()
                 self.send_response(response.status)
                 self.send_header("Content-Type", response.headers.get("Content-Type", "application/json"))
@@ -103,5 +135,7 @@ class Gateway(SimpleHTTPRequestHandler):
         self.proxy()
 
 
-def make_server(port=65512, upstream="http://127.0.0.1:18765"):
-    return ThreadingHTTPServer(("127.0.0.1", port), partial(Gateway, upstream=upstream))
+def make_server(port=65512, upstream="http://127.0.0.1:18765", *, prototype=None,
+                api_prefix=None, token=None):
+    return ThreadingHTTPServer(("127.0.0.1", port), partial(Gateway, upstream=upstream,
+                               prototype=prototype, api_prefix=api_prefix, token=token))
