@@ -87,3 +87,5 @@ PYTHONPATH=integration FACE_AGE_SKIP_INIT=1 python -m unittest discover -s integ
 服务端以机器凭据绑定平台（数据库workers.provider），客户端不能伪造worker所属平台。`/api/cloud/providers`只返回公开状态，`POST /api/cloud/admin/provider`只允许管理员。旧机器凭据自动迁移为仪电，现有用户/邀请码/刷新凭据不变。
 
 算家云代理与模型目录见[备用主机说明](../hosts/suanjia/README.md)。代理使用独立机器凭据及本地后端令牌，均只保存在该主机私有配置，不随APK或仓库分发。
+
+本轮实际验证：管理员通过 HTTPS 选择算家云后，公开 FFHQ64376 测试照的准备和 60 岁目标生成由 RTX 3090 完成，原始输出为 1024×1024 PNG；切回仪电后，已建立的照片会话仍留在算家云，删除后返回成功。验证记录见[平台切换真实验收](../quality/evidence/cloud-provider-live-20261204.json)。

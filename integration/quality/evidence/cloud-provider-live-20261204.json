@@ -1,0 +1,107 @@
+{
+  "scope": "Real HTTPS broker, real assigned RTX3090, public test portrait",
+  "checks": [
+    "Real prepare dispatched only to Suanjia",
+    "Switch back to free Yicloud leaves existing photo on Suanjia",
+    "Cloud session deleted after real inference",
+    "Admin can select from service dialog and /admin; phone has no horizontal overflow"
+  ],
+  "before": {
+    "selected": "yicloud",
+    "can_select": true,
+    "scope": "new_sessions",
+    "providers": [
+      {
+        "id": "yicloud",
+        "label": "仪电",
+        "billing": "free",
+        "note": "免费，可能需要排队；仅处理照片时申请一张卡。",
+        "online": true,
+        "state": "sleeping",
+        "ready": false,
+        "detail": "生成时自动准备GPU"
+      },
+      {
+        "id": "suanjia",
+        "label": "算家云",
+        "billing": "paid",
+        "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。",
+        "online": true,
+        "state": "ready",
+        "ready": true,
+        "detail": "模型已就绪"
+      }
+    ],
+    "automatic_fallback": false
+  },
+  "selected_paid": {
+    "selected": "suanjia",
+    "can_select": true,
+    "scope": "new_sessions",
+    "providers": [
+      {
+        "id": "yicloud",
+        "label": "仪电",
+        "billing": "free",
+        "note": "免费，可能需要排队；仅处理照片时申请一张卡。",
+        "online": true,
+        "state": "sleeping",
+        "ready": false,
+        "detail": "生成时自动准备GPU"
+      },
+      {
+        "id": "suanjia",
+        "label": "算家云",
+        "billing": "paid",
+        "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。",
+        "online": true,
+        "state": "ready",
+        "ready": true,
+        "detail": "模型已就绪"
+      }
+    ],
+    "automatic_fallback": false
+  },
+  "real_inference": {
+    "source": "FFHQ64376 / KRWonders / CC BY2.0",
+    "target": 60,
+    "prepare_full_seconds": 12.3223937288858,
+    "transform_full_seconds": 13.810381913091987,
+    "model_seconds": 0.245,
+    "native_size": [
+      1024,
+      1024
+    ],
+    "raw_sha256": "cac387a8ab8d7428132deeee062bb4f67a7e3430597545e208391d9f1188c27b"
+  },
+  "after": {
+    "selected": "yicloud",
+    "can_select": true,
+    "scope": "new_sessions",
+    "providers": [
+      {
+        "id": "yicloud",
+        "label": "仪电",
+        "billing": "free",
+        "note": "免费，可能需要排队；仅处理照片时申请一张卡。",
+        "online": true,
+        "state": "sleeping",
+        "ready": false,
+        "detail": "生成时自动准备GPU"
+      },
+      {
+        "id": "suanjia",
+        "label": "算家云",
+        "billing": "paid",
+        "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。",
+        "online": true,
+        "state": "ready",
+        "ready": true,
+        "detail": "模型已就绪"
+      }
+    ],
+    "automatic_fallback": false
+  },
+  "errors": [],
+  "passed": true
+}

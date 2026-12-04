@@ -2,7 +2,7 @@
 
 **当前完整交付入口：[部署、权重、图谱与复现说明](integration/交付与复现.md)**。当前e4e目标年龄演示、历史研究候选和真实效果限制分开记录；新同学请先读此页。
 
-**跨平台客户端：[云端登录测试包](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-cloud-client-preview-2026-12-04)**。双击进入 `https://api.prummn.site/`，个人激活后拍照生成，无需用户运行SSH；[云端部署与资源限制](integration/cloud/README.md)。当前真实生成验收受仪电任务池配额不足阻塞，入口已上线。
+**跨平台客户端：[云端登录测试包](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-cloud-client-preview-2026-12-04)**，以及[Android 0.3.0 更新包](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204)。双击或安装后进入 `https://api.prummn.site/`，个人激活后拍照生成，无需用户运行SSH；[云端部署与资源限制](integration/cloud/README.md)。管理员可手动选择免费仪电或付费算家云，默认使用仪电。
 
 **算家云备用主机**：[环境准备、免密管理与开卡后启停](integration/hosts/suanjia/README.md)。权重沿用当前交付版；无卡阶段只检查环境和文件，不领取线上生成任务。
 

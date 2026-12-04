@@ -1,13 +1,13 @@
-时空镜云端登录测试版。**当前真实生成被仪电任务池内存配额不足阻塞，尚未完成云端GAN输出验收；入口、鉴权、队列和客户端已部署。**解压/安装后直接打开固定入口 **https://api.prummn.site/**，首次输入管理员私下发放的个人激活码；后续自动登录。普通用户无需填写服务器、运行SSH、安装Python或申请GPU。
+时空镜云端登录测试版。入口、鉴权、队列和客户端已部署。解压/安装后直接打开固定入口 **https://api.prummn.site/**，首次输入管理员私下发放的个人激活码；后续自动登录。普通用户无需填写服务器、运行SSH、安装Python或申请GPU。
 
 - Windows x64：`face-age-client-windows-x64.zip` → 双击 `face-age-client.exe`，进入系统浏览器。
 - Linux x64：`face-age-client-linux-x64.tar.gz` → `./face-age-client`，进入系统浏览器。
 - macOS Apple Silicon / Intel：下载对应 `macos-arm64` / `macos-x64` ZIP，解压打开 `FaceAgeClient.app`。
-- Android：`face-age-client-android-test.apk`（0.2.0），加载同一HTTPS入口，使用应用内WebView；需较新的WebView/WebGL/WASM。
+- Android：下载 [Android 0.3.0 测试版](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204)，加载同一HTTPS入口，使用应用内WebView；本版包含最新进度、平台状态和竖屏铺满取景。需较新的WebView/WebGL/WASM。
 
 管理员登录后访问 `/admin`，可为同学创建一次性个人激活码、设置额度、停用账户。各设备邀请码仅首次兑换，长期会话通过安全HttpOnly Cookie管理；凭据和平台密钥不打进安装包。个人照片与任务有归属校验，不能读取或清除他人结果。
 
-生成请求由仪电工作区CPU代理自动调度，最多一张GPU；空闲5分钟释放代理自己创建的任务，单任务上限1小时。平台排队、节点离线或额度不足会在应用中显示。登录和打开页面不申请GPU。仪电是临时计算来源，后续可以替换GPU主机，用户入口不变。
+生成默认由免费仪电工作区CPU代理调度，最多一张GPU；管理员可在服务状态或 `/admin` 手动选择付费算家云。选择只影响新照片，同一照片不会跨平台；不会自动回退或自动租用付费GPU。平台排队、节点离线或额度不足会在应用中显示。登录和打开页面不申请GPU。
 
 当前沿用2026-12-02模型交付的e4e目标年龄研究预览，没有新训练或模型效果改善。目标岁数参与编辑，不能保证外观准确达到目标；儿童、高龄和实拍仍有已记录的局限。
 
