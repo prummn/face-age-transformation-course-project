@@ -1,4 +1,4 @@
-/* Uploaded photos use a still scene. Camera results use the current video frame. */
+/* Results use a still scene unless the user explicitly enters the live kiosk. */
 let liveTarget=null, previousTarget=null, changedAt=0;
 const liveLayers=new Map();
 
@@ -46,7 +46,7 @@ function renderMirrorFrame(){
  const reference=age===null?'当前年龄未设置':source==='model'?`参考估龄约 ${age} 岁`:source==='demo'?`演示占位 ${age} 岁`:`当前 ${age} 岁（手动）`;
  $('#mirrorAge').textContent=page.t===null?'此刻':targetLabel(page.t);
  $('#mirrorAgeReference').textContent=reference+(page.alias?' · 当前照片，未生成':strengthMode()?' · e4e · 强度不是指定年龄':' · 年龄外观模拟');
- if(S.source==='camera'&&S.stream){
+ if(S.kiosk&&S.source==='camera'&&S.stream){
   if(mirrorFrameIndex!==S.pageIndex){previousTarget=liveTarget;liveTarget=page.t;changedAt=performance.now();}
   mirrorFrameIndex=S.pageIndex;$('#mirrorNext').style.opacity=0;
   const video=$('#video');if(video.readyState>=2)drawLiveMirror(video,selectedFace(),performance.now());
@@ -85,3 +85,19 @@ function renderMirrorProcessing(id){
 }
 // Keep all captions and controls outside the source image stage.
 $('#s-grid').append($('#immersiveMirror .mirror-caption'));
+
+// Swipe still results without requiring the camera or a face in the frame.
+let resultSwipe=null;
+const resultStage=$('#immersiveMirror');
+resultStage.addEventListener('pointerdown',event=>{
+ if(S.state!=='s-grid'||event.isPrimary===false)return;
+ resultSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+ resultStage.setPointerCapture(event.pointerId);
+});
+resultStage.addEventListener('pointerup',event=>{
+ if(!resultSwipe||resultSwipe.id!==event.pointerId)return;
+ const dx=event.clientX-resultSwipe.x,dy=event.clientY-resultSwipe.y;resultSwipe=null;
+ if(S.state!=='s-grid'||Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.3)return;
+ S.autoWanted=false;clearTimeout(G.idleTimer);stopPlay();goPage(S.pageIndex+(dx<0?1:-1));
+});
+resultStage.addEventListener('pointercancel',()=>{resultSwipe=null;});

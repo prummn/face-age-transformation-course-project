@@ -255,15 +255,16 @@
 
   async function generate({targetAge,requestId}) {
     if (!state.session) throw new Error('本次人脸尚未准备好，请重新选择照片。');
-    const serial=state.serial,session=state.session;
+    const serial=state.serial,session=state.session,started=performance.now();
     const data=await request('/api/transform',{method:'POST',body:JSON.stringify({session_id:session,...(strengthMode()?{target_scale:targetAge}:{target_age:targetAge}),request_id:requestId,enhance:false,preserve_color:true})},60000,'generate');
+    const requestSeconds=(performance.now()-started)/1000;
     if (serial !== state.serial || session !== state.session) throw new Error('本次处理已取消。');
     if (data.meta?.output_kind !== 'native' || data.width !== 1024 || data.height !== 1024) throw new Error('返回结果不是原生 1024 图像，请重新处理。');
     const output=await decodeImage(data.image,1024);
     let raw=null;
     try {if(data.raw_image) raw=await decodeImage(data.raw_image,1024);}catch(error){output.width=output.height=0;throw error;}
     if (serial !== state.serial || session !== state.session) {output.width=output.height=0;if(raw)raw.width=raw.height=0;throw new Error('本次处理已取消。');}
-    output.ageMeta=data.meta;
+    output.ageMeta={...data.meta,client_request_seconds:Number(requestSeconds.toFixed(3)),client_decode_seconds:Number(((performance.now()-started)/1000-requestSeconds).toFixed(3))};
     output.ageRaw=raw;
     state.ready=true;state.error='';display();
     return output;

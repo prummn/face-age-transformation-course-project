@@ -1,0 +1,57 @@
+{
+  "route": "Yicloud CPU workspace to Tencent HTTPS",
+  "gpu_started": false,
+  "model_inference_attempted": false,
+  "samples": [
+    {
+      "operation": "small_https_round_trip",
+      "seconds": 0.438,
+      "status": 200
+    },
+    {
+      "operation": "small_https_round_trip",
+      "seconds": 0.236,
+      "status": 200
+    },
+    {
+      "operation": "small_https_round_trip",
+      "seconds": 0.176,
+      "status": 200
+    },
+    {
+      "operation": "upload_rejected_before_compute",
+      "bytes": 262201,
+      "seconds": 1.081,
+      "status": 422
+    },
+    {
+      "operation": "upload_rejected_before_compute",
+      "bytes": 2097209,
+      "seconds": 2.021,
+      "status": 422
+    },
+    {
+      "operation": "download_static_1MiB",
+      "bytes": 1048576,
+      "seconds": 23.777,
+      "status": 206
+    }
+  ],
+  "selected_compute": {
+    "status": "offline",
+    "ready": false,
+    "provider": {
+      "id": "suanjia",
+      "label": "算家云",
+      "billing": "paid",
+      "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。"
+    },
+    "queued": 0
+  },
+  "tencent_loopback_download_1MiB_seconds": 0.056967,
+  "limitations": [
+    "Samples are from the Yicloud CPU workspace, not the user phone network.",
+    "No matched historical direct-inference benchmark; cannot claim a total slowdown factor.",
+    "No GPU allocated or inference performed."
+  ]
+}

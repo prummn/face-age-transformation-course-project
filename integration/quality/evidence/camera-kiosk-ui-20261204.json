@@ -1,0 +1,114 @@
+{
+  "public_url": "https://api.prummn.site/",
+  "scope": "Browser UI fixture with authorized project reference FFHQ64376; repeated images are not model output.",
+  "gpu_started": false,
+  "model_inference_attempted": false,
+  "devices": [
+    {
+      "name": "phone",
+      "capture": {
+        "fit": "contain",
+        "width": 1920,
+        "height": 1080,
+        "corners": [
+          {
+            "x": 390,
+            "y": 210.3125
+          },
+          {
+            "x": 0,
+            "y": 429.6875
+          }
+        ],
+        "stage": {
+          "width": 390,
+          "height": 640
+        },
+        "constraints": {
+          "facingMode": {
+            "ideal": "user"
+          },
+          "width": {
+            "ideal": 1080
+          },
+          "height": {
+            "ideal": 1440
+          },
+          "aspectRatio": {
+            "ideal": 0.75
+          },
+          "resizeMode": {
+            "ideal": "none"
+          }
+        }
+      },
+      "default_result": {
+        "state": "s-grid",
+        "results": 8,
+        "kiosk": false,
+        "cameraStopped": true,
+        "track": "ended"
+      },
+      "kiosk_opt_in_and_navigation_exit": true,
+      "results_survive_5_seconds": true,
+      "nine_grid": true,
+      "no_horizontal_overflow": true,
+      "errors": []
+    },
+    {
+      "name": "desktop",
+      "capture": {
+        "fit": "contain",
+        "width": 1920,
+        "height": 1080,
+        "corners": [
+          {
+            "x": 488.25,
+            "y": 178.6796875
+          },
+          {
+            "x": 0,
+            "y": 453.3203125
+          }
+        ],
+        "stage": {
+          "width": 488.25,
+          "height": 632
+        },
+        "constraints": {
+          "facingMode": {
+            "ideal": "user"
+          },
+          "width": {
+            "ideal": 1440
+          },
+          "height": {
+            "ideal": 1080
+          },
+          "aspectRatio": {
+            "ideal": 1.3333333333333333
+          },
+          "resizeMode": {
+            "ideal": "none"
+          }
+        }
+      },
+      "default_result": {
+        "state": "s-grid",
+        "results": 8,
+        "kiosk": false,
+        "cameraStopped": true,
+        "track": "ended"
+      },
+      "kiosk_opt_in_and_navigation_exit": true,
+      "results_survive_5_seconds": true,
+      "nine_grid": true,
+      "no_horizontal_overflow": true,
+      "errors": []
+    }
+  ],
+  "deployed_frontend_sha256": "53d16178cbe085b8630a599e05ced6b3b220e37af152776658a678099f429b91",
+  "deployment_backup": "/opt/face-age-cloud/backups/ui-20261204T120139Z",
+  "service_restarted": false,
+  "note": "UI fixture only; no GPU/model inference."
+}

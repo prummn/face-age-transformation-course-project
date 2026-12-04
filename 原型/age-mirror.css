@@ -24,6 +24,8 @@ header .icon-button,.sheet-heading .icon-button{color:#171717;background:#fff;bo
 body[data-view="s-mirror"] .app header,body.camera-live[data-view="s-mirror"] .app header{background:#fff;color:#171717}
 body[data-view="s-mirror"] #bInfo{background:#fff;border:1px solid #8a8a8a;backdrop-filter:none}
 #cameraWell,#immersiveMirror,#mirrorFrozen{background:#151515}
+#cameraWell #video{object-fit:contain;object-position:50% 50%}
+#immersiveMirror{touch-action:pan-y}
 .mirror-outline{border:1px dashed #8a8a8a;box-shadow:none;background:none}
 .capture-dock,body.camera-live .capture-dock{background:#fff;color:#171717;border-top:1px solid #dedede}
 .capture-dock .capture-side,body.camera-live .capture-side{position:relative;color:#171717;background:#fff;border:1px solid #8a8a8a;overflow:visible;backdrop-filter:none}
@@ -61,14 +63,14 @@ body[data-experience="mirror"] #s-mirror,body[data-experience="mirror"] #s-warp,
 body[data-experience="mirror"] #cameraWell,body[data-experience="mirror"] #immersiveMirror{position:absolute;top:var(--mirror-header);bottom:var(--mirror-footer);left:0;right:0;width:100%;height:auto;min-height:0;margin:0;border-radius:0;background:#151515;overflow:hidden;aspect-ratio:auto}
 body[data-experience="mirror"] #video,body[data-experience="mirror"] #immersiveMirror canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 body[data-experience="mirror"] #immersiveMirror.camera-reflection canvas{transform:scaleX(-1)}
-/* Phone camera fills its portrait stage. Detection still uses native pixels;
-   projection() applies the same centered cover crop to selection overlays. */
+/* Preserve the camera's full field of view, including landscape camera feeds.
+   The portrait stage may letterbox; detection and capture keep native pixels. */
 @media(max-width:599px) and (orientation:portrait){
  body[data-experience="mirror"]{--mirror-header:calc(56px + env(safe-area-inset-top));--mirror-footer:calc(148px + env(safe-area-inset-bottom))}
  body[data-experience="mirror"] .app header{padding-top:env(safe-area-inset-top)}
  body[data-experience="mirror"] #video,body[data-experience="mirror"] #immersiveMirror.camera-reflection canvas,
  body[data-experience="mirror"] #immersiveMirror.camera-scene canvas,
- body[data-experience="mirror"] #mirrorFrozen.camera-scene{object-fit:cover;object-position:50% 50%}
+ body[data-experience="mirror"] #mirrorFrozen.camera-scene{object-fit:contain;object-position:50% 50%}
  body[data-experience="mirror"] .capture-dock{padding:22px 24px calc(18px + env(safe-area-inset-bottom))}
 }
 body[data-experience="mirror"] #mirrorFrozen{position:absolute;top:var(--mirror-header);left:0;width:100%;height:calc(100% - var(--mirror-header) - var(--mirror-footer));object-fit:contain;background:#151515}
@@ -123,7 +125,7 @@ body[data-experience="mirror"]:not([data-view="s-mirror"]):not([data-view="s-war
 body[data-experience="mirror"][data-view="s-grid"]{--mirror-footer:232px}
 body[data-experience="mirror"] #s-grid .result-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
 body[data-experience="mirror"] #s-grid .result-tools button{grid-column:span 2}
-body[data-experience="mirror"] #s-grid .result-tools :is(#bNineGrid,#bGesture){grid-column:span 3}
+body[data-experience="mirror"] #s-grid .result-tools :is(#bNineGrid,#bKiosk){grid-column:span 3}
 body[data-experience="mirror"] #s-grid>.mirror-caption{bottom:166px}
 body[data-experience="mirror"] #s-grid .page-controls{bottom:174px}
 body[data-experience="mirror"] #s-grid .page-heading{bottom:120px}
@@ -178,7 +180,7 @@ body[data-experience="mirror"] #s-overview .actions{margin-top:0}
 body[data-experience="mirror"] header .icon-button{color:#171717;background:#fff;border:1px solid #8a8a8a}
 body[data-experience="mirror"] #hudText{color:#fff;background:#242424;border:1px solid #777}
 body[data-experience="mirror"] #s-grid #bNineGrid{background:#171717;color:#fff;border-color:#171717}
-body[data-experience="mirror"] #s-grid #bGesture[aria-pressed="true"],body[data-experience="mirror"] #s-grid #bPlay[aria-pressed="true"]{background:#171717;color:#fff;border:1px solid #171717}
+body[data-experience="mirror"] #s-grid #bKiosk[aria-pressed="true"],body[data-experience="mirror"] #s-grid #bPlay[aria-pressed="true"]{background:#171717;color:#fff;border:1px solid #171717}
 body[data-experience="mirror"] #s-grid .page-heading button{min-height:40px;border-radius:8px}
 body[data-experience="mirror"] #s-grid .mirror-caption small{color:#606060}
 #s-overview .overview-eyebrow{color:#606060}

@@ -300,6 +300,7 @@
     panel.querySelector('[data-action=refresh]').onclick=async()=>{await window.AgeMirrorAPI?.health();currentHealth=window.AgeMirrorAPI?.state.health;render()};
     panel.querySelector('[data-action=copy]').onclick=async()=>{
       const info={time:new Date().toISOString(),page:location.origin,reference:flow.job||null,state:flow.status,phase:currentPhase(),issue:(flow.error||healthIssue())?.code||null,elapsed_seconds:Math.round(flow.spent+(flow.active?(performance.now()-flow.start)/1000:0)),events:flow.history.map(({label,at})=>({label,time:new Date(at).toISOString()}))};
+      if(typeof S!=='undefined')info.completed_targets=[...S.results].map(([target,image])=>({target_age:target,model_seconds:image.ageMeta?.elapsed_seconds??null,request_seconds:image.ageMeta?.client_request_seconds??null,decode_seconds:image.ageMeta?.client_decode_seconds??null,total_seconds:Number(((S.tasks.get(target)?.elapsed||0)/1000).toFixed(3))}));
       try{await navigator.clipboard.writeText(JSON.stringify(info,null,2));text('[data-action=copy]','已复制')}catch{text('[data-action=copy]','复制未获授权')}
     };
     document.querySelector('#serviceBadge')?.addEventListener('click',e=>{e.stopImmediatePropagation();openStatus()},true);
