@@ -44,6 +44,8 @@ class Agent:
         self.lock=threading.RLock();self.active=None;self.state='sleeping';self.detail='生成时自动准备GPU';self.health={}
         self.backend=config.get('backend','http://127.0.0.1:18765')
         self.cloud=config['url'].rstrip('/');self.token=config['token']
+        self.provider=config.get('provider','yicloud')
+        if self.provider not in ('yicloud','suanjia'):raise ValueError('Unknown provider')
         if not self.cloud.startswith('https://'):raise ValueError('Agent requires HTTPS')
         self.run_dir=ROOT/'deployment/cloud-agent';self.run_dir.mkdir(parents=True,exist_ok=True)
         self.statefile=self.run_dir/'runtime.json';self.owned=None;self.known_sessions=set();self.epoch=None
@@ -132,6 +134,11 @@ class Agent:
             if health.get('engine')!='e4e / StyleGAN2' or health.get('control',{}).get('kind')!='target_age':
                 raise RuntimeError('现有服务配置不符，请联系管理员')
             self.set_state('ready','模型已就绪',health);return
+        if self.provider=='suanjia':
+            # Paid capacity is enabled manually in the platform console. Never
+            # call Yicloud scheduling or a rental API on this fixed backend.
+            self.set_state('failed','算家云模型服务未就绪，请管理员开卡并启动模型',{},phase='blocked')
+            raise RuntimeError(self.detail)
         self.set_state('starting','正在向计算平台提交单张GPU申请',{},phase='gpu_request')
         before=self.receipt().get('job_id')
         logfile=self.run_dir/'platform-start.log'
@@ -141,7 +148,7 @@ class Agent:
         after=self.receipt().get('job_id')
         if after and after!=before:self.owned=after;self.save()
         if result.returncode:raise RuntimeError('平台暂时无法分配GPU，请稍后重试')
-        deadline=time.monotonic()+660
+        deadline=time.monotonic()+self.config.get('queue_timeout_seconds',660)
         while time.monotonic()<deadline:
             if self.stop.is_set() or self.cancelled.is_set():raise InterruptedError('Task cancelled')
             health=self.read_health();self.account_runtime()
@@ -157,18 +164,17 @@ class Agent:
                     if self.platform_client is None:self.platform_client=client()
                     api,ctx=self.platform_client
                     record=recorded_job(api,ctx,self.receipt()['job_id']);phase=record.Phase
-                    if phase in ('Inqueue','Pending') and 'insufficient group quota' in (record.Message or ''):
-                        self.blocked_until=time.time()+300
-                        self.blocked_detail='仪电任务池内存配额不足，请稍后重试或联系管理员' if 'memory' in record.Message else '仪电任务池配额不足，请稍后重试或联系管理员'
-                        self.save()
+                    # Quota messages can be a transient queue snapshot. Keep
+                    # the same job queued until the configured deadline/cancel.
                 except Exception:pass
-                if self.blocked_until>time.time():raise RuntimeError(self.blocked_detail)
                 if phase in ('Failed','Stopped','Deleted','Succeeded'):
                     raise RuntimeError('平台GPU任务未能就绪，请稍后重试。')
                 if phase in ('Running','Starting'):self.set_state('loading','平台正在启动计算任务与推理环境',{},phase='starting_backend')
                 elif phase in ('Inqueue','Pending'):self.set_state('starting','计算平台排队中，分配到GPU后自动继续',{},phase='platform_queue')
             self.stop.wait(2)
-        raise RuntimeError('平台排队或模型准备超时，请稍后再试')
+        self.blocked_until=time.time()+300
+        self.blocked_detail='平台排队或模型准备超时，请稍后再试';self.save()
+        raise RuntimeError(self.blocked_detail)
 
     def process(self,job):
         with self.lock:self.active={'id':job['id'],'lease':job['lease']}
@@ -189,7 +195,7 @@ class Agent:
         except InterruptedError:
             status=410;result={'detail':'本次处理已取消。'}
         except RuntimeError as error:
-            allowed={'仪电任务池内存配额不足，请稍后重试或联系管理员','仪电任务池配额不足，请稍后重试或联系管理员','平台GPU任务未能就绪，请稍后重试。','平台排队或模型准备超时，请稍后再试','平台暂时无法分配GPU，请稍后重试','今日GPU运行额度已用完','模型启动失败，请联系管理员','现有服务配置不符，请联系管理员'}
+            allowed={'算家云模型服务未就绪，请管理员开卡并启动模型','仪电任务池内存配额不足，请稍后重试或联系管理员','仪电任务池配额不足，请稍后重试或联系管理员','平台GPU任务未能就绪，请稍后重试。','平台排队或模型准备超时，请稍后再试','平台暂时无法分配GPU，请稍后重试','今日GPU运行额度已用完','模型启动失败，请联系管理员','现有服务配置不符，请联系管理员'}
             detail=str(error) if str(error) in allowed else '计算资源准备或生成未完成，请稍后重试。'
             status=503;result={'detail':detail}
         except (OSError,ValueError,subprocess.SubprocessError):
@@ -221,9 +227,10 @@ class Agent:
                 if self.owned and (time.monotonic()-self.last_work>self.config.get('idle_seconds',300) or not self.within_budget()):self.stop_owned()
                 if self.state=='limited' and self.blocked_until<=time.time() and self.within_budget():
                     self.blocked_until=0;self.save();self.set_state('sleeping','生成时自动准备GPU',{})
-                if self.state in ('ready','sleeping'):
+                if self.state in ('ready','sleeping') or self.provider=='suanjia':
                     health=self.read_health()
-                    self.set_state('ready' if health.get('ready') else 'sleeping','模型已就绪' if health.get('ready') else '生成时自动准备GPU',health)
+                    self.set_state('ready' if health.get('ready') else 'failed' if self.provider=='suanjia' else 'sleeping',
+                                   '模型已就绪' if health.get('ready') else '算家云模型服务未就绪，请管理员开卡并启动模型' if self.provider=='suanjia' else '生成时自动准备GPU',health)
                 try:
                     status,job=self.api('/worker/v1/lease',{},timeout=30)
                     if status==200:self.process(job)

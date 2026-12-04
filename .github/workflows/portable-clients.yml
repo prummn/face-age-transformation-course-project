@@ -1,6 +1,11 @@
 name: Portable clients
 on:
   workflow_dispatch:
+    inputs:
+      android_only:
+        description: 'Build only the Android client and cloud protocol tests'
+        type: boolean
+        default: false
   push:
     branches: [dev/mobei-gan-portable-20261116]
     paths:
@@ -27,6 +32,7 @@ jobs:
       - run: python -m pip install -r integration/cloud/requirements.txt
       - run: python -m unittest discover -s integration/tests -p test_cloud_gateway.py -v
   desktop:
+    if: inputs.android_only != true
     strategy:
       fail-fast: false
       matrix:
@@ -88,7 +94,15 @@ jobs:
           gradle-version: '8.9'
       - name: Build test-signed APK
         working-directory: android
-        run: gradle --no-daemon --max-workers=2 assembleDebug
+        env:
+          FACE_AGE_ANDROID_DEBUG_KEYSTORE: ${{ secrets.FACE_AGE_ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$FACE_AGE_ANDROID_DEBUG_KEYSTORE" ]; then
+            printf '%s' "$FACE_AGE_ANDROID_DEBUG_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/face-age-debug.keystore"
+            chmod 600 "$RUNNER_TEMP/face-age-debug.keystore"
+            export FACE_AGE_DEBUG_KEYSTORE="$RUNNER_TEMP/face-age-debug.keystore"
+          fi
+          gradle --no-daemon --max-workers=2 assembleDebug
       - name: Archive APK and provenance
         run: python integration/package_client_artifact.py --platform android --output deployment/client-artifacts
       - uses: actions/upload-artifact@v4

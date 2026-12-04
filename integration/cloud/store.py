@@ -11,6 +11,7 @@ import threading
 import time
 from fastapi import HTTPException
 from .progress import PHASES, clean_report, issue
+from .providers import PROVIDERS
 
 
 def digest(value):
@@ -36,7 +37,10 @@ class Accounts:
         CREATE TABLE IF NOT EXISTS access(hash TEXT PRIMARY KEY,device_id TEXT,expires REAL);
         CREATE TABLE IF NOT EXISTS workers(id TEXT PRIMARY KEY,label TEXT,key_hash TEXT UNIQUE,revoked INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS usage(user_id TEXT,day TEXT,count INTEGER,PRIMARY KEY(user_id,day));
+        CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
         ''')
+        if 'provider' not in {row[1] for row in self.db.execute('PRAGMA table_info(workers)')}:
+            self.db.execute("ALTER TABLE workers ADD COLUMN provider TEXT NOT NULL DEFAULT 'yicloud'")
         Path(path).chmod(0o600)
 
     @contextmanager
@@ -105,10 +109,24 @@ class Accounts:
         with self.transaction() as db:db.execute('UPDATE devices SET revoked=1 WHERE id=?',(user['device_id'],))
         return user['id']
 
-    def worker_create(self,label):
+    def worker_create(self,label,provider='yicloud'):
+        if provider not in PROVIDERS:raise ValueError('Unknown provider')
         value=secret('fa_worker_');worker=secret('w_')
-        with self.transaction() as db:db.execute('INSERT INTO workers VALUES(?,?,?,0)',(worker,label[:80],digest(value)))
+        with self.transaction() as db:db.execute('INSERT INTO workers(id,label,key_hash,revoked,provider) VALUES(?,?,?,0,?)',(worker,label[:80],digest(value),provider))
         return dict(worker_id=worker,token=value)
+
+    def selected_provider(self):
+        with self.lock:row=self.db.execute("SELECT value FROM settings WHERE key='compute_provider'").fetchone()
+        return row['value'] if row and row['value'] in PROVIDERS else 'yicloud'
+
+    def select_provider(self,provider):
+        if provider not in PROVIDERS:raise HTTPException(422,'计算平台不存在。')
+        with self.transaction() as db:
+            db.execute("INSERT INTO settings VALUES('compute_provider',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(provider,))
+
+    def worker_provider(self,worker):
+        with self.lock:row=self.db.execute('SELECT provider FROM workers WHERE id=? AND revoked=0',(worker,)).fetchone()
+        return row['provider'] if row else None
 
     def worker(self,token):
         with self.lock:row=self.db.execute('SELECT * FROM workers WHERE key_hash=? AND revoked=0',(digest(token),)).fetchone()
@@ -139,6 +157,7 @@ class Session:
     remote: str | None = None
     cancelled: bool = False
     touched: float = field(default_factory=time.time)
+    provider: str = 'yicloud'
 
 
 @dataclass
@@ -200,7 +219,7 @@ class Queue:
             if self._bytes()+len(json.dumps(payload).encode())>self.max_bytes:raise HTTPException(429,'服务暂忙，请稍后重试。')
             if operation=='prepare':
                 if sum(s.owner==owner and not s.cancelled for s in self.sessions.values())>=2:raise HTTPException(429,'请先清除已有照片会话。')
-                session=Session(secret('s_'),owner,touched=now)
+                session=Session(secret('s_'),owner,touched=now,provider=self.accounts.selected_provider())
             else:
                 session=self.owned_session(owner,payload['session_id'])
                 if not session.remote:raise HTTPException(409,'人脸尚未准备好。')
@@ -280,10 +299,13 @@ class Queue:
     def lease(self,worker):
         self.sweep();now=self.clock()
         with self.lock:
+            provider=self.accounts.worker_provider(worker)
+            if not provider:return None
             if any(j.worker==worker and j.state=='leased' for j in self.jobs.values()):return None
             for j in self.jobs.values():
                 if j.state!='queued':continue
                 s=self.sessions[j.session]
+                if s.provider!=provider:continue
                 if s.cancelled or s.worker and s.worker!=worker:continue
                 j.state='leased';j.worker=worker;j.lease=secret();j.lease_until=now+90;s.worker=worker
                 self.event(j,'dispatching','计算节点已领取请求',now)
@@ -331,8 +353,8 @@ class Queue:
         started=next((e['at'] for e in reversed(job.timeline) if e['phase']==phase),job.created)
         ahead=None
         if job.state=='queued':
-            ahead=sum(j.id!=job.id and (j.state=='leased' or j.state=='queued' and j.created<=job.created) for j in self.jobs.values())
-        data=dict(phase=phase,label=PHASES.get(phase,'等待状态更新'),operation=job.operation,
+            ahead=sum(j.id!=job.id and self.sessions[j.session].provider==self.sessions[job.session].provider and (j.state=='leased' or j.state=='queued' and j.created<=job.created) for j in self.jobs.values())
+        data=dict(phase=phase,label=PHASES.get(phase,'等待状态更新'),operation=job.operation,provider=self.sessions[job.session].provider,
                   elapsed_seconds=round(max(0,now-job.created),1),phase_elapsed_seconds=round(max(0,now-started),1),
                   queue_ahead=ahead,queue_position=ahead+1 if ahead is not None else None,
                   worker_update_age_seconds=round(max(0,now-worker['seen']),1) if worker else None,
@@ -343,10 +365,16 @@ class Queue:
         elif report.get('error'):data['error']=report['error']
         return data
 
-    def status(self):
+    def provider_for(self,owner,operation,payload):
+        with self.lock:
+            if operation=='transform':return self.owned_session(owner,payload['session_id']).provider
+            return self.accounts.selected_provider()
+
+    def status(self,provider=None):
         self.sweep();now=self.clock()
         with self.lock:
-            online=[x for x in self.workers.values() if x['seen']+40>now]
-            best=next((x for x in online if x['state']=='ready'),online[0] if online else {})
+            provider=provider or self.accounts.selected_provider()
+            online=[x for key,x in self.workers.items() if x['seen']+40>now and self.accounts.worker_provider(key)==provider]
+            best=next((x for x in online if x['state'] in ('ready','running')),online[0] if online else {})
             return dict(online=bool(online),state=best.get('state','offline'),detail=best.get('detail','计算节点暂未连接。'),
-                        health=best.get('health',{}),progress=best.get('progress',{}),update_age_seconds=round(max(0,now-best['seen']),1) if best else None,queued=sum(j.state=='queued' for j in self.jobs.values()))
+                        health=best.get('health',{}),progress=best.get('progress',{}),update_age_seconds=round(max(0,now-best['seen']),1) if best else None,queued=sum(j.state=='queued' and self.sessions[j.session].provider==provider for j in self.jobs.values()))

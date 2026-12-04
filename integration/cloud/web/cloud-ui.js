@@ -5,6 +5,42 @@
   let refreshing=null, panel, host, dialog, currentHealth=null, mounted=false;
   const flow={request:null,active:false,status:'idle',operation:null,target:null,spent:0,start:0,progress:null,error:null,detail:'',history:[],job:null};
   window.AgeCloud={enabled:true,progress:null};
+  let providerInfo=null,providerBusy=false;
+  const providerNames={yicloud:'仪电 · 免费',suanjia:'算家云 · 付费'};
+  async function loadProviders(){
+    try{const r=await fetch('/api/cloud/providers');if(r.ok){providerInfo=await r.json();renderProviders()}}catch{}
+  }
+  function renderProviders(){
+    if(!providerInfo)return;
+    document.querySelectorAll('.cp-provider').forEach(box=>{
+      const current=box.querySelector('.cp-provider-current');current.textContent='新照片使用：'+providerNames[providerInfo.selected];
+      const options=box.querySelector('select');options.hidden=!providerInfo.can_select;
+      if(document.activeElement!==options){
+        options.replaceChildren(...providerInfo.providers.map(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=`${providerNames[p.id]} · ${p.ready?'已就绪':p.online?'在线／按需准备':'未连接'}`;return o}));options.value=box.dataset.choice||providerInfo.selected;
+      }
+      options.disabled=providerBusy||flow.active;
+      const button=box.querySelector('button');button.hidden=!providerInfo.can_select;button.disabled=providerBusy||flow.active;
+      const selected=providerInfo.providers.find(p=>p.id===providerInfo.selected);
+      box.querySelector('.cp-provider-note').textContent=(selected?.note||'')+' 不自动跨平台回退。切换仅影响新照片，当前照片继续使用原平台。';
+    });
+  }
+  function mountProviders(target){
+    const box=document.createElement('section');box.className='cp-provider';
+    box.innerHTML='<strong class="cp-provider-current">正在检查计算平台…</strong><div class="cp-provider-controls"><select aria-label="新照片使用的计算平台" hidden></select><button type="button" hidden>应用平台选择</button></div><p class="cp-provider-note"></p><p class="cp-provider-message" role="status"></p>';
+    box.querySelector('select').onchange=e=>{box.dataset.choice=e.target.value};
+    box.querySelector('button').onclick=async()=>{
+      if(providerBusy||flow.active)return;providerBusy=true;renderProviders();
+      const message=box.querySelector('.cp-provider-message');
+      try{
+        const r=await fetch('/api/cloud/admin/provider',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:box.querySelector('select').value})});
+        const data=await r.json();if(!r.ok)throw new Error(data.detail||'切换未完成');
+        message.textContent='已设置 '+providerNames[data.selected]+'；重新拍摄或上传的新照片使用此平台。';
+        delete box.dataset.choice;await loadProviders();if(window.AgeMirrorAPI){await AgeMirrorAPI.health();currentHealth=AgeMirrorAPI.state.health;render()}
+      }catch(e){message.textContent=e.message||'连接中断，请重新检查平台状态。'}
+      finally{providerBusy=false;renderProviders()}
+    };
+    target.append(box);loadProviders();return box;
+  }
   window.fetch=async(input,options={})=>{
     const url=new URL(typeof input==='string'?input:input.url,location.href);
     const response=await rawFetch(input,options);
@@ -90,7 +126,9 @@
     const labels={idle:'生成时准备 GPU',ready:'模型已就绪',gpu_request:'正在申请 GPU',platform_queue:'GPU 排队中',starting_backend:'计算服务启动中',loading_model:'模型加载中',aligning:'正在准备人脸',generating:'正在生成年龄',blocked:'计算资源暂不可用',offline:'计算节点未连接'};
     const phase=flow.active?currentPhase():currentHealth?.ready?'ready':currentHealth?.cloud?.progress?.phase||currentPhase();
     const label=flow.active?(labels[phase]||'正在处理'):issue?'服务暂不可用':labels[phase]||'查看处理状态';
-    if(badge.textContent!==label)badge.textContent=label;
+    const provider=flow.active?flow.progress?.provider:currentHealth?.cloud?.provider?.id;
+    const display=(providerNames[provider]?providerNames[provider]+' · ':'')+label;
+    if(badge.textContent!==display)badge.textContent=display;
     badge.setAttribute('aria-label',label+'，查看详细处理状态');
   }
   function syncMount(){
@@ -187,7 +225,7 @@
     const events=flow.history;
     const history=panel.querySelector('.cp-history');const historyKey=JSON.stringify(events);
     if(history.dataset.key!==historyKey){history.replaceChildren(...events.map(e=>{const li=document.createElement('li'),time=document.createElement('time'),span=document.createElement('span');time.textContent=new Date(e.at).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});span.textContent=e.label;li.append(time,span);return li}));history.dataset.key=historyKey}
-    updateBadge();syncMount();
+    renderProviders();updateBadge();syncMount();
   }
   function reset(){Object.assign(flow,{request:null,active:false,status:'idle',operation:null,target:null,spent:0,start:0,progress:null,error:null,detail:'',history:[],job:null,checkReady:false});render()}
   function openStatus(){if(!dialog)return;host.hidden=true;panel.hidden=false;dialog.append(panel);if(!dialog.open)dialog.showModal();render()}
@@ -246,12 +284,14 @@
   window.addEventListener('age-cloud-progress',processEvent);
   window.addEventListener('age-service-state',()=>{currentHealth=window.AgeMirrorAPI?.state.health||currentHealth;render()});
   document.addEventListener('DOMContentLoaded',async()=>{
+    const adminCompute=document.querySelector('#computeProvider');if(adminCompute)mountProviders(adminCompute);
     if(!document.querySelector('#s-warp'))return;
     const style=document.createElement('link');style.rel='stylesheet';style.href='/cloud-progress.css';document.head.append(style);
     document.body.dataset.cloudUi='true';
     host=document.createElement('div');host.className='cloud-process-host';host.hidden=true;document.querySelector('main').prepend(host);
     panel=document.createElement('section');panel.id='cloudProcess';panel.className='cloud-process';panel.hidden=true;panel.setAttribute('aria-label','本次处理进度');
     panel.innerHTML=`<div class="cp-overline"><span>时空镜 · 处理进度</span><span class="cp-live"></span></div><h2 class="cp-title" role="status" aria-live="polite" aria-atomic="true"></h2><p class="cp-subtitle"></p><div class="cp-metrics"><div class="cp-metric"><span data-metric-label="time"></span><strong data-metric-value="time"></strong></div><div class="cp-metric"><span data-metric-label="count"></span><strong data-metric-value="count"></strong></div></div><ol class="cp-steps">${Array.from({length:5},()=>'<li class="cp-step"><span class="cp-node" aria-hidden="true"></span><div><p class="cp-step-title"></p><p class="cp-step-note" hidden></p></div></li>').join('')}</ol><div class="cp-output" hidden><p class="cp-output-label"></p><div class="cp-ages"></div><div class="cp-count-track" role="progressbar" aria-label="已经显示的年龄结果"><div class="cp-count-fill"></div></div></div><div class="cp-problem" hidden><strong></strong><p class="cp-problem-reason"></p><p class="cp-retry-window" hidden></p><p class="cp-retention"></p></div><div class="cp-actions"><button type="button" class="cp-primary" data-action="retry" hidden></button><button type="button" data-action="cancel" hidden>取消本次等待</button><button type="button" class="cp-primary" data-action="results" hidden></button><button type="button" data-action="refresh" hidden>刷新服务状态</button></div><details class="cp-record"><summary>查看处理记录</summary><ol class="cp-history"></ol><div class="cp-record-footer"><span class="cp-reference"></span><button type="button" class="cp-copy" data-action="copy">复制诊断信息</button></div></details>`;
+    mountProviders(panel);
     host.append(panel);dialog=document.createElement('dialog');dialog.className='cloud-status-dialog';dialog.setAttribute('aria-label','服务与处理状态');
     const close=document.createElement('button');close.className='cp-dialog-close';close.textContent='×';close.setAttribute('aria-label','关闭处理状态');close.onclick=()=>dialog.close();dialog.append(close);document.body.append(dialog);
     dialog.addEventListener('close',()=>{host.append(panel);render()});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
@@ -272,7 +312,7 @@
     }
     mounted=true;currentHealth=window.AgeMirrorAPI?.state.health||currentHealth;
     new MutationObserver(()=>{if(!stats().hasPhoto&&flow.status!=='idle'&&!flow.active)reset();else render()}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
-    setInterval(render,1000);render();
+    setInterval(render,1000);setInterval(loadProviders,20000);render();
   });
   document.addEventListener('click',event=>{
     if(!window.FaceAgeNative?.savePng)return;

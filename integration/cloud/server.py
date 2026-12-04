@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from .store import Accounts, Queue
+from .providers import PROVIDERS, public_provider
 
 ACCESS='__Host-face_age_access'
 REFRESH='__Host-face_age_refresh'
@@ -54,6 +55,8 @@ class Complete(BaseModel):
     status: int=Field(ge=100,le=599)
     result: dict
     error_code: str | None=Field(default=None,max_length=40)
+class ProviderChoice(BaseModel):
+    provider: str=Field(max_length=30)
 
 
 def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
@@ -167,6 +170,23 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
         u=request.state.user
         return {k:u[k] for k in ('id','label','role','quota')}
 
+    @app.get('/api/cloud/providers')
+    def providers(request:Request):
+        choices=[]
+        for key in PROVIDERS:
+            status=queue.status(key)
+            choices.append(dict(public_provider(key),online=status['online'],state=status['state'],
+                                ready=bool(status['online'] and status['health'].get('ready')),detail=status['detail']))
+        return dict(selected=accounts.selected_provider(),can_select=request.state.user['role']=='admin',
+                    scope='new_sessions',providers=choices,automatic_fallback=False)
+
+    @app.post('/api/cloud/admin/provider')
+    def select_provider(payload:ProviderChoice,request:Request):
+        admin(request)
+        # Only new photographs change route. Existing model sessions stay pinned.
+        with queue.lock:accounts.select_provider(payload.provider)
+        return dict(selected=accounts.selected_provider(),scope='new_sessions',automatic_fallback=False)
+
     @app.get('/api/health')
     @app.get('/api/v1/health')
     def health(request:Request):
@@ -174,20 +194,22 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
         return dict(ready=ready,api_version='1',status='ready' if ready else status['state'],
                     engine='e4e / StyleGAN2',model='front_layer16 + lowrank_adapter',native_size=1024,
                     control=CONTROL,features={'raw_model_output':True,'source_color_preservation':True},authentication='personal_session',
-                    cloud=dict(accepting_requests=status['online'] and status['state'] not in ('limited','failed'),compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued'],progress=status['progress'],worker_update_age_seconds=status['update_age_seconds']))
+                    cloud=dict(provider=public_provider(accounts.selected_provider()),automatic_fallback=False,accepting_requests=status['online'] and status['state'] not in ('limited','failed'),compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued'],progress=status['progress'],worker_update_age_seconds=status['update_age_seconds']))
 
     @app.get('/api/v1/capabilities')
     def capabilities():return dict(api_version='1',engine='e4e / StyleGAN2',native_size=1024,control=CONTROL,authentication='personal_session')
 
     def submit(operation,payload,request):
         if operation=='transform' and payload.enhance:raise HTTPException(422,'当前服务提供原生1024输出。')
-        availability=queue.status()
-        if not availability['online'] or availability['state'] in ('limited','failed'):
-            from .progress import issue
-            detail=availability['detail'] if availability['online'] else '计算节点暂未连接，请稍后再试。'
-            progress=dict(availability['progress'],error=issue(detail,availability['progress'].get('error',{}).get('code') if availability['online'] else 'worker_offline'))
-            return JSONResponse({'detail':detail,'progress':progress},status_code=503)
-        job=queue.enqueue(request.state.user,operation,payload.model_dump(),nonce(request))
+        with queue.lock:
+            provider=queue.provider_for(request.state.user['id'],operation,payload.model_dump())
+            availability=queue.status(provider)
+            if not availability['online'] or availability['state'] in ('limited','failed'):
+                from .progress import issue
+                detail=availability['detail'] if availability['online'] else public_provider(provider)['label']+'计算节点暂未连接，请稍后再试。'
+                progress=dict(availability['progress'],provider=provider,error=issue(detail,availability['progress'].get('error',{}).get('code') if availability['online'] else 'worker_offline'))
+                return JSONResponse({'detail':detail,'progress':progress},status_code=503)
+            job=queue.enqueue(request.state.user,operation,payload.model_dump(),nonce(request))
         return JSONResponse({'job_id':job.id,'session_id':job.session,'state':job.state},status_code=202)
 
     @app.post('/api/prepare')
@@ -310,12 +332,12 @@ def main():
     serve=sub.add_parser('serve');serve.add_argument('--web',required=True);serve.add_argument('--port',type=int,default=18780)
     serve.add_argument('--public-url',default='https://api.prummn.site')
     invite=sub.add_parser('invite');invite.add_argument('--label',default='演示用户');invite.add_argument('--admin',action='store_true');invite.add_argument('--quota',type=int,default=200)
-    worker=sub.add_parser('worker');worker.add_argument('--label',default='yicloud-development')
+    worker=sub.add_parser('worker');worker.add_argument('--label',default='yicloud-development');worker.add_argument('--provider',choices=list(PROVIDERS),default='yicloud')
     a=p.parse_args()
     if a.action=='serve':
         import uvicorn
         uvicorn.run(create_app(a.db,a.web,a.public_url),host='127.0.0.1',port=a.port,workers=1,access_log=False,proxy_headers=True,forwarded_allow_ips='127.0.0.1')
     elif a.action=='invite':print(Accounts(a.db).invite(a.label,role='admin' if a.admin else 'user',quota=a.quota))
-    elif a.action=='worker':print(json.dumps(Accounts(a.db).worker_create(a.label)))
+    elif a.action=='worker':print(json.dumps(Accounts(a.db).worker_create(a.label,a.provider)))
 
 if __name__=='__main__':main()

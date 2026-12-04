@@ -41,6 +41,7 @@ function renderMirrorFrame(){
  if(!active)return;
  const page=S.pages[S.pageIndex];if(!page)return;
  host.classList.toggle('camera-reflection',S.source==='camera'&&S.facing==='user');
+ host.classList.toggle('camera-scene',S.source==='camera');
  const age=Number.isFinite(S.age)?S.age:null,source=S.ageInfo?.source;
  const reference=age===null?'当前年龄未设置':source==='model'?`参考估龄约 ${age} 岁`:source==='demo'?`演示占位 ${age} 岁`:`当前 ${age} 岁（手动）`;
  $('#mirrorAge').textContent=page.t===null?'此刻':targetLabel(page.t);
@@ -79,6 +80,7 @@ if(new URLSearchParams(location.search).get('experience')==='mirror'){
 const frozen=document.createElement('canvas');frozen.id='mirrorFrozen';frozen.hidden=true;$('#s-warp').prepend(frozen);
 function renderMirrorProcessing(id){
  const c=$('#mirrorFrozen');if(!c)return;c.hidden=!(S.mode==='mirror'&&id==='s-warp'&&S.original);
+ c.classList.toggle('camera-scene',S.source==='camera');
  if(!c.hidden){c.width=S.original.width;c.height=S.original.height;c.getContext('2d').drawImage(S.original,0,0);c.style.transform=S.source==='camera'&&S.facing==='user'?'scaleX(-1)':'none';}
 }
 // Keep all captions and controls outside the source image stage.

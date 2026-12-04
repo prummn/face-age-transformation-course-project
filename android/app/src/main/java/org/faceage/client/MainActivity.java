@@ -37,11 +37,13 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         service=getPreferences(MODE_PRIVATE).getString("service","");
         LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);
-        Button settings=new Button(this);settings.setText("时空镜 · 返回主页");
-        settings.setOnClickListener(v->web.loadUrl(CLOUD_URL));layout.addView(settings);
         web=new WebView(this);layout.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(layout);
+        // The cloud page owns navigation; a native toolbar would shrink the
+        // portrait camera and leave less room for its existing controls.
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(false);
         s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.clearCache(true);
         s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);
         android.webkit.CookieManager.getInstance().setAcceptCookie(true);
         web.addJavascriptInterface(new Bridge(),"FaceAgeNative");

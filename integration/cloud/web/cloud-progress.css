@@ -45,3 +45,12 @@ body[data-cloud-ui][data-experience="mirror"] #s-warp .cp-actions{position:stick
 /* Keep the original cancellation controls as a fallback if the card cannot load. */
 body[data-cloud-ui][data-experience="mirror"][data-view="s-warp"] #s-warp>.actions{display:flex;background:#fff;padding:8px;border-radius:10px}
 body[data-cloud-ui][data-experience="mirror"] #s-warp .cloud-process .cp-title{display:block;position:static;margin:0;color:var(--cp-ink)}
+/* Provider changes are explicit administrator actions and apply to new photos. */
+.cp-provider{border:1px solid #bbb;border-radius:10px;padding:14px;margin:16px 0;background:#f7f7f7;color:#171717}
+.cp-provider strong{display:block;font-size:14px}
+.cp-provider-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cp-provider-controls select{flex:1;min-width:180px;width:auto;min-height:44px;background:#fff;border:1px solid #888;border-radius:8px;font:inherit;padding:8px}
+.cp-provider-controls button{min-height:44px;background:#171717;color:#fff;border:1px solid #171717;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.cp-provider-note,.cp-provider-message{font-size:12px;line-height:1.6;margin-top:8px;color:#505050}
+.cp-provider-message:empty{display:none}
+.cp-provider [hidden]{display:none!important}

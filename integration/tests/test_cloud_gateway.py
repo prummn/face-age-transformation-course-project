@@ -71,6 +71,55 @@ class CloudGatewayTests(unittest.TestCase):
         info=self.alice.get('/api/v1/health').json()
         self.assertFalse(info['ready']);self.assertTrue(info['cloud']['accepting_requests'])
         self.assertEqual(len(self.queue.jobs),0)
+    def test_only_admin_selects_paid_provider_and_selection_persists(self):
+        self.assertEqual(self.alice.get('/api/cloud/providers').json()['selected'],'yicloud')
+        self.assertEqual(self.alice.post('/api/cloud/admin/provider',json={'provider':'suanjia'}).status_code,403)
+        self.assertEqual(self.admin.post('/api/cloud/admin/provider',json={'provider':'unknown'}).status_code,422)
+        self.assertEqual(self.admin.post('/api/cloud/admin/provider',json={'provider':'suanjia'}).status_code,200)
+        self.assertFalse(self.alice.get('/api/cloud/providers').json()['automatic_fallback'])
+        from cloud.store import Accounts
+        self.assertEqual(Accounts(self.root/'db.sqlite').selected_provider(),'suanjia')
+
+    def paid_worker(self):
+        credentials=self.accounts.worker_create('paid-fixture','suanjia')
+        headers={'Authorization':'Bearer '+credentials['token']}
+        self.w.post('/worker/v1/heartbeat',headers=headers,json={'state':'ready','health':{'ready':True}})
+        return credentials,headers
+
+    def test_worker_cannot_claim_different_provider_and_no_paid_fallback(self):
+        paid,_=self.paid_worker();job=self.prepare().json()
+        self.assertIsNone(self.queue.lease(paid['worker_id']))
+        self.assertEqual(self.lease()['id'],job['job_id'])
+        self.assertEqual(self.queue.sessions[job['session_id']].provider,'yicloud')
+
+    def test_session_stays_with_original_worker_after_switch(self):
+        job,_=self.complete_prepare();paid,_=self.paid_worker()
+        self.admin.post('/api/cloud/admin/provider',json={'provider':'suanjia'})
+        response=self.alice.post('/api/transform',headers={'X-Request-ID':secrets.token_urlsafe(24)},
+            json={'session_id':job['session_id'],'target_age':40})
+        self.assertEqual(response.status_code,202)
+        self.assertIsNone(self.queue.lease(paid['worker_id']))
+        self.assertEqual(self.lease()['payload']['session_id'],'remote_fixture_session_1234')
+        new=self.prepare(self.bob).json()
+        self.assertEqual(self.queue.lease(paid['worker_id'])['id'],new['job_id'])
+
+    def test_selected_offline_provider_does_not_fall_back(self):
+        self.admin.post('/api/cloud/admin/provider',json={'provider':'suanjia'})
+        self.assertEqual(self.prepare().status_code,503)
+        self.assertEqual(len(self.queue.jobs),0)
+        health=self.alice.get('/api/health').json()
+        self.assertFalse(health['ready']);self.assertEqual(health['cloud']['provider']['id'],'suanjia')
+
+    def test_status_and_progress_only_include_selected_provider(self):
+        paid,_=self.paid_worker()
+        self.assertFalse(self.alice.get('/api/health').json()['ready'])
+        first=self.prepare().json()
+        self.admin.post('/api/cloud/admin/provider',json={'provider':'suanjia'})
+        second=self.prepare(self.bob).json()
+        self.assertTrue(self.alice.get('/api/health').json()['ready'])
+        progress=self.bob.get('/api/cloud/jobs/'+second['job_id']).json()['progress']
+        self.assertEqual(progress['provider'],'suanjia');self.assertEqual(progress['queue_ahead'],0)
+        self.assertEqual(self.queue.lease(paid['worker_id'])['id'],second['job_id'])
     def test_reports_real_phases_and_no_model_ready_during_platform_queue(self):
         job=self.prepare().json();lease=self.lease()
         heartbeat={'state':'starting','detail':'平台排队中','active':{'id':job['job_id'],'lease':lease['lease']},
