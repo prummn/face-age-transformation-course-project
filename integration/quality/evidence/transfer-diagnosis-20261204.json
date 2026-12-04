@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-04",
+  "scope": "Small sequential transfer probes against the existing authenticated deployment; no model/weight/network config changes, GPU allocation or new inference",
+  "download_object": "/assets/vision/face_landmarker.task",
+  "range": "bytes=0-1048575",
+  "measurements": [
+    {
+      "route": "Tencent HTTPS loopback",
+      "bytes": 1048576,
+      "seconds": 0.06705,
+      "ttfb_seconds": 0.060388,
+      "bytes_per_second": 15638717,
+      "status": 206
+    },
+    {
+      "route": "Tencent HTTPS to Suanjia; direct, no proxy",
+      "bytes": 1048576,
+      "seconds": 32.275436,
+      "ttfb_seconds": 1.561608,
+      "bytes_per_second": 32488,
+      "status": 206
+    },
+    {
+      "route": "Tencent HTTPS to development workspace; direct, no proxy",
+      "bytes": 1048576,
+      "seconds": 2.36214,
+      "ttfb_seconds": 0.106007,
+      "bytes_per_second": 443909,
+      "status": 206
+    },
+    {
+      "route": "Tencent HTTPS to development workspace through its default platform HTTP proxy",
+      "bytes": 1048576,
+      "seconds": 22.13692,
+      "ttfb_seconds": 0.202125,
+      "bytes_per_second": 47367,
+      "status": 206
+    },
+    {
+      "route": "Suanjia HTTPS upload to Tencent; fully read authenticated body for a nonexistent task, no actual task created",
+      "bytes": 262230,
+      "seconds": 1.431,
+      "bytes_per_second": 183249,
+      "status": 404
+    }
+  ],
+  "payload": {
+    "source": "suanjia-recovery-20261204.json; same 60-year output",
+    "one_png_bytes": 1547476,
+    "image_and_raw_identical": true,
+    "two_image_json_bytes": 4126682,
+    "two_image_json_gzip_level_5_bytes": 3125551,
+    "eight_results_json_bytes_at_this_sample_size": 33013456
+  },
+  "code_findings": [
+    "Browser crop is encoded losslessly as PNG then Base64 without a size cap other than the 21MiB request limit",
+    "Prepare also returns a native1024 reference preview",
+    "Transform always returns both corrected and raw1024 PNG fields, even when identical",
+    "The outbound urllib worker and previous Python verification do not request gzip",
+    "The real browser normally negotiates Nginx gzip; default Python verification does not",
+    "Targets are requested sequentially; each result must arrive before the next request"
+  ],
+  "previous_real_inference": {
+    "report": "suanjia-recovery-20261204.json",
+    "model_seconds": 0.319,
+    "prepare_full_seconds": 53.322,
+    "transform_full_seconds": 107.153,
+    "client_used_default_workspace_http_proxy": true
+  },
+  "limits": [
+    "These are individual snapshots under current shared traffic, not guaranteed sustained bandwidth",
+    "Phone to Tencent was not directly measured",
+    "Tencent public-contract bandwidth was not obtained; snapshots cannot distinguish a plan limit from congestion, packet loss or cross-network routing",
+    "The 107.153-second Python verification includes the workspace proxy and uncompressed result; it is not a measurement of the user phone",
+    "Small upload transfer cannot be extrapolated as a guaranteed multi-megabyte upload rate"
+  ]
+}
