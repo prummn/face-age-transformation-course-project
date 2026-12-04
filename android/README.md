@@ -1,5 +1,7 @@
 # Android时空镜客户端
 
+可直接从[客户端测试版Release](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-client-preview-2026-12-04)下载 `face-age-client-android-test.apk`；以下为源码构建方式。
+
 直接用Android Studio打开本目录，或在JDK17+、Android SDK35/build-tools35.0.0环境运行：
 
 ```sh
