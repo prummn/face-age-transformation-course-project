@@ -33,7 +33,7 @@ def main():
     threading.Thread(target=fixture.serve_forever,daemon=True).start()
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     cmd=[str(a.executable.resolve()),'--mode','direct','--direct-url',f'http://127.0.0.1:{fixture.server_port}',
-         '--page-port',str(port),'--no-browser','--health-timeout','8','--duration','15']
+         '--page-port',str(port),'--no-browser','--health-timeout','8','--duration','8']
     opener=build_opener(ProxyHandler({}));result={'test_engine':'HTTP transport fixture; no model inference','packaged_executable':str(a.executable),'browser_checked':False}
     try:
         with tempfile.TemporaryDirectory() as clean:
@@ -66,12 +66,20 @@ def main():
                         result['browser_checked']=True
                         result['service_badge']=page.locator('#serviceBadge').inner_text()
                         browser.close()
-                proc.terminate();proc.wait(timeout=8)
+                # Normal expiry also ends the Windows one-file worker process.
+                proc.wait(timeout=20)
                 log=proc.stdout.read()
+                assert proc.returncode == 0, log
                 assert 'packaging-fixture' not in log
                 (a.output/'client.log').write_text(log)
             finally:
-                if proc.poll() is None:proc.kill();proc.wait()
+                if proc.poll() is None:
+                    if os.name=='nt':
+                        subprocess.run(['taskkill','/PID',str(proc.pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                    else:proc.terminate()
+                    try:proc.wait(timeout=8)
+                    except subprocess.TimeoutExpired:proc.kill();proc.wait()
+                proc.stdout.close()
     finally:fixture.shutdown();fixture.server_close()
     (a.output/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(result,ensure_ascii=False))

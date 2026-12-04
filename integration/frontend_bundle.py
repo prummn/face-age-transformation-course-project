@@ -11,9 +11,9 @@ def frontend_files(root):
     for rel in entries:
         if not rel:continue
         path=root/rel;inner=Path(rel).relative_to('原型')
-        if path.is_symlink() or not path.is_file():continue
-        if str(inner).startswith('assets/') or str(inner) in required:result.append((path,inner))
-    if not required.issubset({str(p) for _,p in result}):raise ValueError('Missing committed frontend assets')
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to((root/'原型').resolve()):continue
+        if inner.as_posix().startswith('assets/') or inner.as_posix() in required:result.append((path,inner))
+    if not required.issubset({p.as_posix() for _,p in result}):raise ValueError('Missing committed frontend assets')
     return result
 
 

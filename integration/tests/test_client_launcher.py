@@ -11,6 +11,14 @@ import client_launcher
 
 
 class ClientLauncherTests(unittest.TestCase):
+    def test_packaged_assets_include_local_face_hand_and_wasm_models(self):
+        from frontend_bundle import frontend_files
+        paths = {rel.as_posix() for _,rel in frontend_files(Path(__file__).resolve().parents[2])}
+        for required in ('assets/vision/face_landmarker.task','assets/vision/hand_landmarker.task',
+                         'assets/vision/wasm/vision_wasm_internal.wasm','assets/vision/LICENSE'):
+            self.assertIn(required, paths)
+        self.assertFalse(any('review' in path for path in paths))
+
     def test_resource_root_source_mode(self):
         self.assertEqual(client_launcher.resource_root(), Path(__file__).resolve().parents[2])
 
