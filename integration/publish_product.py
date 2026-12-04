@@ -88,20 +88,31 @@ def stage(artifacts, commit, output):
     return config
 
 
-def publish(output, commit, config):
+def publish(output, commit, config, before_public=None):
     files=[str(p) for p in sorted(Path(output).iterdir()) if p.name!='index.html']
     # Draft stays private until the entire validated platform set uploads. Never replace assets or move tags.
     subprocess.run(['gh','release','create',config['tag'],*files,'--draft','--target',commit,
         '--title','时空镜 '+config['version'],'--notes-file',str(ROOT/'product/发布说明.md')],check=True)
+    if before_public:before_public()
     subprocess.run(['gh','release','edit',config['tag'],'--draft=false','--latest'],check=True)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--artifacts',type=Path,required=True);p.add_argument('--commit',required=True)
+    p.add_argument('--artifacts',type=Path);p.add_argument('--commit',required=True)
     p.add_argument('--output',type=Path,required=True);p.add_argument('--publish',action='store_true')
-    a=p.parse_args();config=stage(a.artifacts,a.commit,a.output)
-    if a.publish:publish(a.output,a.commit,config)
+    p.add_argument('--publish-staged',action='store_true');p.add_argument('--mirror-host')
+    p.add_argument('--mirror-key',type=Path);p.add_argument('--known-hosts',type=Path)
+    a=p.parse_args()
+    if not a.publish_staged and not a.artifacts:p.error('--artifacts is required for staging')
+    config=release_config() if a.publish_staged else stage(a.artifacts,a.commit,a.output)
+    if a.publish or a.publish_staged:
+        mirror=None
+        if a.mirror_host:
+            if not a.mirror_key or not a.known_hosts:p.error('Mirror key and verified host keys are required')
+            from deploy_product_downloads import deploy
+            mirror=lambda:deploy(a.output,a.mirror_host,a.mirror_key,a.known_hosts)
+        publish(a.output,a.commit,config,before_public=mirror)
     print('Complete release staged: '+config['tag'])
 
 

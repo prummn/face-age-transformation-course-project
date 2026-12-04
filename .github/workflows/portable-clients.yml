@@ -15,7 +15,10 @@ on:
       - 'integration/package_product.py'
       - 'integration/publish_product.py'
       - 'integration/verify_product_client.py'
+      - 'integration/verify_android_product.py'
       - 'integration/tests/test_product*'
+      - 'integration/receive_product_release.py'
+      - 'integration/deploy_product_downloads.py'
       - 'integration/cloud/**'
       - 'android/**'
 permissions:
@@ -103,6 +106,7 @@ jobs:
           gradle --no-daemon --max-workers=2 assembleRelease
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk
+      - run: python integration/verify_android_product.py
       - run: python integration/package_product.py --platform android --output deployment/product-artifacts
       - uses: actions/upload-artifact@v4
         with:
@@ -131,7 +135,14 @@ jobs:
         if: inputs.publish == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-product]'))
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -c "import sys; sys.path.insert(0,'integration'); from publish_product import publish; from product_release import release_config; publish('deployment/product-downloads','${{ github.sha }}',release_config())"
+          PRODUCT_PUBLISH_KEY: ${{ secrets.PRODUCT_PUBLISH_KEY }}
+          PRODUCT_SSH_HOSTKEYS: ${{ secrets.PRODUCT_SSH_HOSTKEYS }}
+        run: |
+          test -n "$PRODUCT_PUBLISH_KEY" && test -n "$PRODUCT_SSH_HOSTKEYS"
+          umask 077
+          printf '%s\n' "$PRODUCT_PUBLISH_KEY" > "$RUNNER_TEMP/product.key"
+          printf '%s\n' "$PRODUCT_SSH_HOSTKEYS" > "$RUNNER_TEMP/product.known_hosts"
+          python integration/publish_product.py --publish-staged --commit "${{ github.sha }}" --output deployment/product-downloads --mirror-host faceage-release@82.156.15.24 --mirror-key "$RUNNER_TEMP/product.key" --known-hosts "$RUNNER_TEMP/product.known_hosts"
       - uses: actions/upload-artifact@v4
         with:
           name: product-downloads

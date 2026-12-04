@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
-def product = new groovy.json.JsonSlurper().parse(rootProject.file('../product/release.json'))
+def releaseInfo = new groovy.json.JsonSlurper().parse(rootProject.file('../product/release.json'))
 android {
     namespace 'org.faceage.client'
     compileSdk 35
@@ -7,8 +7,8 @@ android {
         applicationId 'org.faceage.client'
         minSdk 25
         targetSdk 35
-        versionCode product.android_version_code
-        versionName product.version
+        versionCode releaseInfo.android_version_code
+        versionName releaseInfo.version
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

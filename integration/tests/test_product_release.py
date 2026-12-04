@@ -84,4 +84,26 @@ class ProductReleaseTests(unittest.TestCase):
             self.assertEqual(product_launcher.main(['--verify-output',str(path)]),0)
             browser.assert_not_called();self.assertEqual(json.loads(path.read_text()),self.config)
 
+
+class DownloadReceiverTests(unittest.TestCase):
+    setUp=ProductReleaseTests.setUp
+    tearDown=ProductReleaseTests.tearDown
+    def transfer(self,folder,mutate=None):
+        from receive_product_release import receive
+        data=io.BytesIO()
+        with tarfile.open(fileobj=data,mode='w:gz') as t:
+            for file in folder.iterdir():t.add(file,arcname=file.name)
+        data.seek(0);receive(data,self.root/'server')
+    def test_receiver_swaps_only_verified_complete_sets(self):
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out);self.transfer(out)
+        self.assertEqual((self.root/'server/current').readlink(),Path(self.config['tag']))
+        self.transfer(out)
+        (out/'index.html').write_text('changed')
+        with self.assertRaisesRegex(ValueError,'immutable'):self.transfer(out)
+    def test_receiver_rejects_bad_hash_without_changing_current(self):
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out);self.transfer(out)
+        file=next(out.glob('*.apk'));file.write_bytes(b'corrupt')
+        with self.assertRaisesRegex(ValueError,'Hash/size'):self.transfer(out)
+        self.assertEqual((self.root/'server/current').readlink(),Path(self.config['tag']))
+
 if __name__=='__main__':unittest.main()
