@@ -82,6 +82,30 @@ class ProductReleaseTests(unittest.TestCase):
             self.assertEqual(run.call_count,1)
             self.assertIn('--draft',run.call_args.args[0])
 
+    def test_resume_rejects_public_different_source_or_incomplete_draft(self):
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out)
+        assets=[dict(name=p.name,size=p.stat().st_size) for p in out.iterdir() if p.name!='index.html']
+        cases=[dict(isDraft=False,targetCommitish=self.commit,assets=assets),
+               dict(isDraft=True,targetCommitish='b'*40,assets=assets),
+               dict(isDraft=True,targetCommitish=self.commit,assets=assets[:-1])]
+        for existing in cases:
+            with self.subTest(existing=existing),patch.object(sys,'argv',['publish_product.py','--publish-staged','--commit',self.commit,'--output',str(out)]):
+                response=release.subprocess.CompletedProcess([],0,json.dumps(existing))
+                with patch.object(release.subprocess,'run',return_value=response) as run:
+                    with self.assertRaises(ValueError):release.main()
+                    self.assertEqual(run.call_count,1)
+
+    def test_complete_same_source_draft_resumes_without_replacing_assets(self):
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out)
+        existing=dict(isDraft=True,targetCommitish=self.commit,
+                      assets=[dict(name=p.name,size=p.stat().st_size) for p in out.iterdir() if p.name!='index.html'])
+        response=release.subprocess.CompletedProcess([],0,json.dumps(existing))
+        with patch.object(sys,'argv',['publish_product.py','--publish-staged','--commit',self.commit,'--output',str(out)]):
+            with patch.object(release.subprocess,'run',return_value=response) as run:release.main()
+        self.assertEqual(run.call_count,2)
+        self.assertEqual(run.call_args.args[0][:3],['gh','release','edit'])
+        self.assertIn('--draft=false',run.call_args.args[0])
+
     def test_default_product_opens_cloud_without_credentials(self):
         with patch.object(product_launcher.webbrowser,'open',return_value=True) as browser:
             self.assertEqual(product_launcher.main([]),0)
@@ -113,5 +137,43 @@ class DownloadReceiverTests(unittest.TestCase):
         file=next(out.glob('*.apk'));file.write_bytes(b'corrupt')
         with self.assertRaisesRegex(ValueError,'Hash/size'):self.transfer(out)
         self.assertEqual((self.root/'server/current').readlink(),Path(self.config['tag']))
+    def test_cdn_ranges_reassemble_to_the_validated_files(self):
+        from receive_product_release import pull_downloads
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out)
+        manifest=json.loads((out/'release.json').read_text())
+        content={item['filename']:(out/item['filename']).read_bytes() for item in manifest['platforms']}
+        # Exercise a split range as well as a short final range.
+        first=manifest['platforms'][0]
+        content[first['filename']]=b'x'*(1024*1024+17)
+        first['size_bytes']=len(content[first['filename']])
+        incoming=self.root/'incoming';incoming.mkdir()
+        sources=[dict(filename=name,url='https://release-assets.githubusercontent.com/'+name) for name in content]
+        def fetch(request,timeout):
+            name=request.full_url.rsplit('/',1)[-1]
+            start,end=map(int,request.get_header('Range').removeprefix('bytes=').split('-'))
+            response=io.BytesIO(content[name][start:end+1]);response.status=206
+            response.headers={'Content-Range':f'bytes {start}-{end}/{len(content[name])}'}
+            return response
+        with patch('urllib.request.urlopen',side_effect=fetch):pull_downloads(incoming,manifest,sources)
+        for name,data in content.items():self.assertEqual((incoming/name).read_bytes(),data)
+    def test_invalid_cdn_range_never_changes_published_downloads(self):
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out);self.transfer(out)
+        manifest=json.loads((out/'release.json').read_text())
+        sources=[dict(filename=item['filename'],url='https://release-assets.githubusercontent.com/'+item['filename']) for item in manifest['platforms']]
+        control=io.BytesIO()
+        with tarfile.open(fileobj=control,mode='w:gz') as archive:
+            for file in out.iterdir():
+                if file.name not in {item['filename'] for item in manifest['platforms']}:archive.add(file,arcname=file.name)
+            data=json.dumps(sources).encode();entry=tarfile.TarInfo('pull.json');entry.size=len(data)
+            archive.addfile(entry,io.BytesIO(data))
+        def fetch(request,timeout):
+            response=io.BytesIO(b'wrong');response.status=206;response.headers={'Content-Range':'wrong'}
+            return response
+        from receive_product_release import receive
+        control.seek(0)
+        with patch('urllib.request.urlopen',side_effect=fetch):
+            with self.assertRaisesRegex(RuntimeError,'CDN part transfer failed'):receive(control,self.root/'server')
+        self.assertEqual((self.root/'server/current').readlink(),Path(self.config['tag']))
+        self.assertEqual(list((self.root/'server').glob('.incoming-*')),[])
 
 if __name__=='__main__':unittest.main()

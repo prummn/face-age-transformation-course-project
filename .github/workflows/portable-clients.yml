@@ -127,7 +127,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -152,6 +152,7 @@ jobs:
           printf '%s\n' "$PRODUCT_SSH_HOSTKEYS" > "$RUNNER_TEMP/product.known_hosts"
           python integration/publish_product.py --publish-staged --commit "${{ github.sha }}" --output deployment/product-downloads --mirror-host faceage-release@82.156.15.24 --mirror-key "$RUNNER_TEMP/product.key" --known-hosts "$RUNNER_TEMP/product.known_hosts"
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('deployment/product-downloads/release.json') != ''
         with:
           name: product-downloads
           path: deployment/product-downloads/*

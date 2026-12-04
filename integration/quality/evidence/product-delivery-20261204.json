@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-04",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "native_build_run": 47320412848,
+  "release_url": "https://github.com/prummn/face-age-transformation-course-project/releases/tag/v0.4.0",
+  "downloads_url": "https://api.prummn.site/downloads/",
+  "app_url": "https://api.prummn.site/",
+  "native_build_commit": "5d9ffe2f0898a0320e6de11942edee65a3fcf353",
+  "version": "0.4.0",
+  "assets": [
+    {
+      "id": "android",
+      "label": "Android",
+      "requirements": "Android 7.1 及以上，较新 System WebView",
+      "filename": "Shikongjing-0.4.0-android.apk",
+      "size_bytes": 16649,
+      "size_mb": 0.0,
+      "sha256": "6d3b052c5fc388e177e183ff2ee37c93907518467fcf358e51ce92572905c2fb",
+      "signing": "fixed Android test certificate"
+    },
+    {
+      "id": "windows-x64",
+      "label": "Windows",
+      "requirements": "Windows 10/11 · 64 位",
+      "filename": "Shikongjing-0.4.0-windows-x64.zip",
+      "size_bytes": 10835644,
+      "size_mb": 10.3,
+      "sha256": "98b2c6860ee69347cb708cc69905501802910303a3f542399bbf6a567b0ffe69",
+      "signing": "unsigned / not notarized"
+    },
+    {
+      "id": "macos-arm64",
+      "label": "macOS · Apple Silicon",
+      "requirements": "macOS 12 及以上 · M 系列芯片",
+      "filename": "Shikongjing-0.4.0-macos-arm64.zip",
+      "size_bytes": 9520046,
+      "size_mb": 9.1,
+      "sha256": "25c576579a76df50b203b808421d54c82c696a7a3e210dd92805a5ee0ebd6473",
+      "signing": "unsigned / not notarized"
+    },
+    {
+      "id": "macos-x64",
+      "label": "macOS · Intel",
+      "requirements": "macOS 12 及以上 · Intel 芯片",
+      "filename": "Shikongjing-0.4.0-macos-x64.zip",
+      "size_bytes": 10311316,
+      "size_mb": 9.8,
+      "sha256": "bccfe82400af73ea0e195ca725deb84ec19bb2da7e7bf412d7100430387cb7d5",
+      "signing": "unsigned / not notarized"
+    },
+    {
+      "id": "linux-x64",
+      "label": "Linux",
+      "requirements": "Ubuntu 22.04 及兼容发行版 · 64 位",
+      "filename": "Shikongjing-0.4.0-linux-x64.tar.gz",
+      "size_bytes": 20957490,
+      "size_mb": 20.0,
+      "sha256": "4cfe83da7f8105dafaf01af90029070325fb445b3acf4b8086cdfad785cde295",
+      "signing": "unsigned / not notarized"
+    }
+  ],
+  "old_client_releases_hidden": [
+    "face-age-client-preview-2026-12-04",
+    "face-age-cloud-client-preview-2026-12-04",
+    "face-age-android-0.3.0-20261204"
+  ],
+  "verification": {
+    "version": "0.4.0",
+    "commit": "5d9ffe2f0898a0320e6de11942edee65a3fcf353",
+    "platforms": [
+      {
+        "platform": "android",
+        "status": 200,
+        "size_bytes": 16649
+      },
+      {
+        "platform": "windows-x64",
+        "status": 200,
+        "size_bytes": 10835644
+      },
+      {
+        "platform": "macos-arm64",
+        "status": 200,
+        "size_bytes": 9520046
+      },
+      {
+        "platform": "macos-x64",
+        "status": 200,
+        "size_bytes": 10311316
+      },
+      {
+        "platform": "linux-x64",
+        "status": 200,
+        "size_bytes": 20957490
+      }
+    ],
+    "all_public_links_ok": true,
+    "android_full_sha256_verified": true,
+    "desktop_and_phone_layout": true,
+    "mobile_results": {
+      "state": "s-grid",
+      "results": 8,
+      "cameraStopped": true,
+      "hasRetentionPolicy": true,
+      "noOverflow": true,
+      "public_url": "https://api.prummn.site/",
+      "ui_fixture_only": true,
+      "model_inference_attempted": false,
+      "errors": [],
+      "nine_cards": true
+    },
+    "model_changed": false,
+    "gpu_allocated": false
+  },
+  "mobile_fix": {
+    "cause": "Desktop kiosk face-loss timer also cleared mobile results after stale tracking during generation.",
+    "behavior": "Phones retain results and stop the camera after generation; desktop kiosk timer starts after a fresh post-generation face detection.",
+    "deployed_frontend_sha256": "83df5676848041cfa3a9372cf135f73dbe6199d9a627fb39f3f03da76db63a52",
+    "browser_regression_tests": 2,
+    "android_device_verified": false
+  },
+  "test_counts": {
+    "product_release": 16,
+    "mobile_browser": 2,
+    "cloud_gateway_previously_run": 28
+  },
+  "signing": {
+    "android": "persistent test certificate",
+    "windows": "unsigned",
+    "macos": "not notarized"
+  },
+  "model_changed": false,
+  "gpu_allocated_for_this_delivery": false,
+  "automatic_mirror": {
+    "status": "passed",
+    "method": "Restricted SSH control archive followed by concurrent GitHub CDN range downloads on Tencent Cloud.",
+    "all_five_assets_sha256_verified": true,
+    "atomic_switch_verified": true,
+    "idempotent_republish_verified": true,
+    "github_runner_end_to_end_verified": false,
+    "original_runner_publish_step": "Timed out during direct SSH upload; recovered the same native build artifacts without rebuilding or mixing versions.",
+    "recovery": "Complete verified release initially deployed by direct upload; subsequent CDN mirror verification succeeded."
+  }
+}
