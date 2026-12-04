@@ -16,6 +16,7 @@ from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHand
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'integration'))
+from cloud.progress import phase_for, issue
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
@@ -51,13 +52,16 @@ class Agent:
             state=json.loads(self.statefile.read_text());self.owned=state.get('owned_job_id');self.daily=state.get('daily',{});self.blocked_until=state.get('blocked_until',0);self.blocked_detail=state.get('blocked_detail','')
         else:self.daily={}
         self.accounted=time.monotonic()
+        self.phase='idle';self.phase_started_at=time.time()
 
     def save(self):
         path=self.statefile.with_suffix('.tmp')
         path.write_text(json.dumps(dict(owned_job_id=self.owned,daily=self.daily,blocked_until=self.blocked_until,blocked_detail=self.blocked_detail)),encoding='utf-8');path.chmod(0o600);path.replace(self.statefile)
 
-    def set_state(self,state,detail,health=None):
+    def set_state(self,state,detail,health=None,phase=None):
         with self.lock:
+            current=phase or phase_for(state,detail)
+            if current!=self.phase:self.phase=current;self.phase_started_at=time.time()
             self.state=state;self.detail=detail
             if health is not None:self.health=health
 
@@ -72,7 +76,10 @@ class Agent:
     def heartbeat(self):
         while not self.stop.is_set():
             try:
-                with self.lock:payload=dict(state=self.state,detail=self.detail,health=self.health,active=self.active)
+                with self.lock:
+                    progress=dict(phase=self.phase,phase_started_at=self.phase_started_at,retry_at=self.blocked_until or None)
+                    if self.state in ('limited','failed'):progress['error_code']=issue(self.detail)['code']
+                    payload=dict(state=self.state,detail=self.detail,health=self.health,active=self.active,progress=progress)
                 status,result=self.api('/worker/v1/heartbeat',payload,timeout=12)
                 if status!=200:raise RuntimeError('Worker authentication or service unavailable')
                 if self.epoch and result.get('epoch')!=self.epoch:
@@ -125,7 +132,7 @@ class Agent:
             if health.get('engine')!='e4e / StyleGAN2' or health.get('control',{}).get('kind')!='target_age':
                 raise RuntimeError('现有服务配置不符，请联系管理员')
             self.set_state('ready','模型已就绪',health);return
-        self.set_state('starting','正在申请单张GPU，可能需要平台排队',{})
+        self.set_state('starting','正在向计算平台提交单张GPU申请',{},phase='gpu_request')
         before=self.receipt().get('job_id')
         logfile=self.run_dir/'platform-start.log'
         with logfile.open('ab') as out:
@@ -142,7 +149,7 @@ class Agent:
             if health.get('ready'):
                 self.set_state('ready','模型已就绪',health);return
             if health.get('status') in ('failed','error'):raise RuntimeError('模型启动失败，请联系管理员')
-            if health:self.set_state('loading','GPU已分配，正在加载和预热模型',health)
+            if health:self.set_state('loading','计算服务已启动，正在加载并预热模型',health,phase='loading_model')
             elif time.monotonic()-self.platform_polled>15:
                 self.platform_polled=time.monotonic();phase=None
                 try:
@@ -158,8 +165,8 @@ class Agent:
                 if self.blocked_until>time.time():raise RuntimeError(self.blocked_detail)
                 if phase in ('Failed','Stopped','Deleted','Succeeded'):
                     raise RuntimeError('平台GPU任务未能就绪，请稍后重试。')
-                if phase in ('Running','Starting'):self.set_state('loading','GPU已分配，正在准备推理环境',{})
-                elif phase in ('Inqueue','Pending'):self.set_state('starting','仪电平台排队中，分配到GPU后自动生成',{})
+                if phase in ('Running','Starting'):self.set_state('loading','平台正在启动计算任务与推理环境',{},phase='starting_backend')
+                elif phase in ('Inqueue','Pending'):self.set_state('starting','计算平台排队中，分配到GPU后自动继续',{},phase='platform_queue')
             self.stop.wait(2)
         raise RuntimeError('平台排队或模型准备超时，请稍后再试')
 
@@ -169,7 +176,7 @@ class Agent:
         try:
             self.ensure_ready()
             if self.cancelled.is_set():raise InterruptedError('Task cancelled')
-            self.set_state('running','正在对齐人脸' if job['operation']=='prepare' else '正在生成原生1024图像')
+            self.set_state('running','正在对齐人脸并获取参考年龄' if job['operation']=='prepare' else '正在生成原生1024年龄图像',phase='aligning' if job['operation']=='prepare' else 'generating')
             if job['operation'] not in ('prepare','transform'):raise RuntimeError('任务类型无效')
             status,result=exchange(self.backend,'/api/v1/'+job['operation'],'POST',job['payload'],self.config.get('backend_token',''),timeout=160)
             if status==200 and job['operation']=='prepare':
@@ -190,7 +197,7 @@ class Agent:
         try:
             for attempt in range(3):
                 try:
-                    code,_=self.api('/worker/v1/jobs/'+job['id']+'/complete',dict(lease=job['lease'],status=status,result=result),timeout=60)
+                    code,_=self.api('/worker/v1/jobs/'+job['id']+'/complete',dict(lease=job['lease'],status=status,result=result,error_code=issue(result.get('detail',''),status=status)['code'] if status>=400 else None),timeout=60)
                     if code==410 and remote:self.delete_backend(remote)
                     if code in (200,404,410):break
                 except (OSError,RuntimeError):pass

@@ -48,10 +48,12 @@ class Heartbeat(BaseModel):
     detail: str=Field(default='',max_length=160)
     health: dict=Field(default_factory=dict)
     active: dict | None=None
+    progress: dict=Field(default_factory=dict)
 class Complete(BaseModel):
     lease: str=Field(min_length=16,max_length=160)
     status: int=Field(ge=100,le=599)
     result: dict
+    error_code: str | None=Field(default=None,max_length=40)
 
 
 def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
@@ -172,14 +174,19 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
         return dict(ready=ready,api_version='1',status='ready' if ready else status['state'],
                     engine='e4e / StyleGAN2',model='front_layer16 + lowrank_adapter',native_size=1024,
                     control=CONTROL,features={'raw_model_output':True,'source_color_preservation':True},authentication='personal_session',
-                    cloud=dict(accepting_requests=status['online'] and status['state'] not in ('limited','failed'),compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued']))
+                    cloud=dict(accepting_requests=status['online'] and status['state'] not in ('limited','failed'),compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued'],progress=status['progress'],worker_update_age_seconds=status['update_age_seconds']))
 
     @app.get('/api/v1/capabilities')
     def capabilities():return dict(api_version='1',engine='e4e / StyleGAN2',native_size=1024,control=CONTROL,authentication='personal_session')
 
     def submit(operation,payload,request):
         if operation=='transform' and payload.enhance:raise HTTPException(422,'当前服务提供原生1024输出。')
-        if not queue.status()['online']:raise HTTPException(503,'计算节点暂未连接，请稍后再试。')
+        availability=queue.status()
+        if not availability['online'] or availability['state'] in ('limited','failed'):
+            from .progress import issue
+            detail=availability['detail'] if availability['online'] else '计算节点暂未连接，请稍后再试。'
+            progress=dict(availability['progress'],error=issue(detail,availability['progress'].get('error',{}).get('code') if availability['online'] else 'worker_offline'))
+            return JSONResponse({'detail':detail,'progress':progress},status_code=503)
         job=queue.enqueue(request.state.user,operation,payload.model_dump(),nonce(request))
         return JSONResponse({'job_id':job.id,'session_id':job.session,'state':job.state},status_code=202)
 
@@ -202,7 +209,7 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
                 state=worker.get('state','running')
                 detail=worker.get('detail','正在生成')
                 if state=='ready':state='running';detail='正在生成原生1024图像'
-            return dict(job_id=j.id,state=state,detail=detail,http_status=j.status,result=j.result if j.state=='succeeded' else None)
+            return dict(job_id=j.id,state=state,detail=detail,http_status=j.status,result=j.result if j.state=='succeeded' else None,progress=queue.progress(j))
 
     @app.delete('/api/cloud/jobs/{jid}/result')
     def acknowledge(jid:str,request:Request):
@@ -241,7 +248,7 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
     def heartbeat(payload:Heartbeat,request:Request):
         if payload.state not in ('sleeping','starting','loading','ready','running','offline','limited','failed'):
             raise HTTPException(422,'节点状态无效。')
-        return dict(queue.heartbeat(request.state.worker['id'],payload.state,payload.detail,payload.health,payload.active),epoch=epoch)
+        return dict(queue.heartbeat(request.state.worker['id'],payload.state,payload.detail,payload.health,payload.active,payload.progress),epoch=epoch)
 
     @app.post('/worker/v1/lease')
     async def lease(request:Request):
@@ -254,7 +261,7 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
 
     @app.post('/worker/v1/jobs/{jid}/complete')
     def complete(jid:str,payload:Complete,request:Request):
-        queue.complete(request.state.worker['id'],jid,payload.lease,payload.status,payload.result)
+        queue.complete(request.state.worker['id'],jid,payload.lease,payload.status,payload.result,payload.error_code)
         return {'accepted':True}
 
     @app.get('/login',response_class=HTMLResponse)
@@ -269,6 +276,9 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
             if exc.status_code==401:return RedirectResponse('/login',status_code=302)
             raise
         return HTMLResponse((ui/'admin.html').read_text(encoding='utf-8'))
+
+    @app.get('/cloud-progress.css')
+    def cloud_css():return FileResponse(ui/'cloud-progress.css',media_type='text/css')
 
     @app.get('/cloud-ui.js')
     def cloud_js():return FileResponse(ui/'cloud-ui.js',media_type='text/javascript')

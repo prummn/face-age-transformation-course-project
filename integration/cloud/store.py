@@ -10,6 +10,7 @@ import sqlite3
 import threading
 import time
 from fastapi import HTTPException
+from .progress import PHASES, clean_report, issue
 
 
 def digest(value):
@@ -158,6 +159,8 @@ class Job:
     status: int=200
     detail: str='等待计算节点'
     request_hash: str=''
+    timeline: list=field(default_factory=list)
+    error_code: str | None=None
 
 
 class Queue:
@@ -173,8 +176,9 @@ class Queue:
         with self.lock:
             for job in list(self.jobs.values()):
                 if job.state not in ('succeeded','failed','cancelled') and (job.expires<now or job.worker and job.lease_until<now):
-                    self._delete_session(self.sessions[job.session])
-                    job.state='failed';job.status=503;job.detail='计算任务超时或连接中断，请重新生成。';job.payload={};job.result=None
+                    self._delete_session(self.sessions[job.session],keep_job=job.id)
+                    job.state='failed';job.status=503;job.detail='计算任务超时或连接中断，请重新生成。';job.payload={};job.result=None;job.error_code='request_expired'
+                    self.event(job,'failed',job.detail)
                 if job.expires<now and job.state=='succeeded':job.result=None
                 if job.expires+120<now:self.jobs.pop(job.id,None)
             for session in list(self.sessions.values()):
@@ -205,7 +209,15 @@ class Queue:
             session.touched=now
             job=Job(secret('j_'),owner,nonce,session.id,operation,dict(payload),now,now+900,request_hash=raw_hash)
             self.jobs[job.id]=job
+            self.event(job,'queued','应用已接收请求，等待计算节点领取',now)
             return job
+
+    def event(self,job,phase,detail,at=None):
+        if phase not in PHASES:return
+        at=self.clock() if at is None else max(job.created,min(at,self.clock()))
+        if job.timeline and job.timeline[-1]['phase']==phase:return
+        job.timeline.append(dict(phase=phase,label=PHASES[phase],detail=detail[:160],at=at))
+        job.timeline=job.timeline[-24:]
 
     def owned_session(self,owner,sid):
         session=self.sessions.get(sid)
@@ -218,12 +230,14 @@ class Queue:
         if not job or job.owner!=owner:raise HTTPException(404,'任务不存在。')
         return job
 
-    def _delete_session(self,session):
+    def _delete_session(self,session,keep_job=None):
         session.cancelled=True
         if session.remote and session.worker:
             self.cleanups.setdefault(session.worker,set()).add(session.remote)
         for j in self.jobs.values():
-            if j.session==session.id:j.state='cancelled';j.payload={};j.result=None;j.status=410;j.detail='本次处理已取消。'
+            if j.session==session.id and j.id!=keep_job:
+                j.state='cancelled';j.payload={};j.result=None;j.status=410;j.detail='本次处理已取消。'
+                self.event(j,'cancelled',j.detail)
 
     def delete_session(self,owner,sid):
         with self.lock:
@@ -237,19 +251,27 @@ class Queue:
             self.tombstones[(owner,nonce)]=self.clock()+1800
             for j in self.jobs.values():
                 if j.owner==owner and j.nonce==nonce:
+                    if j.state=='failed':
+                        self._delete_session(self.sessions[j.session],keep_job=j.id)
+                        continue
                     j.state='cancelled';j.payload={};j.result=None;j.status=410;j.detail='本次处理已取消。'
                     if j.operation=='prepare':self._delete_session(self.sessions[j.session])
                     elif self.sessions[j.session].worker and self.sessions[j.session].remote:
                         # DELETE invalidates any in-flight model work for this photo.
                         self._delete_session(self.sessions[j.session])
 
-    def heartbeat(self,worker,state,detail,health,active=None):
+    def heartbeat(self,worker,state,detail,health,active=None,progress=None):
         self.sweep();now=self.clock()
         with self.lock:
-            self.workers[worker]=dict(seen=now,state=state,detail=detail[:160],health=health)
+            previous=self.workers.get(worker,{})
+            report=clean_report(progress,state,detail,now,previous.get('progress'))
+            self.workers[worker]=dict(seen=now,state=state,detail=detail[:160],health=health,progress=report,active_id=None)
             if active:
                 j=self.jobs.get(active['id'])
-                if j and j.worker==worker and j.lease==active['lease'] and j.state=='leased':j.lease_until=now+90
+                if j and j.worker==worker and j.lease==active['lease'] and j.state=='leased':
+                    j.lease_until=now+90
+                    self.workers[worker]['active_id']=j.id
+                    self.event(j,report['phase'],detail,report['phase_started_at'])
             cancelled=[j.id for j in self.jobs.values() if j.worker==worker and j.state in ('cancelled','failed')]
             if active and (active.get('id') not in self.jobs or self.jobs[active['id']].lease!=active.get('lease')):cancelled.append(active['id'])
             clean=list(self.cleanups.pop(worker,set()))
@@ -264,12 +286,13 @@ class Queue:
                 s=self.sessions[j.session]
                 if s.cancelled or s.worker and s.worker!=worker:continue
                 j.state='leased';j.worker=worker;j.lease=secret();j.lease_until=now+90;s.worker=worker
+                self.event(j,'dispatching','计算节点已领取请求',now)
                 payload=dict(j.payload)
                 if j.operation=='transform':payload['session_id']=s.remote
                 return dict(id=j.id,lease=j.lease,operation=j.operation,payload=payload,session_id=s.remote)
             return None
 
-    def complete(self,worker,jid,lease,status,result):
+    def complete(self,worker,jid,lease,status,result,error_code=None):
         self.sweep()
         with self.lock:
             j=self.jobs.get(jid)
@@ -279,19 +302,46 @@ class Queue:
             if j.state!='leased' or s.cancelled:raise HTTPException(410,'本次处理已取消或已失效。')
             j.payload={}
             if not 200<=status<300:
-                if j.operation=='prepare':self._delete_session(s)
+                if j.operation=='prepare':self._delete_session(s,keep_job=j.id)
                 j.state='failed';j.status=status if status in (410,413,422,429,503) else 503
                 j.detail=result.get('detail','本次生成失败，请重试。')
                 if not isinstance(j.detail,str):j.detail='本次生成失败，请重试。'
                 j.detail=j.detail[:250]
+                j.error_code=issue(j.detail,error_code,j.status)['code']
+                self.event(j,'failed',j.detail)
                 return
             if j.operation=='prepare':
                 remote=result.get('session_id','')
                 if not isinstance(remote,str) or not 16<=len(remote)<=128:raise HTTPException(422,'对齐服务未返回有效会话。')
                 s.remote=remote;result=dict(result,session_id=s.id)
             if self._bytes()+len(json.dumps(result).encode())>self.max_bytes:
-                self._delete_session(s);j.state='failed';j.status=503;j.detail='服务暂忙，请重试。';return
+                self._delete_session(s,keep_job=j.id);j.state='failed';j.status=503;j.detail='服务暂忙，请重试。';return
             j.result=result;j.state='succeeded';j.detail='已完成';s.touched=self.clock();j.expires=self.clock()+120
+            self.event(j,'succeeded','本次请求已完成')
+
+    def progress(self,job):
+        now=self.clock()
+        worker=self.workers.get(job.worker,{})
+        active=worker.get('active_id')==job.id and worker.get('seen',0)+40>now
+        if job.state in ('failed','cancelled','succeeded'):
+            phase=job.state
+        elif job.state=='queued':phase='queued'
+        else:phase=worker.get('progress',{}).get('phase','dispatching') if active else 'dispatching'
+        report=worker.get('progress',{}) if active or job.state=='failed' else {}
+        started=next((e['at'] for e in reversed(job.timeline) if e['phase']==phase),job.created)
+        ahead=None
+        if job.state=='queued':
+            ahead=sum(j.id!=job.id and (j.state=='leased' or j.state=='queued' and j.created<=job.created) for j in self.jobs.values())
+        data=dict(phase=phase,label=PHASES.get(phase,'等待状态更新'),operation=job.operation,
+                  elapsed_seconds=round(max(0,now-job.created),1),phase_elapsed_seconds=round(max(0,now-started),1),
+                  queue_ahead=ahead,queue_position=ahead+1 if ahead is not None else None,
+                  worker_update_age_seconds=round(max(0,now-worker['seen']),1) if worker else None,
+                  connection_stale=bool(job.worker and worker.get('seen',0)+20<now),
+                  retry_at=report.get('retry_at'),timeline=list(job.timeline))
+        if job.state=='failed':data['error']=issue(job.detail,job.error_code,job.status)
+        elif job.state=='cancelled':data['error']=issue(code='cancelled')
+        elif report.get('error'):data['error']=report['error']
+        return data
 
     def status(self):
         self.sweep();now=self.clock()
@@ -299,4 +349,4 @@ class Queue:
             online=[x for x in self.workers.values() if x['seen']+40>now]
             best=next((x for x in online if x['state']=='ready'),online[0] if online else {})
             return dict(online=bool(online),state=best.get('state','offline'),detail=best.get('detail','计算节点暂未连接。'),
-                        health=best.get('health',{}),queued=sum(j.state=='queued' for j in self.jobs.values()))
+                        health=best.get('health',{}),progress=best.get('progress',{}),update_age_seconds=round(max(0,now-best['seen']),1) if best else None,queued=sum(j.state=='queued' for j in self.jobs.values()))

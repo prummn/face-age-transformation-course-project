@@ -732,7 +732,7 @@ async function runTargets(targets){
    if(epoch!==S.epoch||revision!==S.revision){release(out);return;}
    if(!(out instanceof HTMLCanvasElement||out instanceof ImageBitmap||out instanceof HTMLImageElement))throw new Error('生成模块没有返回图像');
    const saved=canvas(out.naturalWidth||out.width,out.naturalHeight||out.height);saved.getContext('2d').drawImage(out,0,0,saved.width,saved.height);saved.ageMeta=out.ageMeta;saved.ageRaw=out.ageRaw||null;if(out!==S.face){out.ageRaw=null;release(out);}S.results.set(target,saved);task.state='done';task.elapsed=performance.now()-start;addLog(`${targetLabel(target)}：${S.demonstration?'本地演示滤镜':'真实模型生成'}完成 · ${saved.width}×${saved.height} · ${(task.elapsed/1000).toFixed(2)} s`);
-  }catch(error){if(epoch!==S.epoch||revision!==S.revision)return;task.state='failed';task.elapsed=performance.now()-start;task.error=String(error.message||'处理失败').slice(0,150);addLog(`${targetLabel(target)}：失败，${task.error}`);}
+  }catch(error){if(epoch!==S.epoch||revision!==S.revision)return;task.state='failed';task.elapsed=performance.now()-start;task.error=String(error.message||'处理失败').slice(0,150);addLog(`${targetLabel(target)}：失败，${task.error}`);if(window.AgeCloud&&error.stopBatch){S.tasks.forEach(t=>{if(t.state==='queued')t.state='cancelled';});break;}}
   renderTasks();
  }
  if(epoch===S.epoch&&revision===S.revision){S.generating=false;renderTasks();if(S.state==='s-warp'&&[...S.tasks.values()].every(t=>t.state==='done')){buildPages();startPlay();}else if(S.state==='s-grid'){returnToResults();}else if(S.state==='s-overview'){returnToResults();buildOverview();}}

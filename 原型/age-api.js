@@ -69,54 +69,74 @@
   async function request(path, options={}, timeout=60000, kind='request') {
     const controller = new AbortController();
     pending.set(controller,kind);
-    let timedOut = false, jobId=null, finished=false;
     const cloudPost=!!window.AgeCloud && options.method==='POST';
     const nonce=cloudPost?crypto.randomUUID():null;
-    if(cloudPost)timeout=Math.max(timeout,900000);
-    const timer = setTimeout(() => {timedOut=true;controller.abort();},timeout);
+    let targetAge=null;
+    if(cloudPost){try{targetAge=JSON.parse(options.body||'{}').target_age??null}catch{};timeout=Math.max(timeout,900000)}
+    const context={request_id:nonce,operation:kind==='prepare'?'prepare':'transform',target_age:targetAge,started_at:Date.now()};
+    const notify=data=>{if(cloudPost)window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{...context,...data}}))};
+    let timedOut=false,jobId=null,finished=false,lastProgress=null,outcome='failed',failure='';
+    const timer=setTimeout(()=>{timedOut=true;controller.abort()},timeout);
+    const failureFor=(message,progress)=>{
+      const error=new Error(message);
+      if(progress){error.cloudProgress=progress;error.stopBatch=!!progress.error?.blocks_generation}
+      return error;
+    };
     try {
-      const response = await fetch(path,{...options,headers:{'Content-Type':'application/json',...(nonce?{'X-Request-ID':nonce}:{}),...options.headers},cache:'no-store',signal:controller.signal});
-      let payload = await response.json().catch(() => null);
-      if(response.status===202 && payload?.job_id){
+      notify({type:'start',state:'uploading',detail:kind==='prepare'?'正在发送选中人脸及对齐所需区域':'正在提交目标年龄'});
+      const response=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(nonce?{'X-Request-ID':nonce}:{}),...options.headers},cache:'no-store',signal:controller.signal});
+      let payload=await response.json().catch(()=>null);
+      if(response.status===202&&payload?.job_id){
         jobId=payload.job_id;
+        notify({type:'accepted',state:'queued',detail:'请求已接收，等待计算节点领取',job_id:jobId});
         while(true){
           if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
           const poll=await fetch('/api/cloud/jobs/'+encodeURIComponent(jobId),{cache:'no-store',signal:controller.signal});
           const info=await poll.json();
-          if(!poll.ok)throw new Error(info.detail||'任务状态读取失败');
-          window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{state:info.state,detail:info.detail}}));
+          if(!poll.ok)throw failureFor(info.detail||'任务状态读取失败',info.progress);
+          lastProgress=info.progress||null;
+          notify({type:'update',state:info.state,detail:info.detail,job_id:jobId,progress:lastProgress});
           if(info.state==='succeeded'){
             payload=info.result;finished=true;
             fetch('/api/cloud/jobs/'+encodeURIComponent(jobId)+'/result',{method:'DELETE',keepalive:true}).catch(()=>{});
             break;
           }
-          if(['failed','cancelled'].includes(info.state))throw new Error(info.detail||'本次处理未完成');
+          if(['failed','cancelled'].includes(info.state)){finished=true;throw failureFor(info.detail||'本次处理未完成',lastProgress)}
           await new Promise((resolve,reject)=>{
-            const abort=()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'))};
-            const timer=setTimeout(()=>{controller.signal.removeEventListener('abort',abort);resolve()},700);
+            const abort=()=>{clearTimeout(wait);reject(new DOMException('Aborted','AbortError'))};
+            const wait=setTimeout(()=>{controller.signal.removeEventListener('abort',abort);resolve()},700);
             controller.signal.addEventListener('abort',abort,{once:true});
           });
         }
       }
-      if (!response.ok) {
-        let detail = payload?.detail;
-        if (typeof detail !== 'string') detail = payload?.message || `服务返回错误（${response.status}）`;
-        if (response.status >= 500) {state.ready=false;state.error=detail;display();}
-        throw new Error(detail);
+      if(!response.ok){
+        let detail=payload?.detail;
+        if(typeof detail!=='string')detail=payload?.message||`服务返回错误（${response.status}）`;
+        lastProgress=payload?.progress||lastProgress;
+        if(response.status>=500){state.ready=false;state.error=detail;display()}
+        throw failureFor(detail,lastProgress);
       }
-      if (!payload || typeof payload !== 'object') throw new Error('服务返回内容无效，请重新连接。');
+      if(!payload||typeof payload!=='object')throw new Error('服务返回内容无效，请重新连接。');
+      finished=true;outcome='succeeded';
       return payload;
-    } catch (error) {
-      if (error.name === 'AbortError') throw new Error(timedOut ? '服务处理超时，请重试。' : '本次处理已取消。');
-      if (error instanceof TypeError) {
-        state.ready=false;state.error='无法连接模型服务，请检查连接后重试。';display();
-        throw new Error(state.error);
+    } catch(error) {
+      if(error.cloudProgress)lastProgress=error.cloudProgress;
+      if(error.name==='AbortError'){
+        outcome=timedOut?'failed':'cancelled';
+        failure=timedOut?'服务处理超时，请稍后重试。':'本次处理已取消。';
+        lastProgress={...(lastProgress||{}),error:{code:timedOut?'request_expired':'cancelled',blocks_generation:timedOut}};
+        throw failureFor(failure,lastProgress);
       }
-      throw error;
+      if(error instanceof TypeError){
+        state.ready=false;state.error='无法连接应用服务，请检查网络后重试。';display();
+        lastProgress={...(lastProgress||{}),error:{code:'network_error',blocks_generation:true}};
+        failure=state.error;throw failureFor(failure,lastProgress);
+      }
+      failure=error.message;throw error;
     } finally {
       clearTimeout(timer);pending.delete(controller);
       if(nonce&&!finished)fetch('/api/cloud/requests/'+encodeURIComponent(nonce),{method:'DELETE',keepalive:true}).catch(()=>{});
-      if(jobId)window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{done:true}}));
+      notify({type:'end',state:outcome,detail:failure,job_id:jobId,progress:lastProgress,done:true});
     }
   }
 
@@ -150,10 +170,12 @@
   }
 
   function clear() {
+    if(window.AgeCloud)window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{type:'cleared'}}));
     state.serial++;
-    // Keep preparation responses reachable so stale session IDs can be deleted.
-    // Aborting that HTTP request would leave a newly created server session unknown.
-    for (const [controller,kind] of pending) if (kind === 'generate') controller.abort();
+    // Cloud requests have a nonce tombstone, so preparing can be cancelled even
+    // before the session ID arrives. The legacy local API still needs its late
+    // preparation response to delete the newly created session safely.
+    for (const [controller,kind] of pending) if (kind === 'generate' || window.AgeCloud && kind === 'prepare') controller.abort();
     const old = state.session;
     state.session=null;
     return removeSession(old);
@@ -176,7 +198,15 @@
     const cleanup=clear(),serial=state.serial;
     await cleanup;
     if (serial !== state.serial) throw new Error('本次处理已取消。');
-    if (!state.ready && !await health()) throw new Error(state.error || '模型服务未连接，请在选项中重新连接。');
+    if (!state.ready && !await health()) {
+      const detail=state.error||'模型服务未连接，请在选项中重新连接。';
+      if(window.AgeCloud){
+        const request_id=crypto.randomUUID(),context={request_id,operation:'prepare',phase:'service_check',started_at:Date.now()};
+        window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{...context,type:'start',state:'checking',detail:'应用已连接，正在确认计算资源'}}));
+        window.dispatchEvent(new CustomEvent('age-cloud-progress',{detail:{...context,type:'end',state:'failed',done:true,detail,progress:state.health?.cloud?.progress||null}}));
+      }
+      throw new Error(detail);
+    }
     if (serial !== state.serial) throw new Error('本次处理已取消。');
     const x = face.x * image.width, y = face.y * image.height;
     const w = face.w * image.width, h = face.h * image.height;

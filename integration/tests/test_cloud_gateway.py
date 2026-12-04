@@ -71,6 +71,60 @@ class CloudGatewayTests(unittest.TestCase):
         info=self.alice.get('/api/v1/health').json()
         self.assertFalse(info['ready']);self.assertTrue(info['cloud']['accepting_requests'])
         self.assertEqual(len(self.queue.jobs),0)
+    def test_reports_real_phases_and_no_model_ready_during_platform_queue(self):
+        job=self.prepare().json();lease=self.lease()
+        heartbeat={'state':'starting','detail':'平台排队中','active':{'id':job['job_id'],'lease':lease['lease']},
+                   'progress':{'phase':'platform_queue','phase_started_at':self.queue.clock()-20},'health':{}}
+        self.assertEqual(self.w.post('/worker/v1/heartbeat',headers=self.wh,json=heartbeat).status_code,200)
+        response=self.alice.get('/api/cloud/jobs/'+job['job_id']).json()
+        self.assertEqual(response['progress']['phase'],'platform_queue')
+        self.assertIn('platform_queue',[event['phase'] for event in response['progress']['timeline']])
+        self.assertEqual(response['progress']['operation'],'prepare')
+        self.assertGreaterEqual(response['progress']['elapsed_seconds'],0)
+        self.assertNotIn('percent',response['progress'])
+        self.assertNotIn('lease',json.dumps(response['progress']))
+        self.assertNotIn('worker_id',json.dumps(response['progress']))
+        self.assertFalse(self.alice.get('/api/health').json()['ready'])
+
+    def test_worker_progress_is_scoped_to_its_active_job(self):
+        first=self.prepare().json();lease=self.lease();second=self.prepare(self.bob).json()
+        self.w.post('/worker/v1/heartbeat',headers=self.wh,json={'state':'loading','detail':'正在加载模型',
+            'active':{'id':first['job_id'],'lease':lease['lease']},'progress':{'phase':'loading_model'}})
+        queued=self.bob.get('/api/cloud/jobs/'+second['job_id']).json()['progress']
+        self.assertEqual(queued['phase'],'queued')
+        self.assertEqual(queued['queue_ahead'],1)
+        self.assertEqual(queued['queue_position'],2)
+        self.assertNotIn('loading_model',[e['phase'] for e in queued['timeline']])
+
+    def test_error_preserves_platform_reason_and_retry_window_after_completion(self):
+        job=self.prepare().json();lease=self.lease();retry=self.queue.clock()+300
+        self.w.post('/worker/v1/heartbeat',headers=self.wh,json={'state':'limited','detail':'仪电任务池内存配额不足',
+            'active':{'id':job['job_id'],'lease':lease['lease']},'progress':{'phase':'blocked','error_code':'quota_memory','retry_at':retry}})
+        self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':503,
+            'error_code':'quota_memory','result':{'detail':'仪电任务池内存配额不足'}})
+        value=self.alice.get('/api/cloud/jobs/'+job['job_id']).json()
+        self.assertEqual(value['state'],'failed')
+        self.assertEqual(value['progress']['error']['code'],'quota_memory')
+        self.assertTrue(value['progress']['error']['blocks_generation'])
+        self.assertEqual(value['progress']['retry_at'],retry)
+        self.assertEqual(value['progress']['timeline'][-1]['phase'],'failed')
+        self.assertNotIn('cancelled',[x['phase'] for x in value['progress']['timeline']])
+        self.queue.cancel(self.queue.jobs[job['job_id']].owner,self.queue.jobs[job['job_id']].nonce)
+        self.assertEqual(self.alice.get('/api/cloud/jobs/'+job['job_id']).json()['progress']['error']['code'],'quota_memory')
+        self.assertEqual(self.queue.jobs[job['job_id']].state,'failed')
+        self.assertEqual(self.prepare().status_code,503)
+        self.assertEqual(self.prepare().json()['progress']['error']['code'],'quota_memory')
+
+    def test_missing_heartbeat_is_reported_without_claiming_task_completed(self):
+        job=self.prepare().json();lease=self.lease()
+        self.w.post('/worker/v1/heartbeat',headers=self.wh,json={'state':'running','detail':'正在准备人脸',
+            'active':{'id':job['job_id'],'lease':lease['lease']},'progress':{'phase':'aligning'}})
+        clock=self.queue.clock;self.queue.clock=lambda:clock()+25
+        body=self.alice.get('/api/cloud/jobs/'+job['job_id']).json()
+        self.assertTrue(body['progress']['connection_stale'])
+        self.assertNotEqual(body['state'],'succeeded')
+        self.assertEqual(body['progress']['phase'],'aligning')
+
     def test_cancel_before_upload_arrives_tombstones_request(self):
         nonce=secrets.token_urlsafe(24)
         self.assertEqual(self.alice.delete('/api/cloud/requests/'+nonce).status_code,200)

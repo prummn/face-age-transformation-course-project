@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-04",
+  "public_url": "https://api.prummn.site/",
+  "unit_tests": 83,
+  "browser_fixture": {
+    "scope": "Explicit browser transport fixture, not real model inference",
+    "gpu_allocated": false,
+    "checks": [
+      "Visible upload/application stage before real GPU readiness",
+      "Honest elapsed clock, unknown queue ETA, no artificial percentage, mobile layout",
+      "Failure preserved with photo, recovery action and image-free diagnosis",
+      "Status check does not resubmit, explicit retry and cancel retain photo",
+      "Model loading and face-alignment are separate reported stages",
+      "Eight ages complete through existing asynchronous bridge",
+      "Completed ages, output PNG and clearing remain functional",
+      "A compute failure stops the remaining seven age requests"
+    ],
+    "errors": [],
+    "passed": true
+  },
+  "live_browser": {
+    "passed": true,
+    "public_url": "https://api.prummn.site/",
+    "login": true,
+    "structured_heartbeat": true,
+    "cloud_phase": "idle",
+    "compute_ready": false,
+    "status_dialog": true,
+    "mobile_no_overflow": true,
+    "errors": [],
+    "model_inference_attempted": false,
+    "login_survives_refresh": true
+  },
+  "gpu_requested_for_this_verification": false,
+  "account_schema_changed": false,
+  "client_reactivation_required": false,
+  "model_weights_or_inference_math_changed": false,
+  "files": {
+    "integration/cloud/progress.py": "56b6739625875b2cb90142f8325acffff475ae105789f3c3aac1ff1c1d01a8f0",
+    "integration/cloud/server.py": "609b9eee2c10aa2f0df7c32b134c7de9ebf2f5b6713df8be77f5fc6dd915017d",
+    "integration/cloud/store.py": "66cc7a1332a4b118cc53131c4c79efe9f4bfaab44b05fce1f62f7e0e7165dec0",
+    "integration/cloud/agent.py": "755bedbd70303c53e13dd58947b2fc48dd304b8d9a0e6fb7b2b9103ddc7e7d21",
+    "integration/cloud/web/cloud-ui.js": "1dd06496db2792d45d245d0a8fff496ef8784d91ec564966cf55b14389afd2d7",
+    "integration/cloud/web/cloud-progress.css": "d93827ed6735651a62c66d626ec24bc3428344b48cc4623f034e47da7b7197a9",
+    "原型/age-api.js": "24bb30c58b2638f790e8214e2879ce2a8e50890bdb04fe704f8fba4c8e910ed6",
+    "原型/人脸年龄变换原型_v5.html": "aa07a7f645bf1af7f6f6dd669a33c3c4047316ee2a173580817f02c3f7fdc174"
+  }
+}
