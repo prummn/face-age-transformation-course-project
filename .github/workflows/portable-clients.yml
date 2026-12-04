@@ -84,3 +84,29 @@ jobs:
           name: face-age-client-android
           path: deployment/client-artifacts/*
           retention-days: 30
+  preview-release:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-clients]')
+    needs: [desktop, android]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: face-age-client-*
+          path: deployment/native-artifacts
+      - name: Verify and publish this preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python integration/publish_client_preview.py
+          --artifacts deployment/native-artifacts
+          --commit "${{ github.sha }}"
+          --tag face-age-client-preview-2026-12-04
+          --notes integration/client_release_notes.md
