@@ -42,8 +42,9 @@
     "projection_center_error": 0
   },
   "real_camera_hardware_tested": false,
-  "note": "Post-restart read-only check: free Yicloud selected; paid node temporarily offline and platform SSH disconnected after authentication. Earlier real HTTPS inference and session pinning passed. No Android hardware camera claim.",
+  "note": "Final read-only check: free Yicloud selected; Suanjia offline after the user shut down the instance or released GPU (confirmed by user). Offline status is expected; no automatic paid rental. Earlier real HTTPS inference and session pinning passed. No Android hardware camera claim.",
   "android_release": "https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204",
   "android_apk_sha256": "a28d95a4d1173afb7c7d65c3940aca7e57eb48d99d45cb177034ff5e9b89cc55",
-  "android_fixed_signer_sha256": "9ea051a27270166724cdbe5b5059cc64c4cfcc9e7856ee1fe62fb7146f97278d"
+  "android_fixed_signer_sha256": "9ea051a27270166724cdbe5b5059cc64c4cfcc9e7856ee1fe62fb7146f97278d",
+  "paid_offline_reason_confirmed_by_user": "instance shut down or GPU released"
 }
