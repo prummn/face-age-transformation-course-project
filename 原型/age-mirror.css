@@ -26,6 +26,9 @@ body[data-view="s-mirror"] #bInfo{background:#fff;border:1px solid #8a8a8a;backd
 #cameraWell,#immersiveMirror,#mirrorFrozen{background:#151515}
 #cameraWell #video{object-fit:contain;object-position:50% 50%}
 #immersiveMirror{touch-action:pan-y}
+#kioskTracking{position:absolute;z-index:4;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:#fffffff0;color:#171717;font-size:12px;line-height:1.5}
+#kioskTracking[hidden]{display:none}
+#kioskTracking button{flex-shrink:0;min-height:36px;padding:6px 10px;font-size:12px;background:#fff;color:#171717;border:1px solid #8a8a8a}
 .mirror-outline{border:1px dashed #8a8a8a;box-shadow:none;background:none}
 .capture-dock,body.camera-live .capture-dock{background:#fff;color:#171717;border-top:1px solid #dedede}
 .capture-dock .capture-side,body.camera-live .capture-side{position:relative;color:#171717;background:#fff;border:1px solid #8a8a8a;overflow:visible;backdrop-filter:none}

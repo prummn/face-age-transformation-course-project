@@ -1,6 +1,31 @@
 /* Results use a still scene unless the user explicitly enters the live kiosk. */
 let liveTarget=null, previousTarget=null, changedAt=0;
 const liveLayers=new Map();
+const KIOSK={trackId:null,candidateId:null,candidateAt:0,lastFace:null,lastSeen:0};
+function resetKioskTracking(){
+ KIOSK.trackId=KIOSK.candidateId=null;KIOSK.candidateAt=KIOSK.lastSeen=0;KIOSK.lastFace=null;
+ const status=$('#kioskTracking');if(status)status.hidden=!S.kiosk;
+}
+function kioskFace(face,now){
+ const status=$('#kioskTracking');if(status)status.hidden=!S.kiosk;
+ let message='请正对镜头，正在识别人脸…';
+ if(KIOSK.trackId===null){
+  // Geometric tracking is not biometric identification. Acquire only one
+  // unambiguous face after camera restart, never silently choose from a crowd.
+  if(F.faces.length===1){
+   face=F.faces[0];F.selectedId=face.id;
+   if(KIOSK.candidateId!==face.id){KIOSK.candidateId=face.id;KIOSK.candidateAt=now;}
+   if(now-KIOSK.candidateAt>=200)KIOSK.trackId=face.id;
+  }else{KIOSK.candidateId=null;KIOSK.candidateAt=0;if(F.faces.length>1)message='镜头里有多张脸，请保留一张脸后重新对准。';}
+ }
+ const current=KIOSK.trackId===null?null:F.faces.find(f=>f.id===KIOSK.trackId);
+ if(current){KIOSK.lastFace=current;KIOSK.lastSeen=now;message='已跟踪 · 可开掌或点击箭头翻页';}
+ else if(KIOSK.trackId!==null)message='人脸跟踪暂时中断，请回到镜头前；照片仍保留。';
+ if(status)status.querySelector('span').textContent=message;
+ // Brief detector misses keep the last geometry for at most 400ms; the
+ // absence timer receives only fresh detections, never this rendering hold.
+ return current;
+}
 
 function drawLiveMirror(video,face,now){
  const base=$('#mirrorBase'),w=video.videoWidth,h=video.videoHeight;
@@ -9,7 +34,8 @@ function drawLiveMirror(video,face,now){
  const g=base.getContext('2d');
  g.drawImage(video,0,0,w,h);
  const source=staticFace();
- if(!face||face.id!==source?.id||!source.eyes||!face.eyes)return;
+ if(!face&&KIOSK.lastFace&&now-KIOSK.lastSeen<400)face=KIOSK.lastFace;
+ if(!face||face.id!==KIOSK.trackId||!source?.eyes||!face.eyes)return;
  const eyes=(f,width,height)=>f.eyes.map(p=>({x:p.x*width,y:p.y*height})).sort((a,b)=>a.x-b.x);
  const [a,b]=eyes(source,S.original.width,S.original.height),[c,d]=eyes(face,w,h);
  const dx=b.x-a.x,dy=b.y-a.y,length=dx*dx+dy*dy;
@@ -38,6 +64,7 @@ function clearMirrorFrames(){
 }
 function renderMirrorFrame(){
  const active=S.mode==='mirror'&&S.state==='s-grid',host=$('#immersiveMirror');host.hidden=!active;
+ $('#kioskTracking').hidden=!active||!S.kiosk;
  if(!active)return;
  const page=S.pages[S.pageIndex];if(!page)return;
  host.classList.toggle('camera-reflection',S.source==='camera'&&S.facing==='user');
@@ -85,6 +112,13 @@ function renderMirrorProcessing(id){
 }
 // Keep all captions and controls outside the source image stage.
 $('#s-grid').append($('#immersiveMirror .mirror-caption'));
+const kioskTracking=document.createElement('div');kioskTracking.id='kioskTracking';kioskTracking.hidden=true;
+kioskTracking.innerHTML='<span role="status" aria-live="polite">正在识别人脸…</span><button type="button">重新对准</button>';
+$('#immersiveMirror').append(kioskTracking);
+kioskTracking.querySelector('button').onclick=()=>{
+ resetTracking();resetKioskTracking();S.resultFaceSeenAt=S.resultDetectionAt=0;
+ kioskTracking.querySelector('span').textContent='请让一张脸正对镜头，正在重新跟踪…';
+};
 
 // Swipe still results without requiring the camera or a face in the frame.
 let resultSwipe=null;

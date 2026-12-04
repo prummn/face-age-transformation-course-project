@@ -58,7 +58,7 @@ class MobileResultsBrowserTests(unittest.TestCase):
         self.page.evaluate('leaveComparison()');self.assertEqual(self.page.evaluate('S.state'),'s-overview')
         self.page.evaluate('returnToResults()');self.assertEqual(self.page.evaluate('S.results.size'),8)
         self.page.evaluate('clearInterval(fixtureTimer);toWaiting()');self.assertEqual(self.page.evaluate('S.results.size'),0)
-    def test_desktop_idle_reset_uses_only_fresh_post_generation_detections(self):
+    def test_kiosk_loss_uses_only_fresh_detection_and_never_clears_results(self):
         self.page.close()
         self.page=self.browser.new_page(viewport={'width':1280,'height':900})
         self.page.route('https://**/*',lambda route:route.abort())
@@ -99,21 +99,72 @@ class MobileResultsBrowserTests(unittest.TestCase):
           const fixture=canvas(384,512);window.kioskFixtureTimer=setInterval(()=>fixture.getContext('2d').fillRect(0,0,384,512),70);
           const stream=fixture.captureStream(15);window.kioskTrack=stream.getVideoTracks()[0];
           navigator.mediaDevices.getUserMedia=async()=>stream;
-          initDetector=()=>{};await onKioskButton();
+          initDetector=async()=>true;await onKioskButton();
           const entered={kiosk:S.kiosk,camera:S.stream!==null,reset:kioskAutoReset()};
           await onKioskButton();clearInterval(kioskFixtureTimer);
           return {before,entered,after:{kiosk:S.kiosk,stream:S.stream,track:kioskTrack.readyState,results:S.results.size,page:S.pageIndex,state:S.state}};
         }''')
         self.assertEqual(value['before'],{'kiosk':False,'stream':None,'reset':False})
-        self.assertEqual(value['entered'],{'kiosk':True,'camera':True,'reset':False})
+        self.assertEqual(value['entered'],{'kiosk':True,'camera':True,'reset':True})
         self.assertEqual(value['after'],{'kiosk':False,'stream':None,'track':'ended','results':2,'page':1,'state':'s-grid'})
         self.assertEqual(self.page.locator('#bKiosk').inner_text(),'进入展台')
+
+    def test_lost_face_returns_to_manual_page_on_phone_and_desktop(self):
+        for width,height in [(390,844),(1280,900)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            value=self.page.evaluate('''()=>{
+              toWaiting();S.mode='mirror';S.source='camera';S.original=canvas(640,480);S.face=canvas(256,256);
+              S.transform={inverse:[1,0,0,1,50,80]};S.age=35;S.targets=[20,60];
+              S.results=new Map(S.targets.map(t=>[t,canvas(1024,1024)]));buildPages();goPage(1);
+              S.kiosk=true;S.stream=canvas(640,480).captureStream(1);const track=S.stream.getVideoTracks()[0];
+              startPlay();S.resultDetectionAt=S.resultFaceSeenAt=0;let left=false;
+              for(let now=100;now<=5300;now+=200)left=resultFaceAway(null,now);
+              if(left)returnToStillResults();
+              return {left,state:S.state,results:S.results.size,page:S.pageIndex,original:!!S.original,
+                kiosk:S.kiosk,stream:S.stream,track:track.readyState,playing:!!S.autoTimer,epoch:S.epoch};
+            }''')
+            self.assertTrue(value['left'])
+            self.assertEqual({k:v for k,v in value.items() if k!='epoch'},dict(left=True,state='s-grid',results=2,page=1,original=True,kiosk=False,stream=None,track='ended',playing=False))
+            before=self.page.evaluate('S.pageIndex');self.page.locator('#pageNext').click()
+            self.assertEqual(self.page.evaluate('S.pageIndex'),before+1)
+
+    def test_kiosk_reacquires_at_new_location_without_reusing_capture_id(self):
+        value=self.page.evaluate('''()=>{
+          S.mode='mirror';S.state='s-grid';S.source='camera';S.original=canvas(640,480);
+          S.staticFaces=[{id:17,x:.05,y:.1,w:.2,h:.3,eyes:[{x:.1,y:.2},{x:.2,y:.2}]}];S.staticSelected=17;
+          S.kiosk=true;resetTracking();resetKioskTracking();
+          const face={x:.65,y:.3,w:.25,h:.4,eyes:[{x:.7,y:.4},{x:.85,y:.4}]};
+          let chosen=updateTracks([face],100);const first=kioskFace(chosen,100);
+          chosen=updateTracks([face],400);const acquired=kioskFace(chosen,400);
+          updateTracks([],600);const missed=kioskFace(null,600);
+          return {first:first?.id??null,acquired:acquired?.id,source:staticFace().id,track:KIOSK.trackId,missed:missed?.id??null,
+            retained:KIOSK.lastFace?.id,message:document.querySelector('#kioskTracking span').textContent};
+        }''')
+        self.assertEqual(value['first'],None)
+        self.assertEqual(value['acquired'],1)
+        self.assertEqual(value['source'],17)
+        self.assertEqual(value['track'],1)
+        self.assertEqual(value['missed'],None)
+        self.assertEqual(value['retained'],1)
+        self.assertIn('中断',value['message'])
+
+    def test_kiosk_does_not_auto_select_a_replacement_face(self):
+        value=self.page.evaluate('''()=>{
+          S.kiosk=true;S.mode='mirror';S.state='s-grid';S.source='camera';S.original=canvas(640,480);
+          resetTracking();resetKioskTracking();
+          const a={x:.1,y:.2,w:.2,h:.3},b={x:.65,y:.2,w:.2,h:.3};
+          let f=updateTracks([a,b],100);const multiple=kioskFace(f,100);
+          f=updateTracks([a],300);kioskFace(f,300);f=updateTracks([a],600);const acquired=kioskFace(f,600);
+          f=updateTracks([b],800);const replacement=kioskFace(f,800);
+          return {multiple:multiple?.id??null,acquired:acquired?.id,replacement:replacement?.id??null,track:KIOSK.trackId};
+        }''')
+        self.assertEqual(value,dict(multiple=None,acquired=1,replacement=None,track=1))
 
     def test_kiosk_permission_denial_keeps_still_results(self):
         value=self.page.evaluate('''async()=>{
           S.mode='mirror';S.source='camera';S.original=canvas(384,512);S.face=canvas(256,256);
           S.transform={inverse:[1,0,0,1,50,80]};S.age=35;S.targets=[20];S.results=new Map([[20,canvas(1024,1024)]]);buildPages();
-          navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};
+          initDetector=async()=>true;navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};
           await onKioskButton();
           return {kiosk:S.kiosk,stream:S.stream,results:S.results.size,state:S.state,buttonDisabled:document.querySelector('#bKiosk').disabled};
         }''')
@@ -134,8 +185,8 @@ class MobileResultsBrowserTests(unittest.TestCase):
           S.mode='mirror';S.source='camera';S.original=canvas(384,512);S.face=canvas(256,256);
           S.transform={inverse:[1,0,0,1,50,80]};S.age=35;S.targets=[20];S.results=new Map([[20,canvas(1024,1024)]]);buildPages();
           const stream=canvas(384,512).captureStream(1),track=stream.getVideoTracks()[0];let resolve;
-          navigator.mediaDevices.getUserMedia=()=>new Promise(r=>resolve=r);
-          const pending=onKioskButton();toWaiting();resolve(stream);await pending;
+          initDetector=async()=>true;navigator.mediaDevices.getUserMedia=()=>new Promise(r=>resolve=r);
+          const pending=onKioskButton();await Promise.resolve();toWaiting();resolve(stream);await pending;
           return {kiosk:S.kiosk,stream:S.stream,track:track.readyState,state:S.state,results:S.results.size};
         }''')
         self.assertEqual(value,{'kiosk':False,'stream':None,'track':'ended','state':'s-mirror','results':0})

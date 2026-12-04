@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-04",
+  "scope": "Kiosk lifecycle, real local MediaPipe face detection and geometric overlay on local and production HTTPS pages; synthetic colored result layers, no GAN inference or new GPU allocation",
+  "causes": [
+    "Desktop face-loss handler cleared results and restarted capture",
+    "Camera restart reused stale capture geometry and face ID",
+    "Video redraw followed detection cadence"
+  ],
+  "behavior": {
+    "face_loss": "Return to the same manual page and retain original/all results",
+    "loss_seconds": 5,
+    "new_tracking_session_on_camera_restart": true,
+    "stable_single_face_acquisition_ms": 200,
+    "render_only_geometry_hold_ms": 400,
+    "automatic_face_replacement": false
+  },
+  "browser_regression": {
+    "passed": 11,
+    "command": "deployment/control-venv/bin/python -m unittest discover -s integration/tests -p test_mobile_results_browser.py -v"
+  },
+  "local_real_detector": {
+    "scope": "Real local MediaPipe detection on a canvas portrait stream; synthetic result colors test overlay/lifecycle only, no model/GPU inference",
+    "devices": [
+      {
+        "name": "phone",
+        "initial": {
+          "sourceId": 17,
+          "sourceX": 0.1457301378250122,
+          "detector": "mesh",
+          "stage": "s-grid"
+        },
+        "tracked": {
+          "sourceId": 17,
+          "liveId": 1,
+          "x": 0.5728117227554321,
+          "kiosk": true,
+          "results": 2,
+          "videoTime": 0.318598,
+          "caption": "已跟踪 · 可开掌或点击箭头翻页"
+        },
+        "overlay_center_rgba": [
+          224,
+          32,
+          48,
+          255
+        ],
+        "fallback": {
+          "state": "s-grid",
+          "results": 2,
+          "page": 0,
+          "original": true,
+          "playing": false
+        },
+        "page_errors": []
+      },
+      {
+        "name": "desktop",
+        "initial": {
+          "sourceId": 17,
+          "sourceX": 0.1457301378250122,
+          "detector": "mesh",
+          "stage": "s-grid"
+        },
+        "tracked": {
+          "sourceId": 17,
+          "liveId": 1,
+          "x": 0.5728117227554321,
+          "kiosk": true,
+          "results": 2,
+          "videoTime": 0.282701,
+          "caption": "已跟踪 · 可开掌或点击箭头翻页"
+        },
+        "overlay_center_rgba": [
+          224,
+          32,
+          48,
+          255
+        ],
+        "fallback": {
+          "state": "s-grid",
+          "results": 2,
+          "page": 0,
+          "original": true,
+          "playing": false
+        },
+        "page_errors": []
+      }
+    ],
+    "passed": true
+  },
+  "public_real_detector": {
+    "scope": "Real local MediaPipe detection on a canvas portrait stream; synthetic result colors test overlay/lifecycle only, no model/GPU inference",
+    "devices": [
+      {
+        "name": "phone",
+        "initial": {
+          "sourceId": 17,
+          "sourceX": 0.1457301378250122,
+          "detector": "mesh",
+          "stage": "s-grid"
+        },
+        "tracked": {
+          "sourceId": 17,
+          "liveId": 1,
+          "x": 0.5728117227554321,
+          "kiosk": true,
+          "results": 2,
+          "videoTime": 0.269749,
+          "caption": "已跟踪 · 可开掌或点击箭头翻页"
+        },
+        "overlay_center_rgba": [
+          224,
+          32,
+          48,
+          255
+        ],
+        "fallback": {
+          "state": "s-grid",
+          "results": 2,
+          "page": 0,
+          "original": true,
+          "playing": false
+        },
+        "page_errors": [],
+        "public_https": true
+      },
+      {
+        "name": "desktop",
+        "initial": {
+          "sourceId": 17,
+          "sourceX": 0.1457301378250122,
+          "detector": "mesh",
+          "stage": "s-grid"
+        },
+        "tracked": {
+          "sourceId": 17,
+          "liveId": 1,
+          "x": 0.5728117227554321,
+          "kiosk": true,
+          "results": 2,
+          "videoTime": 0.309525,
+          "caption": "已跟踪 · 可开掌或点击箭头翻页"
+        },
+        "overlay_center_rgba": [
+          224,
+          32,
+          48,
+          255
+        ],
+        "fallback": {
+          "state": "s-grid",
+          "results": 2,
+          "page": 0,
+          "original": true,
+          "playing": false
+        },
+        "page_errors": [],
+        "public_https": true
+      }
+    ],
+    "passed": true
+  },
+  "deployment": {
+    "files": [
+      {
+        "target": "/opt/face-age-cloud/web/age-mirror.css",
+        "sha256": "7ae8290b3a92fa27b10f8c3f1f9ba956d02c382587d4267b4dfa49bf513abcb6"
+      },
+      {
+        "target": "/opt/face-age-cloud/web/age-mirror.js",
+        "sha256": "b1dd24dcf8e3df98c60736a70e4212c2819abbe5070af4c7cc82197dcde06d3d"
+      },
+      {
+        "target": "/opt/face-age-cloud/web/人脸年龄变换原型_v5.html",
+        "sha256": "ec019be7c35dbe38a661b74a56fb0711593f3db3aac1a6a7a9bb36fc8c080415"
+      }
+    ],
+    "backup": "/opt/face-age-cloud/backups/ui-20261204T141740Z",
+    "restarted_service": false
+  },
+  "security": {
+    "verification_accounts_revoked": true,
+    "provider_selection_preserved": "yicloud"
+  },
+  "remaining_manual_validation": [
+    "Physical Android webcam and actual human movement",
+    "Physical hand gesture interaction"
+  ]
+}
