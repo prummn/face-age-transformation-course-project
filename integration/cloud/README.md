@@ -1,6 +1,8 @@
 # 个人登录入口与GPU代理
 
-当前入口：`https://api.prummn.site/`。普通使用者首次输入个人激活码，之后由系统浏览器的Secure/HttpOnly/SameSite会话自动续期。新桌面包双击打开此地址，Android WebView也直接加载此受信源。用户不需要SSH、Python或平台账号。
+当前入口：`https://api.prummn.site/`。新版安装包下载：[云端登录测试版](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-cloud-client-preview-2026-12-04)。
+
+普通使用者首次输入个人激活码，之后由系统浏览器的Secure/HttpOnly/SameSite会话自动续期。新桌面包双击打开此地址，Android WebView也直接加载此受信源。用户不需要SSH、Python或平台账号。
 
 ## 已部署位置
 
@@ -61,3 +63,9 @@ PYTHONPATH=integration FACE_AGE_SKIP_INIT=1 python -m unittest discover -s integ
 ```
 
 协议测试使用明确的测试计算节点，仅证明权限与生命周期，不证明真实生成。实际云端生成记录单独交付。Windows/macOS/Linux摄像头与Android真机/RK3288尚须设备验收，发行签名尚未完成。
+
+## 本次实际验收状态（2026-12-04）
+
+云端激活、自动登录、管理员邀请、普通账户权限、跨站保护、模型未就绪状态已用真实HTTPS/浏览器验证；79项自动测试通过。异步八年龄/PNG/保色原始切换/清除另以明确协议测试数据检查，结果单独记录，不称为真实生成。
+
+真实请求已从腾讯云队列触发仪电单卡任务 `j-1796356499-740342`，但平台返回 `insufficient group quota: memory : 1973109.0Gi/755625.0Gi`，始终Inqueue，未分配GPU、未产生真实生成结果。本次排队任务已停止；代理保持在线，5分钟退避后允许用户再次尝试，遇到相同配额错误会立即释放自己的请求。恢复配额后仍需补真实1024生成与冷启动耗时验收。

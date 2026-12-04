@@ -52,6 +52,13 @@ class CloudGatewayTests(unittest.TestCase):
         self.assertEqual(self.alice.post('/auth/refresh',json={}).status_code,200)
         self.assertNotEqual(old,self.alice.cookies.get('__Host-face_age_refresh'))
         self.assertEqual(self.alice.post('/auth/refresh',json={'refresh_token':old}).status_code,401)
+    def test_logout_revokes_refresh_even_after_access_expires(self):
+        refresh=self.alice.cookies.get('__Host-face_age_refresh')
+        clock=self.accounts.clock
+        self.accounts.clock=lambda:clock()+1000
+        self.assertEqual(self.alice.post('/auth/logout').status_code,200)
+        self.assertEqual(self.alice.post('/auth/refresh',json={'refresh_token':refresh}).status_code,401)
+
     def test_origin_is_checked_even_for_valid_cookie(self):
         response=self.alice.post('/auth/logout',headers={'Origin':'https://other.example'})
         self.assertEqual(response.status_code,403)
@@ -94,6 +101,14 @@ class CloudGatewayTests(unittest.TestCase):
         for value in (4,91,True,'60'):
             self.assertEqual(self.alice.post('/api/transform',headers={'X-Request-ID':secrets.token_urlsafe(24)},json={'session_id':job['session_id'],'target_age':value}).status_code,422)
         self.assertEqual(len(self.queue.jobs),1)
+    def test_completed_image_expires_without_cancelling_photo_session(self):
+        job,_=self.complete_prepare()
+        clock=self.queue.clock
+        self.queue.clock=lambda:clock()+121
+        self.queue.sweep()
+        self.assertIsNone(self.queue.jobs[job['job_id']].result)
+        self.assertFalse(self.queue.sessions[job['session_id']].cancelled)
+
     def test_completion_is_idempotent_with_same_lease(self):
         job,lease=self.complete_prepare()
         response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{'session_id':'remote_fixture_session_1234'}})

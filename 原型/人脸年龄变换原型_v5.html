@@ -710,7 +710,7 @@ function ageFace(srcCanvas,cur,tgt){
 
 // Real generation can replace this adapter; status and retry are shared by both paths.
 function generateWithTimeout(args){
- return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{settled=true;reject(new Error('处理超时，可重试'));},CONFIG.timeoutMs);
+ return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{settled=true;reject(new Error('处理超时，可重试'));},window.AgeCloud?Math.max(CONFIG.timeoutMs,900000):CONFIG.timeoutMs);
  Promise.resolve().then(()=>adapters().generate(args)).then(out=>{if(settled){if(out!==S.face)release(out);return;}settled=true;clearTimeout(timer);resolve(out);},error=>{if(settled)return;settled=true;clearTimeout(timer);reject(error);});});
 }
 async function continueFromInput(){

@@ -46,15 +46,15 @@ class Agent:
         if not self.cloud.startswith('https://'):raise ValueError('Agent requires HTTPS')
         self.run_dir=ROOT/'deployment/cloud-agent';self.run_dir.mkdir(parents=True,exist_ok=True)
         self.statefile=self.run_dir/'runtime.json';self.owned=None;self.known_sessions=set();self.epoch=None
-        self.last_work=time.monotonic();self.platform_polled=0;self.platform_client=None
+        self.last_work=time.monotonic();self.platform_polled=0;self.platform_client=None;self.blocked_until=0;self.blocked_detail=''
         if self.statefile.exists():
-            state=json.loads(self.statefile.read_text());self.owned=state.get('owned_job_id');self.daily=state.get('daily',{})
+            state=json.loads(self.statefile.read_text());self.owned=state.get('owned_job_id');self.daily=state.get('daily',{});self.blocked_until=state.get('blocked_until',0);self.blocked_detail=state.get('blocked_detail','')
         else:self.daily={}
         self.accounted=time.monotonic()
 
     def save(self):
         path=self.statefile.with_suffix('.tmp')
-        path.write_text(json.dumps(dict(owned_job_id=self.owned,daily=self.daily)),encoding='utf-8');path.chmod(0o600);path.replace(self.statefile)
+        path.write_text(json.dumps(dict(owned_job_id=self.owned,daily=self.daily,blocked_until=self.blocked_until,blocked_detail=self.blocked_detail)),encoding='utf-8');path.chmod(0o600);path.replace(self.statefile)
 
     def set_state(self,state,detail,health=None):
         with self.lock:
@@ -116,6 +116,7 @@ class Agent:
         return self.daily.get(day,0)<self.config.get('daily_gpu_seconds',7200)
 
     def ensure_ready(self):
+        if self.blocked_until>time.time():raise RuntimeError(self.blocked_detail)
         if not self.within_budget():
             self.set_state('limited','今日GPU运行额度已用完，请联系管理员')
             raise RuntimeError(self.detail)
@@ -148,8 +149,13 @@ class Agent:
                     from deploy_yicloud import client,recorded_job
                     if self.platform_client is None:self.platform_client=client()
                     api,ctx=self.platform_client
-                    phase=recorded_job(api,ctx,self.receipt()['job_id']).Phase
+                    record=recorded_job(api,ctx,self.receipt()['job_id']);phase=record.Phase
+                    if phase in ('Inqueue','Pending') and 'insufficient group quota' in (record.Message or ''):
+                        self.blocked_until=time.time()+300
+                        self.blocked_detail='仪电任务池内存配额不足，请稍后重试或联系管理员' if 'memory' in record.Message else '仪电任务池配额不足，请稍后重试或联系管理员'
+                        self.save()
                 except Exception:pass
+                if self.blocked_until>time.time():raise RuntimeError(self.blocked_detail)
                 if phase in ('Failed','Stopped','Deleted','Succeeded'):
                     raise RuntimeError('平台GPU任务未能就绪，请稍后重试。')
                 if phase in ('Running','Starting'):self.set_state('loading','GPU已分配，正在准备推理环境',{})
@@ -176,7 +182,7 @@ class Agent:
         except InterruptedError:
             status=410;result={'detail':'本次处理已取消。'}
         except RuntimeError as error:
-            allowed={'平台GPU任务未能就绪，请稍后重试。','平台排队或模型准备超时，请稍后再试','平台暂时无法分配GPU，请稍后重试','今日GPU运行额度已用完','模型启动失败，请联系管理员','现有服务配置不符，请联系管理员'}
+            allowed={'仪电任务池内存配额不足，请稍后重试或联系管理员','仪电任务池配额不足，请稍后重试或联系管理员','平台GPU任务未能就绪，请稍后重试。','平台排队或模型准备超时，请稍后再试','平台暂时无法分配GPU，请稍后重试','今日GPU运行额度已用完','模型启动失败，请联系管理员','现有服务配置不符，请联系管理员'}
             detail=str(error) if str(error) in allowed else '计算资源准备或生成未完成，请稍后重试。'
             status=503;result={'detail':detail}
         except (OSError,ValueError,subprocess.SubprocessError):
@@ -192,17 +198,22 @@ class Agent:
         finally:
             with self.lock:self.active=None
             self.last_work=time.monotonic();self.account_runtime()
-            if not self.within_budget():self.stop_owned()
+            if self.blocked_until>time.time():
+                self.stop_owned();self.set_state('limited',self.blocked_detail,{})
+            elif not self.within_budget():self.stop_owned()
             else:
                 health=self.read_health()
                 self.set_state('ready' if health.get('ready') else 'sleeping','模型已就绪' if health.get('ready') else '生成时自动准备GPU',health)
 
     def run(self):
+        if self.blocked_until>time.time():self.set_state('limited',self.blocked_detail,{})
         heartbeat=threading.Thread(target=self.heartbeat,daemon=True);heartbeat.start()
         try:
             while not self.stop.is_set():
                 self.account_runtime()
                 if self.owned and (time.monotonic()-self.last_work>self.config.get('idle_seconds',300) or not self.within_budget()):self.stop_owned()
+                if self.state=='limited' and self.blocked_until<=time.time() and self.within_budget():
+                    self.blocked_until=0;self.save();self.set_state('sleeping','生成时自动准备GPU',{})
                 if self.state in ('ready','sleeping'):
                     health=self.read_health()
                     self.set_state('ready' if health.get('ready') else 'sleeping','模型已就绪' if health.get('ready') else '生成时自动准备GPU',health)

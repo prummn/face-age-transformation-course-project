@@ -1,0 +1,331 @@
+{
+  "date": "2026-12-04",
+  "public_url": "https://api.prummn.site",
+  "client_release": {
+    "assets": [
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375066",
+        "contentType": "application/vnd.android.package-archive",
+        "createdAt": "2026-12-04T04:03:25Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoSa",
+        "label": "",
+        "name": "face-age-client-android-test.apk",
+        "size": 16508442,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:26Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-android-test.apk"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375064",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-04T04:03:25Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoSY",
+        "label": "",
+        "name": "face-age-client-android-test.apk.sha256",
+        "size": 99,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:25Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-android-test.apk.sha256"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375063",
+        "contentType": "application/json",
+        "createdAt": "2026-12-04T04:03:25Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoSX",
+        "label": "",
+        "name": "face-age-client-android.build.json",
+        "size": 515,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:25Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-android.build.json"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375062",
+        "contentType": "application/json",
+        "createdAt": "2026-12-04T04:03:25Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoSW",
+        "label": "",
+        "name": "face-age-client-linux-x64.build.json",
+        "size": 519,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:25Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-linux-x64.build.json"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375058",
+        "contentType": "application/x-gtar",
+        "createdAt": "2026-12-04T04:03:25Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoSS",
+        "label": "",
+        "name": "face-age-client-linux-x64.tar.gz",
+        "size": 37139490,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:27Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-linux-x64.tar.gz"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375103",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-04T04:03:26Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoS_",
+        "label": "",
+        "name": "face-age-client-linux-x64.tar.gz.sha256",
+        "size": 99,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:26Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-linux-x64.tar.gz.sha256"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375105",
+        "contentType": "application/json",
+        "createdAt": "2026-12-04T04:03:26Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoTB",
+        "label": "",
+        "name": "face-age-client-macos-arm64.build.json",
+        "size": 503,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:26Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-macos-arm64.build.json"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375106",
+        "contentType": "application/zip",
+        "createdAt": "2026-12-04T04:03:26Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoTC",
+        "label": "",
+        "name": "face-age-client-macos-arm64.zip",
+        "size": 25747170,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:27Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-macos-arm64.zip"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375130",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-04T04:03:26Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoTa",
+        "label": "",
+        "name": "face-age-client-macos-arm64.zip.sha256",
+        "size": 98,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:26Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-macos-arm64.zip.sha256"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375141",
+        "contentType": "application/json",
+        "createdAt": "2026-12-04T04:03:27Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoTl",
+        "label": "",
+        "name": "face-age-client-macos-x64.build.json",
+        "size": 501,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:27Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-macos-x64.build.json"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375134",
+        "contentType": "application/zip",
+        "createdAt": "2026-12-04T04:03:26Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoTe",
+        "label": "",
+        "name": "face-age-client-macos-x64.zip",
+        "size": 26573689,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:28Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-macos-x64.zip"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375151",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-04T04:03:27Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoTv",
+        "label": "",
+        "name": "face-age-client-macos-x64.zip.sha256",
+        "size": 96,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:27Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-macos-x64.zip.sha256"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375176",
+        "contentType": "application/json",
+        "createdAt": "2026-12-04T04:03:27Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoUI",
+        "label": "",
+        "name": "face-age-client-windows-x64.build.json",
+        "size": 512,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:27Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-windows-x64.build.json"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375171",
+        "contentType": "application/zip",
+        "createdAt": "2026-12-04T04:03:27Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoUD",
+        "label": "",
+        "name": "face-age-client-windows-x64.zip",
+        "size": 26929797,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:28Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-windows-x64.zip"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375179",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-04T04:03:27Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoUL",
+        "label": "",
+        "name": "face-age-client-windows-x64.zip.sha256",
+        "size": 99,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:28Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/face-age-client-windows-x64.zip.sha256"
+      },
+      {
+        "apiUrl": "https://api.github.com/repos/prummn/face-age-transformation-course-project/releases/assets/830375180",
+        "contentType": "text/plain; charset=utf-8",
+        "createdAt": "2026-12-04T04:03:27Z",
+        "downloadCount": 0,
+        "id": "RA_kwDOVR4E184xfoUM",
+        "label": "",
+        "name": "SHA256SUMS.txt",
+        "size": 490,
+        "state": "uploaded",
+        "updatedAt": "2026-12-04T04:03:27Z",
+        "url": "https://github.com/prummn/face-age-transformation-course-project/releases/download/face-age-cloud-client-preview-2026-12-04/SHA256SUMS.txt"
+      }
+    ],
+    "targetCommitish": "dc25990f779d746059753efcdee4b4db0712b821",
+    "url": "https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-cloud-client-preview-2026-12-04"
+  },
+  "client_builds": [
+    {
+      "name": "desktop (windows-latest, windows-x64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (macos-15, macos-arm64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (macos-15-intel, macos-x64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "android",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-protocol",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop (ubuntu-22.04, linux-x64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "preview-release",
+      "conclusion": "success"
+    }
+  ],
+  "unit_tests_passed": 79,
+  "live_web": {
+    "url": "https://api.prummn.site",
+    "real_gan_inference": false,
+    "blocker": "Yicloud insufficient group quota: memory",
+    "blocked_status_displayed": true,
+    "cloud_health": {
+      "ready": false,
+      "api_version": "1",
+      "status": "limited",
+      "engine": "e4e / StyleGAN2",
+      "model": "front_layer16 + lowrank_adapter",
+      "native_size": 1024,
+      "control": {
+        "kind": "target_age",
+        "target_age_supported": true,
+        "min": 5,
+        "max": 90,
+        "defaults": [
+          5,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          75
+        ],
+        "experimental": true
+      },
+      "features": {
+        "raw_model_output": true,
+        "source_color_preservation": true
+      },
+      "authentication": "personal_session",
+      "cloud": {
+        "accepting_requests": false,
+        "compute_ready": false,
+        "compute_state": "limited",
+        "detail": "仪电任务池内存配额不足，请稍后重试或联系管理员",
+        "queued": 0
+      }
+    },
+    "admin_invite_created": true,
+    "normal_user_admin_denied": 403,
+    "cross_origin_denied": 403,
+    "automatic_login_on_reopen": true,
+    "page_errors": [],
+    "passed": true
+  },
+  "gpu": {
+    "requested_cards": 1,
+    "job_id": "j-1796356499-740342",
+    "allocated": false,
+    "real_inference_verified": false,
+    "failure": "insufficient group quota: memory : 1973109.0Gi/755625.0Gi",
+    "queued_job_stopped": true
+  },
+  "modifications": "User/machine credentials, owned jobs, async UI and automatic scheduling only; no model formula or weights changed",
+  "pending": [
+    "Real 1024 PNG inference through cloud after quota recovery",
+    "Physical device camera/file export acceptance",
+    "Code signing/notarization",
+    "RK3288-specific camera and offline age estimate"
+  ],
+  "async_ui_fixture": {
+    "scope": "Browser protocol fixture on deployed UI; no model inference",
+    "real_model": false,
+    "eight_requested_ages": [
+      5,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      75
+    ],
+    "raw_switch_and_png_download": true,
+    "clear_succeeded": true,
+    "result_acknowledgements": 9,
+    "page_errors": []
+  }
+}

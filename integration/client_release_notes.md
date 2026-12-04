@@ -1,4 +1,4 @@
-时空镜云端登录测试版。解压/安装后直接打开固定入口 **https://api.prummn.site/**，首次输入管理员私下发放的个人激活码；后续自动登录。普通用户无需填写服务器、运行SSH、安装Python或申请GPU。
+时空镜云端登录测试版。**当前真实生成被仪电任务池内存配额不足阻塞，尚未完成云端GAN输出验收；入口、鉴权、队列和客户端已部署。**解压/安装后直接打开固定入口 **https://api.prummn.site/**，首次输入管理员私下发放的个人激活码；后续自动登录。普通用户无需填写服务器、运行SSH、安装Python或申请GPU。
 
 - Windows x64：`face-age-client-windows-x64.zip` → 双击 `face-age-client.exe`，进入系统浏览器。
 - Linux x64：`face-age-client-linux-x64.tar.gz` → `./face-age-client`，进入系统浏览器。

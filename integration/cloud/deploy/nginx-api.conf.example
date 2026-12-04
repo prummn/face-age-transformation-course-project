@@ -11,6 +11,11 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/face-age-api/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 40m;
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_types application/wasm application/octet-stream application/javascript text/javascript text/css application/json;
     access_log off;
     location / {
         proxy_pass http://127.0.0.1:18780;

@@ -152,12 +152,10 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
     def logout(request:Request):
         auth=request.headers.get('Authorization','')
         token=auth[7:] if auth.startswith('Bearer ') else request.cookies.get(ACCESS,'')
-        try:
-            user=accounts.user(token)
-            for s in list(queue.sessions.values()):
-                if s.owner==user['id']:queue.delete_session(user['id'],s.id)
-        except HTTPException:pass
-        accounts.logout(token)
+        owner=accounts.logout(token,request.cookies.get(REFRESH,''))
+        if owner:
+            for session in list(queue.sessions.values()):
+                if session.owner==owner:queue.delete_session(owner,session.id)
         response=JSONResponse({'ok':True})
         for name in (ACCESS,REFRESH):response.delete_cookie(name,path='/',secure=True,httponly=True,samesite='strict')
         return response
@@ -174,7 +172,7 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
         return dict(ready=ready,api_version='1',status='ready' if ready else status['state'],
                     engine='e4e / StyleGAN2',model='front_layer16 + lowrank_adapter',native_size=1024,
                     control=CONTROL,features={'raw_model_output':True,'source_color_preservation':True},authentication='personal_session',
-                    cloud=dict(accepting_requests=status['online'],compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued']))
+                    cloud=dict(accepting_requests=status['online'] and status['state'] not in ('limited','failed'),compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued']))
 
     @app.get('/api/v1/capabilities')
     def capabilities():return dict(api_version='1',engine='e4e / StyleGAN2',native_size=1024,control=CONTROL,authentication='personal_session')

@@ -14,6 +14,7 @@
     }
     return response;
   };
+  setInterval(()=>{const api=window.AgeMirrorAPI;if(api&&!api.state.ready&&!api.state.checking)api.health()},20000);
   let progress;
   document.addEventListener('DOMContentLoaded',async()=>{
     progress=document.createElement('div');progress.hidden=true;progress.setAttribute('role','status');

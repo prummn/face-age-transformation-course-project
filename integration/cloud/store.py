@@ -94,10 +94,15 @@ class Accounts:
         if not row:raise HTTPException(401,'请先激活或登录。')
         return dict(row)
 
-    def logout(self,access):
+    def logout(self,access,refresh=''):
         try:user=self.user(access)
-        except HTTPException:return
+        except HTTPException:
+            with self.lock:
+                row=self.db.execute('SELECT id AS device_id,user_id AS id FROM devices WHERE refresh_hash=? AND revoked=0',(digest(refresh),)).fetchone()
+            if not row:return None
+            user=dict(row)
         with self.transaction() as db:db.execute('UPDATE devices SET revoked=1 WHERE id=?',(user['device_id'],))
+        return user['id']
 
     def worker_create(self,label):
         value=secret('fa_worker_');worker=secret('w_')
@@ -170,6 +175,7 @@ class Queue:
                 if job.state not in ('succeeded','failed','cancelled') and (job.expires<now or job.worker and job.lease_until<now):
                     self._delete_session(self.sessions[job.session])
                     job.state='failed';job.status=503;job.detail='计算任务超时或连接中断，请重新生成。';job.payload={};job.result=None
+                if job.expires<now and job.state=='succeeded':job.result=None
                 if job.expires+120<now:self.jobs.pop(job.id,None)
             for session in list(self.sessions.values()):
                 if session.touched+1800<now:self._delete_session(session)
