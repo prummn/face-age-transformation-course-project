@@ -1,0 +1,87 @@
+"""Reject incomplete, stale or corrupt product releases before publication."""
+import hashlib
+import io
+import json
+from pathlib import Path
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import product_launcher
+import product_release as identity
+import publish_product as release
+
+
+class ProductReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.commit='a'*40
+        self.config=identity.release_config();self.artifacts=self.root/'artifacts';self.artifacts.mkdir()
+        for target in identity.PLATFORMS:
+            folder=self.artifacts/target;folder.mkdir();path=folder/identity.artifact_name(target,self.config)
+            if target=='linux-x64':
+                with tarfile.open(path,'w:gz') as t:
+                    for name in ['shikongjing','使用说明.txt','时空镜.desktop']:
+                        item=tarfile.TarInfo('Shikongjing/'+name);item.size=3;item.mode=0o755;t.addfile(item,io.BytesIO(b'app'))
+            else:
+                with zipfile.ZipFile(path,'w') as z:
+                    if target=='android':z.writestr('AndroidManifest.xml',b'manifest');z.writestr('classes.dex',b'https://api.prummn.site/')
+                    elif target=='windows-x64':z.writestr('时空镜.exe',b'app');z.writestr('使用说明.txt',b'help')
+                    else:z.writestr('时空镜.app/Contents/MacOS/shikongjing',b'app')
+            info=dict(platform=target,artifact=path.name,version=self.config['version'],tag=self.config['tag'],
+                      commit=self.commit,size_bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                      entry='cloud_activation',signing='fixture')
+            (folder/(path.name+'.build.json')).write_text(json.dumps(info))
+    def tearDown(self):self.tmp.cleanup()
+    def test_all_platforms_stage_together_and_only_user_files_are_public(self):
+        out=self.root/'release';release.stage(self.artifacts,self.commit,out)
+        manifest=json.loads((out/'release.json').read_text())
+        self.assertEqual(len(manifest['platforms']),5)
+        self.assertEqual(len((out/'SHA256SUMS.txt').read_text().splitlines()),5)
+        self.assertFalse(list(out.glob('*.build.json')))
+        self.assertEqual(len(list(out.iterdir())),9)
+        page=(out/'index.html').read_text()
+        for target in identity.PLATFORMS:self.assertIn(identity.artifact_name(target),page)
+    def test_missing_platform_never_stages(self):
+        next(self.artifacts.rglob('*.build.json')).unlink()
+        with self.assertRaisesRegex(ValueError,'All five'):release.stage(self.artifacts,self.commit,self.root/'out')
+        self.assertFalse((self.root/'out').exists())
+    def test_corrupt_file_never_stages(self):
+        file=next(self.artifacts.rglob('*.apk'));file.write_bytes(b'broken')
+        with self.assertRaisesRegex(ValueError,'hash/length'):release.stage(self.artifacts,self.commit,self.root/'out')
+    def test_wrong_source_or_version_never_stages(self):
+        file=next(self.artifacts.rglob('*.build.json'));original=json.loads(file.read_text())
+        for key,value in [('commit','b'*40),('version','0.1.0'),('entry','legacy'),('artifact','old.apk')]:
+            info=dict(original);info[key]=value;file.write_text(json.dumps(info))
+            with self.assertRaises(ValueError):release.stage(self.artifacts,self.commit,self.root/'out')
+    def test_android_old_connector_is_rejected_even_with_new_name(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'renamed.apk'
+            with zipfile.ZipFile(path,'w') as z:
+                z.writestr('AndroidManifest.xml',b'manifest');z.writestr('classes.dex',b'https://api.prummn.site/'+ '服务令牌'.encode())
+            with self.assertRaisesRegex(ValueError,'Legacy'):release.verify_archive(path,'android')
+    def test_publication_is_draft_until_every_asset_uploaded(self):
+        out=self.root/'release';config=release.stage(self.artifacts,self.commit,out)
+        with patch.object(release.subprocess,'run') as run:
+            release.publish(out,self.commit,config)
+        calls=run.call_args_list
+        self.assertIn('--draft',calls[0].args[0]);self.assertIn('--draft=false',calls[1].args[0]);self.assertIn('--latest',calls[1].args[0])
+        self.assertNotIn('--clobber',calls[0].args[0]);self.assertFalse(any('.build.json' in x for x in calls[0].args[0]))
+    def test_failed_upload_keeps_draft_unpublished(self):
+        out=self.root/'release';config=release.stage(self.artifacts,self.commit,out)
+        with patch.object(release.subprocess,'run',side_effect=RuntimeError('upload failed')) as run:
+            with self.assertRaises(RuntimeError):release.publish(out,self.commit,config)
+            self.assertEqual(run.call_count,1)
+    def test_default_product_opens_cloud_without_credentials(self):
+        with patch.object(product_launcher.webbrowser,'open',return_value=True) as browser:
+            self.assertEqual(product_launcher.main([]),0)
+            browser.assert_called_once_with(self.config['cloud_url'])
+    def test_packaged_identity_verification_does_not_open_browser(self):
+        path=self.root/'identity.json'
+        with patch.object(product_launcher.webbrowser,'open') as browser:
+            self.assertEqual(product_launcher.main(['--verify-output',str(path)]),0)
+            browser.assert_not_called();self.assertEqual(json.loads(path.read_text()),self.config)
+
+if __name__=='__main__':unittest.main()

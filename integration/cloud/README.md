@@ -1,6 +1,6 @@
 # 个人登录入口与GPU代理
 
-当前入口：`https://api.prummn.site/`。新版安装包下载：[云端登录测试版](https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-cloud-client-preview-2026-12-04)。
+当前入口：`https://api.prummn.site/`。所有平台统一下载：[时空镜客户端下载](https://api.prummn.site/downloads/)。
 
 普通使用者首次输入个人激活码，之后由系统浏览器的Secure/HttpOnly/SameSite会话自动续期。新桌面包双击打开此地址，Android WebView也直接加载此受信源。用户不需要SSH、Python或平台账号。
 

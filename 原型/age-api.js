@@ -27,9 +27,9 @@
     document.body.dataset.backend = 'live';
     $('#serviceBadge').hidden = false;
     $('#serviceBadge').dataset.ready = String(state.ready);
-    $('#serviceBadge').textContent = state.ready ? (strengthMode()?'e4e · 原生 1024':targetE4E()?'e4e · 目标年龄 · 原生1024':'真实模型 · 原生 1024') : state.checking ? '正在连接模型…' : '模型服务未就绪';
+    $('#serviceBadge').textContent = state.ready ? (strengthMode()?'e4e · 原生 1024':targetE4E()?'目标年龄 · 原生1024':'真实模型 · 原生 1024') : state.checking ? '正在连接模型…' : '模型服务未就绪';
     $('#servicePanel').hidden = false;
-    $('#serviceState').textContent = state.ready ? (strengthMode() ? 'e4e＋渐进−12已连接 · 编辑强度控制' : targetE4E()?'e4e目标年龄预览已连接 · 按请求年龄生成':'真实估龄与年龄生成已连接。') : state.error || '正在连接自有推理服务器…';
+    $('#serviceState').textContent = state.ready ? (strengthMode() ? 'e4e＋渐进−12已连接 · 编辑强度控制' : targetE4E()?'年龄生成服务已连接 · 按目标年龄生成':'真实估龄与年龄生成已连接。') : state.error || '正在连接自有推理服务器…';
     if (state.health?.cloud && state.ready && !state.health.ready) {
       $('#serviceBadge').textContent='云服务已连接 · 生成时准备GPU';
       $('#serviceState').textContent=state.health.cloud.detail || '已连接应用服务，生成时自动准备GPU。';
@@ -37,10 +37,10 @@
     $('#serviceState').classList.toggle('error',!!state.error);
     $('#bReconnect').disabled = state.checking;
     $('#privacyStorage').textContent = '确认人脸后，将选中人脸及对齐所需的周边区域发送到应用服务与生成主机，仅在本次会话内存中处理。清除或返回主页会请求删除；断线时服务端到期自动清理。已导出的文件会保留。';
-    $('#privacyModel').textContent = (strengthMode() ? '当前使用e4e＋StyleGAN2与渐进−12眼镜修正，无老化补偿。负强度年轻化，0为模型重建，正强度老化；强度不对应指定年龄。FairFace只提供原照参考估龄。原生输出1024×1024。' : targetE4E()?'当前使用e4e目标年龄分支，与研究对比图的全层低秩方案一致。目标年龄直接参与生成，图中标注请求值；实际外观可能有偏差，儿童档为扩展测试。原生输出1024×1024。':'当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。')+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
+    $('#privacyModel').textContent = (strengthMode() ? '当前使用e4e＋StyleGAN2与渐进−12眼镜修正，无老化补偿。负强度年轻化，0为模型重建，正强度老化；强度不对应指定年龄。FairFace只提供原照参考估龄。原生输出1024×1024。' : targetE4E()?'目标年龄参与生成，图中标注请求值；实际年龄外观可能有偏差，儿童及高龄效果因照片而异。原生输出1024×1024。':'当前年龄由 FairFace 提供参考估计，可手动修正。变龄由 SAM 模型生成，原生结果为 1024×1024。')+(state.health?.features?.source_color_preservation?'“保留原肤色”会参考原照色度进行后处理，保留模型结果的明暗与纹理，可切换查看未校正的原始模型结果。':'')+'结果仅模拟年龄外观，不是真实年龄判定或未来容貌预测。';
     $('#privacyCamera').textContent = '电脑 localhost 可调用摄像头；手机摄像头需要可信 HTTPS。上传照片时请确认本人或被摄者同意。';
     $('#capturePrivacy').hidden = false;
-    $('#generationModeNote').textContent = strengthMode() ? 'e4e＋渐进−12 · 编辑强度，不是指定年龄 · 原生1024' : targetE4E()?'e4e目标年龄预览 · 按请求年龄生成 · 原生1024':'真实模型生成 · 原生 1024×1024';
+    $('#generationModeNote').textContent = strengthMode() ? 'e4e＋渐进−12 · 编辑强度，不是指定年龄 · 原生1024' : targetE4E()?'按目标年龄生成 · 原生1024':'真实模型生成 · 原生 1024×1024';
     $('label[for="currentAgeInput"]').hidden=strengthMode();
     $('#currentAgeInput').closest('.age-edit').hidden=strengthMode();
     if (strengthMode()) {

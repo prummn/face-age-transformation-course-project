@@ -1,4 +1,5 @@
 plugins { id 'com.android.application' }
+def product = new groovy.json.JsonSlurper().parse(rootProject.file('../product/release.json'))
 android {
     namespace 'org.faceage.client'
     compileSdk 35
@@ -6,13 +7,13 @@ android {
         applicationId 'org.faceage.client'
         minSdk 25
         targetSdk 35
-        versionCode 3
-        versionName '0.3.0'
+        versionCode product.android_version_code
+        versionName product.version
     }
+    buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    sourceSets.main.assets.srcDirs += [layout.buildDirectory.dir('generated/frontend').get().asFile]
     signingConfigs {
-        debug {
+        product {
             if (System.getenv('FACE_AGE_DEBUG_KEYSTORE')) {
                 storeFile file(System.getenv('FACE_AGE_DEBUG_KEYSTORE'))
                 storePassword 'android'
@@ -21,13 +22,7 @@ android {
             }
         }
     }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes {
+        release { minifyEnabled false; debuggable false; signingConfig signingConfigs.product }
+    }
 }
-tasks.register('prepareFrontend', Exec) {
-    workingDir rootProject.projectDir.parentFile
-    commandLine(System.getenv('PYTHON') ?: 'python3', 'integration/frontend_bundle.py', '--dest',
-        layout.buildDirectory.dir('generated/frontend').get().asFile.absolutePath)
-    inputs.files(fileTree('../../原型/assets'), file('../../原型/人脸年龄变换原型_v5.html'), file('../../原型/age-api.js'), file('../../原型/age-mirror.js'), file('../../原型/age-mirror.css'), file('../../integration/frontend_bundle.py'))
-    outputs.dir(layout.buildDirectory.dir('generated/frontend'))
-}
-tasks.named('preBuild').configure { dependsOn 'prepareFrontend' }

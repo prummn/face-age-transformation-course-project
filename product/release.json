@@ -1,0 +1,9 @@
+{
+  "name": "时空镜",
+  "version": "0.4.0",
+  "android_version_code": 4,
+  "cloud_url": "https://api.prummn.site/",
+  "downloads_url": "https://api.prummn.site/downloads",
+  "repository": "prummn/face-age-transformation-course-project",
+  "tag": "v0.4.0"
+}

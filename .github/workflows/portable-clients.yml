@@ -2,26 +2,29 @@ name: Portable clients
 on:
   workflow_dispatch:
     inputs:
-      android_only:
-        description: 'Build only the Android client and cloud protocol tests'
+      publish:
+        description: 'Publish all platforms together as the version in product/release.json'
         type: boolean
         default: false
   push:
     branches: [dev/mobei-gan-portable-20261116]
     paths:
       - '.github/workflows/portable-clients.yml'
-      - 'integration/client*'
-      - 'integration/frontend_bundle.py'
-      - 'integration/verify_client_package.py'
-      - 'integration/package_client_artifact.py'
-      - 'integration/gateway.py'
+      - 'product/**'
+      - 'integration/product*'
+      - 'integration/package_product.py'
+      - 'integration/publish_product.py'
+      - 'integration/verify_product_client.py'
+      - 'integration/tests/test_product*'
       - 'integration/cloud/**'
-      - '原型/age-api.js'
       - 'android/**'
 permissions:
   contents: read
+concurrency:
+  group: product-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  cloud-protocol:
+  checks:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -30,9 +33,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r integration/cloud/requirements.txt
-      - run: python -m unittest discover -s integration/tests -p test_cloud_gateway.py -v
+      - run: python -m unittest discover -s integration/tests -p 'test_cloud*.py' -v
+      - run: python -m unittest discover -s integration/tests -p 'test_product*.py' -v
   desktop:
-    if: inputs.android_only != true
     strategy:
       fail-fast: false
       matrix:
@@ -48,35 +51,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Verify desktop dependencies
-        run: python -c "import tkinter; print(tkinter.TkVersion)"
       - run: python -m pip install -r integration/client_requirements.txt
-      - run: python -m unittest discover -s integration/tests -p test_client_launcher.py -v
-      - run: python -m unittest discover -s integration/tests -p test_remote_gateway.py -v
-      - run: python -m PyInstaller --clean --noconfirm integration/client_launcher.spec
-      - name: Test packaged UI and authenticated proxy
+      - run: python -m PyInstaller --clean --noconfirm integration/product_launcher.spec
+      - name: Verify packaged product identity
         shell: bash
         env:
           CLIENT_PLATFORM: ${{ matrix.platform }}
         run: |
           if [[ "$CLIENT_PLATFORM" == windows-* ]]; then
-            python integration/verify_client_package.py dist/face-age-client.exe --output deployment/packaged-check
+            python integration/verify_product_client.py dist/shikongjing.exe
           else
-            python integration/verify_client_package.py dist/face-age-client --output deployment/packaged-check
+            python integration/verify_product_client.py dist/shikongjing
           fi
-      - name: Test and archive native executable
+      - name: Package client
         shell: bash
         env:
           CLIENT_PLATFORM: ${{ matrix.platform }}
-        run: python integration/package_client_artifact.py --platform "$CLIENT_PLATFORM" --output deployment/client-artifacts
+        run: python integration/package_product.py --platform "$CLIENT_PLATFORM" --output deployment/product-artifacts
       - uses: actions/upload-artifact@v4
         with:
-          name: face-age-client-${{ matrix.platform }}
-          path: deployment/client-artifacts/*
+          name: product-${{ matrix.platform }}
+          path: deployment/product-artifacts/*
           retention-days: 30
   android:
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -92,27 +91,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build test-signed APK
+      - name: Build with the persistent Android certificate
         working-directory: android
         env:
-          FACE_AGE_ANDROID_DEBUG_KEYSTORE: ${{ secrets.FACE_AGE_ANDROID_DEBUG_KEYSTORE }}
+          FACE_AGE_ANDROID_KEYSTORE: ${{ secrets.FACE_AGE_ANDROID_DEBUG_KEYSTORE }}
         run: |
-          if [ -n "$FACE_AGE_ANDROID_DEBUG_KEYSTORE" ]; then
-            printf '%s' "$FACE_AGE_ANDROID_DEBUG_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/face-age-debug.keystore"
-            chmod 600 "$RUNNER_TEMP/face-age-debug.keystore"
-            export FACE_AGE_DEBUG_KEYSTORE="$RUNNER_TEMP/face-age-debug.keystore"
-          fi
-          gradle --no-daemon --max-workers=2 assembleDebug
-      - name: Archive APK and provenance
-        run: python integration/package_client_artifact.py --platform android --output deployment/client-artifacts
+          test -n "$FACE_AGE_ANDROID_KEYSTORE" || { echo 'Persistent Android signing key is required'; exit 1; }
+          printf '%s' "$FACE_AGE_ANDROID_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/shikongjing.keystore"
+          chmod 600 "$RUNNER_TEMP/shikongjing.keystore"
+          export FACE_AGE_DEBUG_KEYSTORE="$RUNNER_TEMP/shikongjing.keystore"
+          gradle --no-daemon --max-workers=2 assembleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk
+      - run: python integration/package_product.py --platform android --output deployment/product-artifacts
       - uses: actions/upload-artifact@v4
         with:
-          name: face-age-client-android
-          path: deployment/client-artifacts/*
+          name: product-android
+          path: deployment/product-artifacts/*
           retention-days: 30
-  preview-release:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-clients]')
-    needs: [desktop, android, cloud-protocol]
+  release:
+    needs: [checks, desktop, android]
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -125,14 +123,17 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          pattern: face-age-client-*
-          path: deployment/native-artifacts
-      - name: Verify and publish this preview
+          pattern: product-*
+          path: deployment/native-products
+      - name: Validate and stage complete release
+        run: python integration/publish_product.py --artifacts deployment/native-products --commit "${{ github.sha }}" --output deployment/product-downloads
+      - name: Publish complete version
+        if: inputs.publish == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-product]'))
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          python integration/publish_client_preview.py
-          --artifacts deployment/native-artifacts
-          --commit "${{ github.sha }}"
-          --tag face-age-cloud-client-preview-2026-12-04
-          --notes integration/client_release_notes.md
+        run: python -c "import sys; sys.path.insert(0,'integration'); from publish_product import publish; from product_release import release_config; publish('deployment/product-downloads','${{ github.sha }}',release_config())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: product-downloads
+          path: deployment/product-downloads/*
+          retention-days: 90
