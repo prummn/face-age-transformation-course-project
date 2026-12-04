@@ -90,6 +90,12 @@ class Agent:
                 self.epoch=result.get('epoch')
                 if self.active and self.active['id'] in result.get('cancelled',[]):self.cancelled.set()
                 for sid in result.get('delete_sessions',[]):self.delete_backend(sid)
+                # A private, credential-free receipt lets the recovery monitor
+                # distinguish a live process from an acknowledged cloud link.
+                receipt=self.run_dir/'connection.json'
+                temporary=receipt.with_suffix('.tmp')
+                temporary.write_text(json.dumps(dict(pid=os.getpid(),acknowledged_at=time.time(),active=bool(self.active))))
+                temporary.chmod(0o600);temporary.replace(receipt)
             except (OSError,RuntimeError,ValueError):
                 # No credentials, image bodies or sensitive URLs are logged.
                 print('Cloud heartbeat unavailable; retrying.',flush=True)

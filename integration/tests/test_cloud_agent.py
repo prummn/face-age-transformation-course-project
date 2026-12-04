@@ -1,5 +1,6 @@
 """Scheduling policy checks; no SDK request, GPU allocation or real model."""
 from pathlib import Path
+import json
 import sys
 import tempfile
 import types
@@ -45,6 +46,23 @@ class ComputePolicyTests(unittest.TestCase):
             self.assertEqual(schedule.call_count, 1)
         self.assertEqual(worker.state, 'ready')
         self.assertEqual(worker.blocked_until, 0)
+
+    def test_connection_receipt_requires_acknowledged_heartbeat_and_has_no_credentials(self):
+        worker=self.make_agent('suanjia')
+        worker.stop.is_set=Mock(side_effect=[False,True]);worker.stop.wait=Mock()
+        worker.api=Mock(return_value=(200,{}))
+        worker.heartbeat()
+        receipt=json.loads((worker.run_dir/'connection.json').read_text())
+        self.assertIn('acknowledged_at',receipt)
+        self.assertEqual(set(receipt),{'pid','acknowledged_at','active'})
+        self.assertEqual((worker.run_dir/'connection.json').stat().st_mode & 0o777,0o600)
+
+    def test_failed_heartbeat_does_not_claim_connected(self):
+        worker=self.make_agent('suanjia')
+        worker.stop.is_set=Mock(side_effect=[False,True]);worker.stop.wait=Mock()
+        worker.api=Mock(return_value=(401,{}))
+        worker.heartbeat()
+        self.assertFalse((worker.run_dir/'connection.json').exists())
 
 
 if __name__ == '__main__':

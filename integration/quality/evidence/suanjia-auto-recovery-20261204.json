@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-04",
+  "scope": "Tencent recovers the existing manually powered-on Suanjia instance; no platform power cycle or GPU rental",
+  "checks": [
+    "Dedicated recovery key probed the real local model and recent acknowledged cloud heartbeat",
+    "Arbitrary id command rejected by forced SSH command",
+    "Only the project admin relay was stopped for failure injection; model PID128 and outbound agent PID427 remained running",
+    "Tencent systemd recovery used the platform menu and confirmed the fixed start command at 21:34:20 Asia/Shanghai",
+    "Project admin relay was re-created as PID527 without a user terminal command",
+    "Subsequent Tencent recovery check confirmed model and acknowledged cloud heartbeat ready",
+    "Timer enabled and active with a 60-second interval after each completed check",
+    "17 relevant policy, heartbeat-receipt and hosts recovery tests passed"
+  ],
+  "final_status": {
+    "phase": "ready",
+    "detail": "模型已就绪，云端心跳已确认。",
+    "probe": {
+      "model_ready": true,
+      "agent_running": true,
+      "cloud_acknowledged": true,
+      "heartbeat_age_seconds": 1.0,
+      "active": false,
+      "ready": true
+    },
+    "provider": "suanjia",
+    "checked_at": 1796391390.4132218
+  },
+  "previous_real_inference": "suanjia-recovery-20261204.json",
+  "limitations": [
+    "No actual instance shutdown/restart performed in this verification; missing-relay failure was injected instead",
+    "No fresh inference image requested in this automation-only test; previous true HTTPS 1024 generation remains documented separately",
+    "Platform credentials or instance ID changes require administrator updates",
+    "Network or platform terminal unavailability can delay recovery; no fixed recovery-time guarantee",
+    "Automatic recovery does not solve the previously recorded slow image transfer"
+  ],
+  "changed_model": false,
+  "rented_gpu": false,
+  "platform_power_api_used": false,
+  "web_service_restarted": false
+}

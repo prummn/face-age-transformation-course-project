@@ -1,0 +1,11 @@
+[Unit]
+Description=Check selected Suanjia inference node once per minute
+
+[Timer]
+OnBootSec=20s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=face-age-suanjia-recover.service
+
+[Install]
+WantedBy=timers.target

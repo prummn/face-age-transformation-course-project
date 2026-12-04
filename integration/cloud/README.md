@@ -93,4 +93,4 @@ PYTHONPATH=integration FACE_AGE_SKIP_INIT=1 python -m unittest discover -s integ
 
 ## 算家云关机后的恢复
 
-实例重新开机不会自动恢复后台模型／代理。在该实例的平台终端执行 `bash /root/start_face_age.sh start`，再用 `bash /root/start_face_age.sh status` 检查，并等待网站“算家云”显示就绪。统一入口也恢复管理中继，并按节点配置验证／恢复应用域名映射。仅开机或仅运行 `start_access.sh` 均不足以连接生成服务。完整路径、日志、DNS故障与本轮真实生成耗时见[算家云主机说明](../hosts/suanjia/README.md#重启恢复与域名解析故障2026-12-04)。当前未配置平台侧开机自启，未自动租卡或关机。
+选中算家云后，用户在平台控制台开机即可，腾讯云 `face-age-suanjia-recover.timer` 会定时恢复后台模型／代理，通常等待一个约60秒的检查周期再加连接／加载时间。管理中继丢失时也可经平台 SSH 菜单恢复，不依赖算家云容器内自启。管理员应急仍可在实例终端执行 `bash /root/start_face_age.sh start`，用 `status` 检查；仅运行 `start_access.sh` 不足以连接生成服务。完整路径、私有凭据管理、限制、日志与验收见[算家云主机说明](../hosts/suanjia/README.md#腾讯云自动恢复)。恢复器不自动开机、租卡或关机，不改变网页入口和激活码。

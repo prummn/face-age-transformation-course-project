@@ -1,0 +1,18 @@
+[Unit]
+Description=Recover the selected manually powered-on Suanjia inference node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/face-age-suanjia-recovery/tencent_recover.py --config /etc/face-age-suanjia-recovery/config.json
+LoadCredential=platform-password:/etc/face-age-suanjia-recovery/platform-password
+StateDirectory=face-age-suanjia-recovery
+StateDirectoryMode=0700
+TimeoutStartSec=230
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/face-age-suanjia-recovery
