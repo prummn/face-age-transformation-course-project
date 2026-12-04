@@ -36,3 +36,12 @@ body[data-cloud-process=visible] #s-warp>.secondary-detail{margin-top:0;font-siz
 @keyframes cp-spin{to{transform:rotate(360deg)}}@keyframes cp-pulse{50%{opacity:.3}}
 @media(max-width:600px){.cloud-process{padding:23px 21px;border-radius:19px;margin:4px auto 18px}.cloud-process .cp-title{font-size:23px}.cp-overline{margin-bottom:13px;font-size:10px}.cp-subtitle{font-size:12px;margin:9px 0 17px}.cp-metrics{padding:13px 0;margin-bottom:18px;gap:8px}.cp-metric{gap:7px}.cp-metric strong{font-size:16px}.cp-metric>span{font-size:10px}.cp-step{gap:10px;min-height:47px}.cp-step-note{font-size:11px}.cp-actions{gap:7px;margin-top:18px}.cp-actions button{flex:1;min-width:100px;min-height:42px;padding:10px}.cp-output{margin-top:18px}.cp-record{margin-top:18px}.cloud-status-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.cloud-status-dialog .cloud-process{padding:32px 20px 22px}}
 @media(prefers-reduced-motion:reduce){.cloud-process *,.cloud-process *:after{animation:none!important;transition:none!important}}
+
+/* Mirror capture has its own absolute photo layer: keep feedback above it. */
+body[data-cloud-ui][data-experience="mirror"][data-view="s-warp"] #s-warp>.cloud-process-host{position:absolute;inset:var(--mirror-header,64px) 0 0;left:0;right:0;z-index:5;width:100%;height:auto;margin:0;overflow:auto;overscroll-behavior:contain;padding:16px 16px 28px;background:#fff}
+body[data-cloud-ui][data-experience="mirror"][data-view="s-warp"] .cloud-process{margin:0 auto;max-width:100%}
+body[data-cloud-ui][data-experience="mirror"] #s-select>.cloud-process-host,body[data-cloud-ui][data-experience="mirror"] #s-input>.cloud-process-host{position:relative;inset:auto;z-index:1;margin:0 0 20px}
+body[data-cloud-ui][data-experience="mirror"] #s-warp .cp-actions{position:sticky;bottom:-1px;background:#fff;padding-top:12px;padding-bottom:12px;z-index:2}
+/* Keep the original cancellation controls as a fallback if the card cannot load. */
+body[data-cloud-ui][data-experience="mirror"][data-view="s-warp"] #s-warp>.actions{display:flex;background:#fff;padding:8px;border-radius:10px}
+body[data-cloud-ui][data-experience="mirror"] #s-warp .cloud-process .cp-title{display:block;position:static;margin:0;color:var(--cp-ink)}

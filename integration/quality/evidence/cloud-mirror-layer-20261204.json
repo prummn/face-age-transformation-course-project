@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-04",
+  "issue": "Frozen mirror photograph covered sibling progress host while legacy actions were hidden",
+  "fix": "Mount host inside active section, explicit scrollable mirror layer and title visibility, preserve original cancel fallback",
+  "camera_fixture": {
+    "scope": "Explicit browser transport fixture, not real model inference",
+    "gpu_allocated": false,
+    "checks": [
+      "Visible upload/application stage before real GPU readiness",
+      "Progress title and cancel button actually receive screen hit tests",
+      "Honest elapsed clock, unknown queue ETA, no artificial percentage, mobile layout",
+      "Failure preserved with photo, recovery action and image-free diagnosis",
+      "Status check does not resubmit, explicit retry and cancel retain photo",
+      "Model loading and face-alignment are separate reported stages",
+      "Eight ages complete through existing asynchronous bridge",
+      "Completed ages, output PNG and clearing remain functional",
+      "A compute failure stops the remaining seven age requests"
+    ],
+    "experience": "mirror",
+    "camera_fixture": true,
+    "errors": [],
+    "passed": true
+  },
+  "upload_fixture": {
+    "scope": "Explicit browser transport fixture, not real model inference",
+    "gpu_allocated": false,
+    "checks": [
+      "Visible upload/application stage before real GPU readiness",
+      "Progress title and cancel button actually receive screen hit tests",
+      "Honest elapsed clock, unknown queue ETA, no artificial percentage, mobile layout",
+      "Failure preserved with photo, recovery action and image-free diagnosis",
+      "Status check does not resubmit, explicit retry and cancel retain photo",
+      "Model loading and face-alignment are separate reported stages",
+      "Eight ages complete through existing asynchronous bridge",
+      "Completed ages, output PNG and clearing remain functional",
+      "A compute failure stops the remaining seven age requests"
+    ],
+    "experience": "upload",
+    "camera_fixture": false,
+    "errors": [],
+    "passed": true
+  },
+  "live_https_camera": {
+    "passed": true,
+    "url": "https://api.prummn.site/",
+    "camera_fixture": true,
+    "real_detection": true,
+    "cloud_html_js_css": true,
+    "gpu_inference_intercepted": true,
+    "gpu_requests_submitted": 0,
+    "desktop_title_hit_test": true,
+    "mobile_title_hit_test": true,
+    "cancel_button_click": true,
+    "cancellation_sent": true,
+    "photo_retained": true,
+    "page_errors": []
+  },
+  "assets": {
+    "integration/cloud/web/cloud-ui.js": "991d9101c387ac79b6ce80075a8f72633a6cd61e5a70facc8a6c4d4c28acbcee",
+    "integration/cloud/web/cloud-progress.css": "81ec23157030578076777d120efb2cef7b70f32ded6670f75108532658c9ebf8"
+  },
+  "account_changes": false,
+  "model_inference_performed": false,
+  "gpu_requests_submitted_for_verification": 0
+}

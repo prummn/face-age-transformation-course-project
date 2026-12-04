@@ -98,6 +98,10 @@
     if(dialog.open){panel.hidden=false;return}
     if(panel.parentNode!==host)host.append(panel);
     const view=document.body.dataset.view;
+    // Mirror processing is an absolute layer. Mount inside the visible section
+    // rather than behind its frozen-photo canvas as a sibling of that layer.
+    const stage=document.getElementById(view);
+    if(stage&&host.parentNode!==stage)stage.prepend(host);
     const show=view==='s-warp'&&flow.status!=='idle'||['failed','cancelled','partial'].includes(flow.status)&&stats().hasPhoto&&['s-select','s-input'].includes(view);
     host.hidden=!show;panel.hidden=!show;
     if(show&&view==='s-warp')document.body.dataset.cloudProcess='visible';else delete document.body.dataset.cloudProcess;

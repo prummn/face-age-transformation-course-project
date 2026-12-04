@@ -20,6 +20,8 @@ def main():
     parser.add_argument('--chrome',default='/tmp/face-age-chrome/chrome')
     parser.add_argument('--photo',type=Path,default=ROOT/'deployment/training-runs/e4e-schedule-cpu-20261128-094856/evaluation/ffhq_64376/reference.png')
     parser.add_argument('--output',type=Path,default=ROOT/'deployment/cloud-progress-preview/acceptance')
+    parser.add_argument('--experience',choices=['upload','mirror'],default='upload')
+    parser.add_argument('--camera',action='store_true',help='Use the project camera fixture; no actual user camera')
     args=parser.parse_args();args.output.mkdir(parents=True,exist_ok=True)
     def png(size):
         b=io.BytesIO();Image.open(args.photo).convert('RGB').resize((size,size)).save(b,format='PNG')
@@ -32,9 +34,11 @@ def main():
     started=time.time()
     report={'scope':'Explicit browser transport fixture, not real model inference','gpu_allocated':False,'checks':[]}
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        browser_args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']
+        if args.camera:browser_args+=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-video-capture='+str(ROOT/'tmp/mirror-camera.y4m')]
+        browser=p.chromium.launch(executable_path=args.chrome,headless=True,args=browser_args)
         context=browser.new_context(viewport={'width':1280,'height':980},accept_downloads=True)
-        context.grant_permissions(['clipboard-read','clipboard-write'])
+        context.grant_permissions(['clipboard-read','clipboard-write']+(['camera'] if args.camera else []))
         page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
         def route(r):
             from urllib.parse import urlsplit,unquote
@@ -71,14 +75,22 @@ def main():
                 else:r.fulfill(body=file.read_bytes(),content_type=mime)
             else:r.fulfill(status=404,body='Not found')
         page.route('https://process.test/**',route)
-        page.goto('https://process.test/人脸年龄变换原型_v5.html?mode=live&editor=e4e_age')
+        page.goto('https://process.test/人脸年龄变换原型_v5.html?mode=live&editor=e4e_age'+('&experience=mirror' if args.experience=='mirror' else ''))
         page.wait_for_function('window.AgeMirrorAPI?.state.ready === true')
-        page.locator('#file').set_input_files(str(args.photo))
+        if args.camera and not requests:
+            page.locator('#bInfo').click();page.locator('#autoCapture').uncheck();page.locator('#bInfoClose').click()
+            page.wait_for_function('!!S.stream && F.faces.length>0',timeout=30000)
+            page.locator('#bCapture').click()
+        else:page.locator('#file').set_input_files(str(args.photo))
         page.wait_for_function('document.querySelector("#cloudProcess")?.hidden===false && document.querySelector(".cp-title").textContent.includes("申请")',timeout=30000)
         report['checks'].append('Visible upload/application stage before real GPU readiness')
         scenario['phase']='platform_queue'
         page.wait_for_function('document.querySelector(".cp-title").textContent.includes("等待平台")')
         assert '平台未提供预计等待时长' in page.locator('#cloudProcess').inner_text()
+        assert page.locator('[data-action=cancel]').evaluate("el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}")
+        assert page.locator('.cp-title').evaluate("el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}")
+        report['checks'].append('Progress title and cancel button actually receive screen hit tests')
+        page.screenshot(path=str(args.output/'before-record.png'))
         page.locator('.cp-record summary').click()
         page.screenshot(path=str(args.output/'queue-desktop.png'))
         elapsed=page.locator('[data-metric-value=time]').inner_text();page.wait_for_timeout(1150)
@@ -129,10 +141,11 @@ def main():
         assert len(page.locator('.cp-age[data-status=done]').all())==8
         page.locator('.cp-dialog-close').click()
         assert not page.locator('#cloudProcess').is_visible()
-        page.locator('#pageDots button').nth(1).click()
-        with page.expect_download() as event:page.locator('#bNativeSave').click()
-        event.value.save_as(args.output/'native-fixture.png')
-        with Image.open(args.output/'native-fixture.png') as image:assert image.size==(1024,1024)
+        if args.experience=='upload':
+            page.locator('#pageDots button').nth(1).click()
+            with page.expect_download() as event:page.locator('#bNativeSave').click()
+            event.value.save_as(args.output/'native-fixture.png')
+            with Image.open(args.output/'native-fixture.png') as image:assert image.size==(1024,1024)
         page.locator('#bInfo').click();page.locator('#bReset').click()
         if page.locator('#clearDialog').is_visible():page.locator('#bClearConfirm').click()
         page.wait_for_function('!AgeMirrorAPI.state.session && !S.original && S.results.size===0')
@@ -152,6 +165,7 @@ def main():
         assert '配额不足' in page.locator('.cp-title').inner_text()
         report['checks'].append('A compute failure stops the remaining seven age requests')
 
+        report['experience']=args.experience;report['camera_fixture']=args.camera
         report['errors']=errors;assert not errors,errors
         report['passed']=True;(args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
         browser.close();print(json.dumps(report,ensure_ascii=False))
