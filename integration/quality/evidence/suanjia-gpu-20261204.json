@@ -1,0 +1,268 @@
+{
+  "recorded_at_utc": "2026-12-04T07:27:11.250639+00:00",
+  "passed": true,
+  "source_commit": "90cced4a1497b192672b3ad5f90d337f4b9a8f45",
+  "branch": "dev/mobei-gan-portable-20261116",
+  "device": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "count": 1,
+    "vram_mib": 24576,
+    "driver": "535.247.01",
+    "gpu_memory_after_requests_mib": 3506,
+    "memory_measurement": "nvidia-smi after requests, not peak"
+  },
+  "cgroup_memory_bytes": 128849018880,
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124"
+  },
+  "warmup_base_engine_seconds": 70.9,
+  "target_warmup_additional_seconds_approx": 0.5,
+  "reference_parity": {
+    "checks": [
+      {
+        "scale": 0,
+        "maximum": 1.0,
+        "mean": 8.678436279296875e-05
+      },
+      {
+        "scale": 7.5,
+        "maximum": 1.0,
+        "mean": 9.5367431640625e-05
+      }
+    ],
+    "exact": false,
+    "note": "CPU/CUDA tolerance; no upload/alignment parity claim"
+  },
+  "target_reference_parity": {
+    "checks": [
+      {
+        "target_age": 40,
+        "maximum": 1.0,
+        "mean": 7.184346516927083e-05
+      },
+      {
+        "target_age": 75,
+        "maximum": 1.0,
+        "mean": 8.20159912109375e-05
+      }
+    ],
+    "route": "lowrank_adapter",
+    "target_enters_editor": true
+  },
+  "acceptance": {
+    "passed": true,
+    "health": {
+      "ready": true,
+      "engine": "e4e / StyleGAN2",
+      "device": "NVIDIA GeForce RTX 3090",
+      "model": "front_layer16 + lowrank_adapter (target-age research preview)",
+      "native_size": 1024,
+      "version": "1.5.0",
+      "status": "ready",
+      "detail": null,
+      "active_sessions": 0,
+      "session_ttl_seconds": 1800,
+      "numerics": "stable",
+      "control": {
+        "kind": "target_age",
+        "target_age_supported": true,
+        "min": 5,
+        "max": 90,
+        "defaults": [
+          5,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          75
+        ],
+        "experimental": true
+      },
+      "features": {
+        "source_color_preservation": true,
+        "raw_model_output": true
+      }
+    },
+    "targets": [
+      5,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      75
+    ],
+    "extra_uncached_integer_age": 37,
+    "outputs": [
+      {
+        "target_age": 5,
+        "model_seconds": 0.298,
+        "request_seconds": 1.4299119785428047,
+        "raw_sha256": "1a382c7063a4762d35b701146ea2351b202e2914c8d5905d2db5ce52969944b8",
+        "color_sha256": "1a382c7063a4762d35b701146ea2351b202e2914c8d5905d2db5ce52969944b8"
+      },
+      {
+        "target_age": 10,
+        "model_seconds": 0.082,
+        "request_seconds": 1.0719274953007698,
+        "raw_sha256": "85aa587b7a3257de443a5ff951514305727c9b9a50ae021da6255c19bdad6450",
+        "color_sha256": "85aa587b7a3257de443a5ff951514305727c9b9a50ae021da6255c19bdad6450"
+      },
+      {
+        "target_age": 20,
+        "model_seconds": 0.086,
+        "request_seconds": 1.0877562165260315,
+        "raw_sha256": "634bffa183b35dedda6f952a5bab019b4db49ab56918306380267bab8dd763b7",
+        "color_sha256": "634bffa183b35dedda6f952a5bab019b4db49ab56918306380267bab8dd763b7"
+      },
+      {
+        "target_age": 30,
+        "model_seconds": 0.086,
+        "request_seconds": 1.0734304636716843,
+        "raw_sha256": "9ceef38f8b50cfa24c6ef24735672e7bc044554940fd55415af63eaa6d0c5b11",
+        "color_sha256": "9ceef38f8b50cfa24c6ef24735672e7bc044554940fd55415af63eaa6d0c5b11"
+      },
+      {
+        "target_age": 40,
+        "model_seconds": 0.086,
+        "request_seconds": 1.0743596106767654,
+        "raw_sha256": "00c722a7accc4aa2e90dabdf24fd384c776d01edfd0782549ac8c4fd8165ff94",
+        "color_sha256": "00c722a7accc4aa2e90dabdf24fd384c776d01edfd0782549ac8c4fd8165ff94"
+      },
+      {
+        "target_age": 50,
+        "model_seconds": 0.086,
+        "request_seconds": 1.0661502704024315,
+        "raw_sha256": "1ac753c3a95dfcbefc999fdda256c92f2fdeda7f0d45aacfca109b74aada5445",
+        "color_sha256": "1ac753c3a95dfcbefc999fdda256c92f2fdeda7f0d45aacfca109b74aada5445"
+      },
+      {
+        "target_age": 60,
+        "model_seconds": 0.086,
+        "request_seconds": 1.05536350607872,
+        "raw_sha256": "cac387a8ab8d7428132deeee062bb4f67a7e3430597545e208391d9f1188c27b",
+        "color_sha256": "cac387a8ab8d7428132deeee062bb4f67a7e3430597545e208391d9f1188c27b"
+      },
+      {
+        "target_age": 75,
+        "model_seconds": 0.086,
+        "request_seconds": 1.0213630497455597,
+        "raw_sha256": "069647510cc03debfc03f26967e1a7635296668ce7f8f37a8e0c01a5091144ab",
+        "color_sha256": "069647510cc03debfc03f26967e1a7635296668ce7f8f37a8e0c01a5091144ab"
+      },
+      {
+        "target_age": 37,
+        "model_seconds": 0.086,
+        "request_seconds": 1.0690777525305748,
+        "raw_sha256": "ba416953403930eb2624c78ad8fc5708d15f3f5450636783a264381ed9652c53",
+        "color_sha256": "ba416953403930eb2624c78ad8fc5708d15f3f5450636783a264381ed9652c53"
+      }
+    ],
+    "prepare_seconds": 0.7754430174827576,
+    "invalid_requests_rejected": 422,
+    "deleted_session_status": 410,
+    "inflight_delete_statuses": [
+      410,
+      410,
+      410
+    ],
+    "new_training": false,
+    "source": "FFHQ64376 / KRWonders / CC BY2.0",
+    "age_accuracy_claim": false
+  },
+  "supplement": {
+    "passed": true,
+    "reference_age": {
+      "age": 25,
+      "source": "model",
+      "model": "FairFace",
+      "regression": null,
+      "probabilities": null
+    },
+    "prepare_metadata": {
+      "engine": "e4e / StyleGAN2",
+      "model": "front_layer16 + lowrank_adapter (target-age research preview)",
+      "face_id": null,
+      "detected_bbox": [
+        235.7925262451172,
+        173.68923950195312,
+        465.0576477050781,
+        533.5930786132812
+      ],
+      "detector": "YuNet",
+      "age_note": "FairFace 参考估龄，不代表真实年龄；高龄估计上限约 75 岁。",
+      "retention": "内存保存，清除立即失效，闲置 30 分钟过期",
+      "reference_kind": "resampled_uploaded_original_1024"
+    },
+    "color_on_metadata": {
+      "enabled": true,
+      "applied": false,
+      "method": "source_cheek_lab_v2",
+      "strength": 0.65,
+      "lightness_preserved": true,
+      "note": "按本张原照局部校正色度，保留生成亮度与纹理；原始模型结果单独保留。",
+      "source_cheek_lab": [
+        75.44599914550781,
+        14.72700023651123,
+        20.867000579833984
+      ],
+      "raw_cheek_lab": [
+        72.97699737548828,
+        15.20300006866455,
+        21.711000442504883
+      ],
+      "sample_pixels": 782,
+      "reference_cheek_asymmetry": 1.061,
+      "measured_chroma_distance": 0.969,
+      "reason": "already_close"
+    },
+    "color_off_metadata": {
+      "enabled": false,
+      "applied": false,
+      "method": "source_cheek_lab_v2",
+      "strength": 0.0,
+      "lightness_preserved": true,
+      "note": "按本张原照局部校正色度，保留生成亮度与纹理；原始模型结果单独保留。",
+      "reason": "disabled"
+    },
+    "preserve_color_false_matches_raw": true,
+    "color_request_seconds": 1.3113483786582947,
+    "reference_size": [
+      1024,
+      1024
+    ],
+    "backend_unauthenticated_status": 401,
+    "backend_authenticated_ready": true,
+    "static_resources": {
+      "/%E4%BA%BA%E8%84%B8%E5%B9%B4%E9%BE%84%E5%8F%98%E6%8D%A2%E5%8E%9F%E5%9E%8B_v5.html": {
+        "status": 200,
+        "bytes": 432210
+      },
+      "/age-mirror.js": {
+        "status": 200,
+        "bytes": 5186
+      }
+    },
+    "ui_interactions_automated": false
+  },
+  "timing_scope": "Loopback HTTP including JSON and PNG encoding/transfer; excludes remote client network and queue. meta elapsed is backend measured model segment; excludes preparation.",
+  "active_service_at_verification": true,
+  "cloud_queue_provider_enabled": false,
+  "production_upstream_changed": false,
+  "new_training": false,
+  "additional_gpu_rented": false,
+  "run_dir": "/root/sj-tmp/face-age-transformation-course-project/deployment/local-runs/20261204-151236",
+  "output_dir": "/root/sj-tmp/face-age-transformation-course-project/deployment/suanjia-validation",
+  "representative_image": "suanjia-gpu-20261204.jpg",
+  "limitations": [
+    "One known public development face; not a quality/generalization evaluation",
+    "UI interactions were not browser-automated; HTML and mirror JS HTTP200 verified",
+    "No remote client throughput or cloud queue end-to-end claim",
+    "Requested ages are experimental targets; no age accuracy claim"
+  ]
+}
