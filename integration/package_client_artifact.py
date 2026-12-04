@@ -38,14 +38,14 @@ def main():
             target=a.output/(name+'.tar.gz')
             with tarfile.open(target,'w:gz') as t:t.add(exe,arcname=exe.name)
     digest=hashlib.sha256(target.read_bytes()).hexdigest()
-    (a.output/(target.name+'.sha256')).write_text(digest+'  '+target.name+'\n')
+    (a.output/(target.name+'.sha256')).write_text(digest+'  '+target.name+'\n',encoding='utf-8')
     info=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
               platform=a.platform,artifact=target.name,size_bytes=target.stat().st_size,sha256=digest,
               python=sys.version.split()[0],builder=platform.platform(),
               executable_help_tested=help_checked,
               signing='Android debug test key' if a.platform=='android' else 'No distribution signature',
               validation_note='Build/transport validation only; camera and actual GPU generation require device acceptance.')
-    (a.output/(name+'.build.json')).write_text(json.dumps(info,ensure_ascii=False,indent=2)+'\n')
+    (a.output/(name+'.build.json')).write_text(json.dumps(info,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(target)
 
 

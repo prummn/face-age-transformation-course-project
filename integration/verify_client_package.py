@@ -71,7 +71,7 @@ def main():
                 log=proc.stdout.read()
                 assert proc.returncode == 0, log
                 assert 'packaging-fixture' not in log
-                (a.output/'client.log').write_text(log)
+                (a.output/'client.log').write_text(log,encoding='utf-8')
             finally:
                 if proc.poll() is None:
                     if os.name=='nt':
@@ -81,7 +81,7 @@ def main():
                     except subprocess.TimeoutExpired:proc.kill();proc.wait()
                 proc.stdout.close()
     finally:fixture.shutdown();fixture.server_close()
-    (a.output/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    (a.output/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(result,ensure_ascii=False))
 
 
