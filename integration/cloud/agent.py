@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import fcntl
+import gzip
 import json
 import os
 from pathlib import Path
@@ -17,22 +18,31 @@ from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHand
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'integration'))
 from cloud.progress import phase_for, issue
+from cloud.transport import compact_images, read_gzip
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
 OPENER=build_opener(ProxyHandler({}),NoRedirect())
 
 
-def exchange(url,path,method='GET',body=None,token='',timeout=15):
-    headers={'Content-Type':'application/json'}
+def exchange(url,path,method='GET',body=None,token='',timeout=15,compress_request=False):
+    headers={'Content-Type':'application/json','Accept-Encoding':'gzip'}
     if token:headers['Authorization']='Bearer '+token
     data=json.dumps(body,ensure_ascii=False).encode() if body is not None else None
+    if compress_request and data is not None and len(data)>=65536:
+        compressed=gzip.compress(data,compresslevel=3)
+        if len(compressed)<len(data):data=compressed;headers['Content-Encoding']='gzip'
     req=Request(url+path,method=method,headers=headers,data=data)
     try:response=OPENER.open(req,timeout=timeout)
     except HTTPError as error:response=error
     with response:
         raw=response.read(42*1024*1024+1)
         if len(raw)>42*1024*1024:raise RuntimeError('Response exceeds limit')
+        encoding=response.headers.get('Content-Encoding','identity').lower()
+        if encoding=='gzip':
+            try:raw=read_gzip(raw,42*1024*1024)
+            except (ValueError,OverflowError):raise RuntimeError('Invalid or oversized gzip response') from None
+        elif encoding!='identity':raise RuntimeError('Unsupported response encoding')
         try:payload=json.loads(raw) if raw else {}
         except (ValueError,UnicodeError):payload={'detail':'服务返回内容无效。'}
         return response.status,payload
@@ -44,7 +54,7 @@ class Agent:
         self.lock=threading.RLock();self.active=None;self.state='sleeping';self.detail='生成时自动准备GPU';self.health={}
         self.backend=config.get('backend','http://127.0.0.1:18765')
         self.cloud=config['url'].rstrip('/');self.token=config['token']
-        self.provider=config.get('provider','yicloud')
+        self.provider=config.get('provider','yicloud');self.transport={}
         if self.provider not in ('yicloud','suanjia'):raise ValueError('Unknown provider')
         if not self.cloud.startswith('https://'):raise ValueError('Agent requires HTTPS')
         self.run_dir=ROOT/'deployment/cloud-agent';self.run_dir.mkdir(parents=True,exist_ok=True)
@@ -67,7 +77,7 @@ class Agent:
             self.state=state;self.detail=detail
             if health is not None:self.health=health
 
-    def api(self,path,body,timeout=30):return exchange(self.cloud,path,'POST',body,self.token,timeout)
+    def api(self,path,body,timeout=30):return exchange(self.cloud,path,'POST',body,self.token,timeout,compress_request=self.transport.get('gzip_requests') is True)
 
     def delete_backend(self,sid):
         if not re.fullmatch(r'[A-Za-z0-9_-]{16,128}',sid):return
@@ -84,6 +94,7 @@ class Agent:
                     payload=dict(state=self.state,detail=self.detail,health=self.health,active=self.active,progress=progress)
                 status,result=self.api('/worker/v1/heartbeat',payload,timeout=12)
                 if status!=200:raise RuntimeError('Worker authentication or service unavailable')
+                self.transport=result.get('transport',{}) if isinstance(result.get('transport'),dict) else {}
                 if self.epoch and result.get('epoch')!=self.epoch:
                     for sid in list(self.known_sessions):self.delete_backend(sid)
                     if self.active:self.cancelled.set()
@@ -94,7 +105,7 @@ class Agent:
                 # distinguish a live process from an acknowledged cloud link.
                 receipt=self.run_dir/'connection.json'
                 temporary=receipt.with_suffix('.tmp')
-                temporary.write_text(json.dumps(dict(pid=os.getpid(),acknowledged_at=time.time(),active=bool(self.active))))
+                temporary.write_text(json.dumps(dict(pid=os.getpid(),acknowledged_at=time.time(),active=bool(self.active),transport=dict(gzip_requests=self.transport.get('gzip_requests') is True,image_aliases=self.transport.get('image_aliases')==1,png_deltas=self.transport.get('png_deltas')==1))))
                 temporary.chmod(0o600);temporary.replace(receipt)
             except (OSError,RuntimeError,ValueError):
                 # No credentials, image bodies or sensitive URLs are logged.
@@ -202,6 +213,7 @@ class Agent:
         except (OSError,ValueError,subprocess.SubprocessError):
             status=503;result={'detail':'计算资源准备或生成未完成，请稍后重试。'}
         try:
+            if self.transport.get('image_aliases')==1:result=compact_images(result,deltas=self.transport.get('png_deltas')==1)
             for attempt in range(3):
                 try:
                     code,_=self.api('/worker/v1/jobs/'+job['id']+'/complete',dict(lease=job['lease'],status=status,result=result,error_code=issue(result.get('detail',''),status=status)['code'] if status>=400 else None),timeout=60)

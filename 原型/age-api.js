@@ -66,6 +66,27 @@
     window.dispatchEvent(new CustomEvent('age-service-state',{detail:{ready:state.ready,error:state.error}}));
   }
 
+  async function expandImages(payload) {
+    if(payload?._image_deltas){
+      const specs=payload._image_deltas,spec=specs.image;
+      if(Object.keys(specs).length!==1||!spec||spec.base!=='raw_image'||Object.hasOwn(payload,'image'))throw new Error('图像差分无效。');
+      const base=await decodeImage(payload.raw_image,1024),difference=await decodeImage(spec.png,1024);
+      const g=base.getContext('2d'),pixels=g.getImageData(0,0,1024,1024),delta=difference.getContext('2d').getImageData(0,0,1024,1024);
+      for(let i=0;i<pixels.data.length;i+=4)for(let channel=0;channel<3;channel++)pixels.data[i+channel]=(pixels.data[i+channel]+delta.data[i+channel])&255;
+      g.putImageData(pixels,0,0);payload={...payload,image:base.toDataURL('image/png')};delete payload._image_deltas;
+      base.width=base.height=difference.width=difference.height=0;
+    }
+    if(!payload || !Object.hasOwn(payload,'_image_aliases'))return payload;
+    const aliases=payload._image_aliases,fields=['image','raw_image','native_image','aligned_image','reference_image'];
+    if(!aliases || typeof aliases!=='object' || Array.isArray(aliases) || Object.keys(aliases).length>fields.length)throw new Error('图像传输引用无效。');
+    const output={...payload};delete output._image_aliases;
+    for(const [field,original] of Object.entries(aliases)){
+      if(!fields.includes(field)||!fields.includes(original)||Object.hasOwn(output,field)||Object.hasOwn(aliases,original)||typeof output[original]!=='string'||!output[original].startsWith('data:image/png;base64,'))throw new Error('图像传输引用无效。');
+      output[field]=output[original];
+    }
+    return output;
+  }
+
   async function request(path, options={}, timeout=60000, kind='request') {
     const controller = new AbortController();
     pending.set(controller,kind);
@@ -84,20 +105,28 @@
     };
     try {
       notify({type:'start',state:'uploading',detail:kind==='prepare'?'正在发送选中人脸及对齐所需区域':'正在提交目标年龄'});
-      const response=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(nonce?{'X-Request-ID':nonce}:{}),...options.headers},cache:'no-store',signal:controller.signal});
+      const headers={'Content-Type':'application/json',...(nonce?{'X-Request-ID':nonce}:{}),...options.headers};
+      let body=options.body;
+      if(cloudPost && state.health?.features?.gzip_requests && typeof body==='string' && body.length>=65536 && typeof CompressionStream==='function'){
+        const plain=new Blob([body]);
+        const compressed=await new Response(plain.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+        if(compressed.byteLength<plain.size){body=compressed;headers['Content-Encoding']='gzip';}
+      }
+      if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
+      const response=await fetch(path,{...options,body,headers,cache:'no-store',signal:controller.signal});
       let payload=await response.json().catch(()=>null);
       if(response.status===202&&payload?.job_id){
         jobId=payload.job_id;
         notify({type:'accepted',state:'queued',detail:'请求已接收，等待计算节点领取',job_id:jobId});
         while(true){
           if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
-          const poll=await fetch('/api/cloud/jobs/'+encodeURIComponent(jobId),{cache:'no-store',signal:controller.signal});
+          const poll=await fetch('/api/cloud/jobs/'+encodeURIComponent(jobId)+'?image_aliases=1&png_deltas=1',{cache:'no-store',signal:controller.signal});
           const info=await poll.json();
           if(!poll.ok)throw failureFor(info.detail||'任务状态读取失败',info.progress);
           lastProgress=info.progress||null;
           notify({type:'update',state:info.state,detail:info.detail,job_id:jobId,progress:lastProgress});
           if(info.state==='succeeded'){
-            payload=info.result;finished=true;
+            payload=await expandImages(info.result);finished=true;
             fetch('/api/cloud/jobs/'+encodeURIComponent(jobId)+'/result',{method:'DELETE',keepalive:true}).catch(()=>{});
             break;
           }

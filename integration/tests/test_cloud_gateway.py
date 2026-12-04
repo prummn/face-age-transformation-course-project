@@ -1,5 +1,7 @@
 """Cloud authentication, tenancy, leases and cancellation; no real model."""
 import json
+import gzip
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import secrets
 import sys
@@ -67,6 +69,81 @@ class CloudGatewayTests(unittest.TestCase):
         self.assertEqual(self.alice.get('/api/cloud/admin/users').status_code,403)
         self.assertEqual(self.alice.post('/api/cloud/admin/invites',json={}).status_code,403)
         self.assertEqual(self.admin.post('/api/cloud/admin/invites',json={'label':'classmate'}).status_code,200)
+
+    def test_lossless_compressed_photo_and_worker_result_with_legacy_poll(self):
+        payload={'image':'data:image/png;base64,'+'a'*100000,'face':{'x':.1,'y':.1,'w':.5,'h':.5}}
+        response=self.alice.post('/api/prepare',headers={'X-Request-ID':secrets.token_urlsafe(24),'Content-Type':'application/json','Content-Encoding':'gzip'},content=gzip.compress(json.dumps(payload).encode()))
+        self.assertEqual(response.status_code,202)
+        job=response.json();lease=self.lease()
+        self.assertEqual(lease['payload']['image'],payload['image'])
+        png='data:image/png;base64,fixture'
+        result={'session_id':'remote_fixture_session_1234','image':png,'_image_aliases':{'raw_image':'image'}}
+        body={'lease':lease['lease'],'status':200,'result':result}
+        response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers={**self.wh,'Content-Type':'application/json','Content-Encoding':'gzip'},content=gzip.compress(json.dumps(body).encode()))
+        self.assertEqual(response.status_code,200)
+        compact=self.alice.get('/api/cloud/jobs/'+job['job_id']+'?image_aliases=1').json()['result']
+        self.assertNotIn('raw_image',compact)
+        self.assertEqual(compact['_image_aliases'],{'raw_image':'image'})
+        legacy=self.alice.get('/api/cloud/jobs/'+job['job_id']).json()['result']
+        self.assertEqual(legacy['image'],legacy['raw_image'])
+        self.assertNotIn('_image_aliases',legacy)
+        self.assertEqual(legacy['session_id'],job['session_id'])
+        self.assertEqual(self.bob.get('/api/cloud/jobs/'+job['job_id']+'?image_aliases=1').status_code,404)
+        self.alice.delete('/api/cloud/jobs/'+job['job_id']+'/result')
+        self.assertIsNone(self.alice.get('/api/cloud/jobs/'+job['job_id']+'?image_aliases=1').json()['result'])
+
+    def test_compressed_invalid_oversized_and_unsupported_bodies_are_rejected(self):
+        headers={'Content-Type':'application/json','Content-Encoding':'gzip'}
+        self.assertEqual(self.alice.post('/api/prepare',content=b'not gzip',headers=headers).status_code,400)
+        bomb=gzip.compress(b'a'*(21*1024*1024+1))
+        self.assertEqual(self.alice.post('/api/prepare',content=bomb,headers=headers).status_code,413)
+        self.assertEqual(self.alice.post('/api/prepare',content=b'{}',headers={**headers,'Content-Encoding':'br'}).status_code,415)
+        blank=TestClient(self.app,base_url='https://testserver')
+        self.assertEqual(blank.post('/api/prepare',content=bomb,headers=headers).status_code,401)
+        self.assertEqual(len(self.queue.jobs),0)
+
+    def test_aliases_cannot_replace_a_different_raw_image_or_form_cycles(self):
+        job=self.prepare().json();lease=self.lease()
+        route='/worker/v1/jobs/'+job['job_id']+'/complete'
+        for aliases in [{'raw_image':'raw_image'},{'raw_image':'native_image','native_image':'raw_image'},{'raw_image':'session_id'}]:
+            response=self.w.post(route,headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{'session_id':'remote_fixture_session_1234','image':'data:image/png;base64,a','_image_aliases':aliases}})
+            self.assertEqual(response.status_code,422)
+        response=self.w.post(route,headers=self.wh,json={'lease':lease['lease'],'status':200,'result':{'session_id':'remote_fixture_session_1234','image':'data:image/png;base64,a','raw_image':'data:image/png;base64,b'}})
+        self.assertEqual(response.status_code,200)
+        result=self.alice.get('/api/cloud/jobs/'+job['job_id']+'?image_aliases=1').json()['result']
+        self.assertNotEqual(result['image'],result['raw_image'])
+        self.assertNotIn('_image_aliases',result)
+
+    def test_difference_uses_negotiation_and_keeps_legacy_clients_lossless(self):
+        from PIL import Image
+        from cloud.transport import png_url,expand_images
+        job=self.prepare().json();lease=self.lease()
+        result={'session_id':'remote_fixture_session_1234','raw_image':png_url(Image.effect_noise((1024,1024),64).convert('RGB')),
+                '_image_deltas':{'image':{'base':'raw_image','png':png_url(Image.new('RGB',(1024,1024),(230,15,49)))}}}
+        response=self.w.post('/worker/v1/jobs/'+job['job_id']+'/complete',headers=self.wh,json={'lease':lease['lease'],'status':200,'result':result})
+        self.assertEqual(response.status_code,200)
+        route='/api/cloud/jobs/'+job['job_id']
+        expected=expand_images(result)
+        for suffix in ('','?image_aliases=1','?image_aliases=1&png_deltas=1'):
+            body=self.alice.get(route+suffix).json()['result']
+            self.assertEqual('_image_deltas' in body,'png_deltas=1' in suffix)
+            self.assertEqual(expand_images(body)['image'],expected['image'])
+            self.assertEqual(expand_images(body)['raw_image'],expected['raw_image'])
+
+    def test_simultaneous_users_queue_without_parallel_worker_leases(self):
+        clients=[self.alice,self.bob]+[self.client() for _ in range(6)]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            responses=list(pool.map(self.prepare,clients))
+        self.assertEqual([r.status_code for r in responses],[202]*8)
+        ids=[r.json()['job_id'] for r in responses]
+        self.assertEqual(len(set(ids)),8)
+        self.assertEqual(self.prepare(self.client()).status_code,429)
+        leased=self.lease();self.assertIn(leased['id'],ids)
+        self.assertIsNone(self.lease())
+        other=next(i for i,jid in enumerate(ids) if jid!=leased['id'])
+        self.assertEqual(clients[other].get('/api/cloud/jobs/'+leased['id']).status_code,404)
+        self.assertEqual(clients[other].delete('/api/sessions/'+responses[other].json()['session_id']).status_code,200)
+        self.assertEqual(self.prepare(self.client()).status_code,202)
     def test_sleeping_gpu_is_not_reported_model_ready(self):
         info=self.alice.get('/api/v1/health').json()
         self.assertFalse(info['ready']);self.assertTrue(info['cloud']['accepting_requests'])

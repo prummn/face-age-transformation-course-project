@@ -12,6 +12,7 @@ import time
 from fastapi import HTTPException
 from .progress import PHASES, clean_report, issue
 from .providers import PROVIDERS
+from .transport import compact_images
 
 
 def digest(value):
@@ -336,6 +337,8 @@ class Queue:
                 remote=result.get('session_id','')
                 if not isinstance(remote,str) or not 16<=len(remote)<=128:raise HTTPException(422,'对齐服务未返回有效会话。')
                 s.remote=remote;result=dict(result,session_id=s.id)
+            try:result=compact_images(result)
+            except (TypeError,ValueError):raise HTTPException(422,'图像传输引用无效。') from None
             if self._bytes()+len(json.dumps(result).encode())>self.max_bytes:
                 self._delete_session(s,keep_job=j.id);j.state='failed';j.status=503;j.detail='服务暂忙，请重试。';return
             j.result=result;j.state='succeeded';j.detail='已完成';s.touched=self.clock();j.expires=self.clock()+120

@@ -52,11 +52,12 @@ class ComputePolicyTests(unittest.TestCase):
     def test_connection_receipt_requires_acknowledged_heartbeat_and_has_no_credentials(self):
         worker=self.make_agent('suanjia')
         worker.stop.is_set=Mock(side_effect=[False,True]);worker.stop.wait=Mock()
-        worker.api=Mock(return_value=(200,{}))
+        worker.api=Mock(return_value=(200,{'transport':{'gzip_requests':True,'image_aliases':1,'png_deltas':1}}))
         worker.heartbeat()
         receipt=json.loads((worker.run_dir/'connection.json').read_text())
         self.assertIn('acknowledged_at',receipt)
-        self.assertEqual(set(receipt),{'pid','acknowledged_at','active'})
+        self.assertEqual(set(receipt),{'pid','acknowledged_at','active','transport'})
+        self.assertEqual(receipt['transport'],dict(gzip_requests=True,image_aliases=True,png_deltas=True))
         self.assertEqual((worker.run_dir/'connection.json').stat().st_mode & 0o777,0o600)
 
     def test_failed_heartbeat_does_not_claim_connected(self):

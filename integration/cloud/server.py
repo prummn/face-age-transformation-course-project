@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from pydantic import BaseModel, Field
 from .store import Accounts, Queue
 from .providers import PROVIDERS, public_provider
+from .transport import CAPABILITIES, compact_images, expand_images, read_gzip
 
 ACCESS='__Host-face_age_access'
 REFRESH='__Host-face_age_refresh'
@@ -120,7 +121,14 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
                     length+=len(part)
                     if length>limit:raise HTTPException(413,'请求过大。')
                     parts.append(part)
-                request._body=b''.join(parts)
+                body=b''.join(parts)
+                encoding=request.headers.get('Content-Encoding','identity').lower()
+                if encoding=='gzip':
+                    try:body=read_gzip(body,limit)
+                    except OverflowError:raise HTTPException(413,'解压后的请求过大。') from None
+                    except ValueError:raise HTTPException(400,'压缩请求内容无效。') from None
+                elif encoding!='identity':raise HTTPException(415,'请求压缩格式不支持。')
+                request._body=body
             response=await call_next(request)
         except HTTPException as exc:
             response=JSONResponse({'detail':exc.detail},status_code=exc.status_code)
@@ -193,7 +201,7 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
         status=queue.status();ready=status['state'] in ('ready','running') and bool(status['health'].get('ready'))
         return dict(ready=ready,api_version='1',status='ready' if ready else status['state'],
                     engine='e4e / StyleGAN2',model='front_layer16 + lowrank_adapter',native_size=1024,
-                    control=CONTROL,features={'raw_model_output':True,'source_color_preservation':True},authentication='personal_session',
+                    control=CONTROL,features={'raw_model_output':True,'source_color_preservation':True,**CAPABILITIES},authentication='personal_session',
                     cloud=dict(provider=public_provider(accounts.selected_provider()),automatic_fallback=False,accepting_requests=status['online'] and status['state'] not in ('limited','failed'),compute_ready=ready,compute_state=status['state'],detail=status['detail'],queued=status['queued'],progress=status['progress'],worker_update_age_seconds=status['update_age_seconds']))
 
     @app.get('/api/v1/capabilities')
@@ -231,7 +239,10 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
                 state=worker.get('state','running')
                 detail=worker.get('detail','正在生成')
                 if state=='ready':state='running';detail='正在生成原生1024图像'
-            return dict(job_id=j.id,state=state,detail=detail,http_status=j.status,result=j.result if j.state=='succeeded' else None,progress=queue.progress(j))
+            images=j.result if j.state=='succeeded' else None
+            if images is not None and request.query_params.get('png_deltas')=='1':images=compact_images(images,deltas=True)
+            if images is not None and request.query_params.get('image_aliases')!='1':images=expand_images(images)
+            return dict(job_id=j.id,state=state,detail=detail,http_status=j.status,result=images,progress=queue.progress(j))
 
     @app.delete('/api/cloud/jobs/{jid}/result')
     def acknowledge(jid:str,request:Request):
@@ -270,7 +281,7 @@ def create_app(db_path,web_dir,public_url='https://api.prummn.site'):
     def heartbeat(payload:Heartbeat,request:Request):
         if payload.state not in ('sleeping','starting','loading','ready','running','offline','limited','failed'):
             raise HTTPException(422,'节点状态无效。')
-        return dict(queue.heartbeat(request.state.worker['id'],payload.state,payload.detail,payload.health,payload.active,payload.progress),epoch=epoch)
+        return dict(queue.heartbeat(request.state.worker['id'],payload.state,payload.detail,payload.health,payload.active,payload.progress),epoch=epoch,transport=CAPABILITIES)
 
     @app.post('/worker/v1/lease')
     async def lease(request:Request):

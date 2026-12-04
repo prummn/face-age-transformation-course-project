@@ -1,0 +1,451 @@
+{
+  "date": "2026-12-04",
+  "policy": "Lossless transport only: same pixels, native1024, no weight/inference semantics changes",
+  "fixtures": {
+    "fixture": "Existing authorized FFHQ64376 age40 native PNG from deployment validation; no new inference",
+    "png_bytes": 1474502,
+    "png_sha256": "00c722a7accc4aa2e90dabdf24fd384c776d01edfd0782549ac8c4fd8165ff94",
+    "original_json_bytes": 3932148,
+    "compact_json_bytes": 1966147,
+    "original_browser_gzip5_bytes": 2978216,
+    "compact_browser_gzip5_bytes": 1489157,
+    "compact_worker_gzip3_bytes": 1516577,
+    "reconstructed_payload_identical": true
+  },
+  "colour_difference": {
+    "fixture": "Actual previous Yicloud target60 raw/preserved output, FFHQ64376 reference; exact RGB modulo difference",
+    "full_json_bytes": 4055266,
+    "full_gzip5_bytes": 3071444,
+    "delta_json_bytes": 2117387,
+    "delta_gzip5_bytes": 1601558,
+    "preserved_pixels_equal": true,
+    "raw_png_unchanged": true
+  },
+  "adjacent_upload_samples": [
+    {
+      "provider": "yicloud",
+      "scope": "Sequential authenticated uploads to a nonexistent job: server reads/decompresses then returns 404; no task, charge or model inference",
+      "samples": [
+        {
+          "mode": "before",
+          "request_body_bytes": 3932220,
+          "seconds": 0.412,
+          "status": 404
+        },
+        {
+          "mode": "after",
+          "request_body_bytes": 1516643,
+          "seconds": 0.431,
+          "status": 404
+        }
+      ]
+    },
+    {
+      "provider": "suanjia",
+      "scope": "Sequential authenticated uploads to a nonexistent job: server reads/decompresses then returns 404; no task, charge or model inference",
+      "samples": [
+        {
+          "mode": "before",
+          "request_body_bytes": 3932220,
+          "seconds": 33.077,
+          "status": 404
+        },
+        {
+          "mode": "after",
+          "request_body_bytes": 1516639,
+          "seconds": 1.78,
+          "status": 404
+        }
+      ]
+    }
+  ],
+  "deployment": {
+    "backup": "/opt/face-age-cloud/backups/transport-20261204T153122Z",
+    "idle_snapshots": [
+      {
+        "queued": 0,
+        "states": {
+          "yicloud": "ready",
+          "suanjia": "ready"
+        }
+      },
+      {
+        "queued": 0,
+        "states": {
+          "yicloud": "ready",
+          "suanjia": "ready"
+        }
+      }
+    ],
+    "service_restarted": true,
+    "staging_start_passed": true,
+    "features": {
+      "raw_model_output": true,
+      "source_color_preservation": true,
+      "gzip_requests": true,
+      "image_aliases": 1,
+      "png_deltas": 1
+    },
+    "selected_provider": "yicloud",
+    "files": [
+      {
+        "target": "/opt/face-age-cloud/code/cloud/server.py",
+        "sha256": "29a944bcd93bf9b8be4e7af558069a76e6e710b5669ce7cd073a4f4e19ac7750"
+      },
+      {
+        "target": "/opt/face-age-cloud/code/cloud/store.py",
+        "sha256": "12a2ea3ca68b5526e4539d9e73ab0628680834c8bdabad83d3fd6a325ba344c5"
+      },
+      {
+        "target": "/opt/face-age-cloud/code/cloud/transport.py",
+        "sha256": "089458736042f4aee2d7d17970067918a3aeaa7a69c2f7a817de25643fe8e2bc"
+      },
+      {
+        "target": "/opt/face-age-cloud/code/cloud/requirements.txt",
+        "sha256": "a2c7623bdecdcf243dc78f977e9d2debf08819b14c4c3c473988148af5605e64"
+      },
+      {
+        "target": "/opt/face-age-cloud/web/age-api.js",
+        "sha256": "f9e05ff9ee97ad784b5e396e6e82678e6fd7d213f2c43cf95141670b4da01ccc"
+      }
+    ]
+  },
+  "workers": [
+    {
+      "provider": "suanjia",
+      "old_pid": 893,
+      "new_pid": 944,
+      "transport": {
+        "gzip_requests": true,
+        "image_aliases": true,
+        "png_deltas": true
+      },
+      "owned_gpu_record_preserved": true,
+      "model_process_restarted": false
+    },
+    {
+      "provider": "yicloud",
+      "old_pid": 3831067,
+      "new_pid": 3832548,
+      "transport": {
+        "gzip_requests": true,
+        "image_aliases": true,
+        "png_deltas": true
+      },
+      "owned_gpu_record_preserved": true,
+      "model_process_restarted": false
+    }
+  ],
+  "real_validation": {
+    "scope": "One real target60 inference on an already-ready Yicloud single GPU; FFHQ64376 / KRWonders / CC BY2.0; no new GPU allocation",
+    "http": [
+      {
+        "route": "/auth/activate",
+        "status": 200,
+        "upload_plain_bytes": 43,
+        "upload_bytes": 43,
+        "download_bytes": 28,
+        "download_plain_bytes": 28,
+        "response_encoding": null,
+        "seconds": 0.116
+      },
+      {
+        "route": "/api/health",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 829,
+        "download_plain_bytes": 829,
+        "response_encoding": null,
+        "seconds": 0.098
+      },
+      {
+        "route": "/api/prepare",
+        "status": 202,
+        "upload_plain_bytes": 1791138,
+        "upload_bytes": 1381280,
+        "download_bytes": 136,
+        "download_plain_bytes": 136,
+        "response_encoding": null,
+        "seconds": 0.403
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 536,
+        "download_plain_bytes": 536,
+        "response_encoding": null,
+        "seconds": 0.099
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 688,
+        "download_plain_bytes": 688,
+        "response_encoding": null,
+        "seconds": 0.883
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 688,
+        "download_plain_bytes": 688,
+        "response_encoding": null,
+        "seconds": 0.368
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 688,
+        "download_plain_bytes": 688,
+        "response_encoding": null,
+        "seconds": 0.906
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 1530421,
+        "download_plain_bytes": 2003318,
+        "response_encoding": "gzip",
+        "seconds": 3.715
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 16,
+        "download_plain_bytes": 16,
+        "response_encoding": null,
+        "seconds": 0.646
+      },
+      {
+        "route": "/api/transform",
+        "status": 202,
+        "upload_plain_bytes": 160,
+        "upload_bytes": 160,
+        "download_bytes": 136,
+        "download_plain_bytes": 136,
+        "response_encoding": null,
+        "seconds": 0.109
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 539,
+        "download_plain_bytes": 539,
+        "response_encoding": null,
+        "seconds": 0.1
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 690,
+        "download_plain_bytes": 690,
+        "response_encoding": null,
+        "seconds": 0.102
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 690,
+        "download_plain_bytes": 690,
+        "response_encoding": null,
+        "seconds": 0.104
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 690,
+        "download_plain_bytes": 690,
+        "response_encoding": null,
+        "seconds": 0.097
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 823,
+        "download_plain_bytes": 823,
+        "response_encoding": null,
+        "seconds": 0.094
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 1616749,
+        "download_plain_bytes": 2119272,
+        "response_encoding": "gzip",
+        "seconds": 4.269
+      },
+      {
+        "route": "/api/cloud",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 16,
+        "download_plain_bytes": 16,
+        "response_encoding": null,
+        "seconds": 0.104
+      },
+      {
+        "route": "/api/sessions/{id}",
+        "status": 200,
+        "upload_plain_bytes": 0,
+        "upload_bytes": 0,
+        "download_bytes": 16,
+        "download_plain_bytes": 16,
+        "response_encoding": null,
+        "seconds": 0.095
+      },
+      {
+        "route": "/auth/logout",
+        "status": 200,
+        "upload_plain_bytes": 2,
+        "upload_bytes": 2,
+        "download_bytes": 11,
+        "download_plain_bytes": 11,
+        "response_encoding": null,
+        "seconds": 0.093
+      }
+    ],
+    "features": {
+      "raw_model_output": true,
+      "source_color_preservation": true,
+      "gzip_requests": true,
+      "image_aliases": 1,
+      "png_deltas": 1
+    },
+    "prepare_seconds": 9.077,
+    "reference_age": {
+      "age": 26,
+      "source": "model",
+      "model": "FairFace",
+      "regression": null,
+      "probabilities": null
+    },
+    "transform_seconds": 8.303,
+    "meta": {
+      "engine": "e4e / StyleGAN2",
+      "model": "front_layer16 + lowrank_adapter (target-age research preview)",
+      "target_age": 60,
+      "elapsed_seconds": 0.137,
+      "output_kind": "native",
+      "alignment": "sam_ffhq",
+      "color_preservation": {
+        "enabled": true,
+        "applied": true,
+        "method": "source_cheek_lab_v2",
+        "strength": 0.65,
+        "lightness_preserved": true,
+        "note": "按本张原照局部校正色度，保留生成亮度与纹理；原始模型结果单独保留。",
+        "source_cheek_lab": [
+          81.04900360107422,
+          13.406000137329102,
+          17.297000885009766
+        ],
+        "raw_cheek_lab": [
+          67.62699890136719,
+          14.375,
+          23.297000885009766
+        ],
+        "sample_pixels": 769,
+        "reference_cheek_asymmetry": 2.157,
+        "measured_chroma_distance": 6.078,
+        "reason": "corrected",
+        "chroma_offset": [
+          -0.6299999952316284,
+          -3.9000000953674316
+        ],
+        "output_kind": "colour_corrected_1024"
+      },
+      "postprocess_seconds": 0.063,
+      "raw_model_size": 1024,
+      "control_kind": "target_age",
+      "target_age_supported": true,
+      "age_control": "conditional_e4e_lowrank",
+      "experimental": true
+    },
+    "aliases": {
+      "aliases": {},
+      "png_delta": true
+    },
+    "images": {
+      "image": {
+        "bytes": 1521803,
+        "sha256": "c19e53351b5ca208a3857e4bead86ee7841b0066de89117df9dd8fb5ff656c88",
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      "raw_image": {
+        "bytes": 1519590,
+        "sha256": "3e70c32e2a91a07895a3d2e544cbcf8048fa4a847ad852731761fa6ae7a3d0df",
+        "size": [
+          1024,
+          1024
+        ]
+      }
+    },
+    "passed": true,
+    "identical_to_prior_full_png_hashes": true
+  },
+  "before_delta_same_source": {
+    "prepare_seconds": 9.597,
+    "transform_seconds": 11.404,
+    "model_seconds": 0.137
+  },
+  "verification": {
+    "cloud_checks_passed": 43,
+    "product_release_checks_passed": 16,
+    "simultaneous_account_submissions": 8,
+    "ninth_active_request_status": 429,
+    "per_account_pending_request_limit": 2,
+    "per_worker_active_lease_limit": 1,
+    "temporary_validation_accounts_revoked": true,
+    "physical_phone_load_test": false,
+    "multiuser_complete_grid_throughput_test": false
+  },
+  "android": {
+    "bytes": 16649,
+    "sha256": "6d3b052c5fc388e177e183ff2ee37c93907518467fcf358e51ce92572905c2fb",
+    "zip_crc_ok": true,
+    "members": [
+      "META-INF/com/android/build/gradle/app-metadata.properties",
+      "META-INF/version-control-info.textproto",
+      "classes.dex",
+      "assets/native-bridge.js",
+      "AndroidManifest.xml",
+      "res/1A.xml",
+      "res/8G.xml",
+      "resources.arsc"
+    ]
+  },
+  "limits": [
+    "Adjacent speed samples reflect variable network conditions; no guaranteed speedup",
+    "Application restart resets in-memory model sessions; persistent accounts/provider choice retained",
+    "A warm target60 request does not measure cold GPU allocation, all eight targets, or physical phone speed"
+  ]
+}
