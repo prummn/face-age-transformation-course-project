@@ -2,6 +2,5 @@
   "url": "https://api.prummn.site",
   "token": "PROVISION_A_DISTINCT_WORKER_CREDENTIAL",
   "backend": "http://127.0.0.1:18765",
-  "idle_seconds": 300,
-  "daily_gpu_seconds": 7200
+  "idle_seconds": 3600
 }

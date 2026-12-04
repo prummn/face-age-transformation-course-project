@@ -44,6 +44,8 @@ class ComputePolicyTests(unittest.TestCase):
         with patch.dict(sys.modules, {'deploy_yicloud': sdk}), patch.object(agent.subprocess, 'run', return_value=types.SimpleNamespace(returncode=0)) as schedule:
             worker.ensure_ready()
             self.assertEqual(schedule.call_count, 1)
+            command=schedule.call_args.args[0]
+            self.assertEqual(command[command.index('--max-running-duration')+1],'none')
         self.assertEqual(worker.state, 'ready')
         self.assertEqual(worker.blocked_until, 0)
 
@@ -63,6 +65,24 @@ class ComputePolicyTests(unittest.TestCase):
         worker.api=Mock(return_value=(401,{}))
         worker.heartbeat()
         self.assertFalse((worker.run_dir/'connection.json').exists())
+
+    def test_historical_usage_and_legacy_daily_budget_do_not_block_debugging(self):
+        worker=self.make_agent('yicloud')
+        worker.config['daily_gpu_seconds']=1
+        worker.daily={agent.time.strftime('%Y-%m-%d',agent.time.gmtime()):1000000}
+        worker.read_health=Mock(return_value=dict(ready=True,engine='e4e / StyleGAN2',control={'kind':'target_age'}))
+        worker.ensure_ready()
+        self.assertEqual(worker.state,'ready')
+
+    def test_idle_release_requires_one_hour_and_owned_free_gpu(self):
+        worker=self.make_agent('yicloud');worker.owned='fixture-job';worker.last_work=100
+        worker.config['idle_seconds']=1
+        with patch.object(agent.time,'monotonic',return_value=3699):self.assertFalse(worker.idle_expired())
+        with patch.object(agent.time,'monotonic',return_value=3700):self.assertTrue(worker.idle_expired())
+        with patch.object(agent.time,'monotonic',return_value=9000):
+            worker.active={'id':'fixture'};self.assertFalse(worker.idle_expired())
+            worker.active=None;worker.owned=None;self.assertFalse(worker.idle_expired())
+            worker.owned='fixture';worker.provider='suanjia';self.assertFalse(worker.idle_expired())
 
 
 if __name__ == '__main__':

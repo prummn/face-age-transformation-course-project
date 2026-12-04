@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-04",
+  "policy": {
+    "daily_gpu_budget": null,
+    "yicloud_idle_seconds": 3600,
+    "maximum_cards": 1,
+    "active_task_stops_for_idle": false,
+    "suanjia_auto_power_off": false,
+    "new_yicloud_application_runtime_cap": null
+  },
+  "deployment": {
+    "yicloud_daily_gpu_seconds_removed": true,
+    "yicloud_idle_seconds": 3600,
+    "historical_usage_preserved_seconds": 7219.618378187064,
+    "existing_owned_job_at_reload": null,
+    "last_old_job": {
+      "id": "j-1796392740-416940",
+      "phase": "Stopped",
+      "old_runtime_cap": "1h"
+    }
+  },
+  "checks": [
+    "6 cloud agent policy and heartbeat tests passed",
+    "26 cloud gateway authentication/session/cancellation tests passed",
+    "Read-only public health after initial policy reload accepted requests and did not report daily-budget exhaustion",
+    "Read-only platform inspection confirmed the previously capped request was already Stopped; no running task was interrupted"
+  ],
+  "limits": [
+    "The platform can apply its own default or mandatory duration or resource quota; application no longer supplies a runtime cap for new cloud-agent requests",
+    "Queue/model preparation timeouts and single-card checks remain",
+    "No GPU request was created solely for policy verification"
+  ]
+}

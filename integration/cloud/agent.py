@@ -126,15 +126,11 @@ class Agent:
             day=time.strftime('%Y-%m-%d',time.gmtime())
             self.daily={day:self.daily.get(day,0)+delta};self.save()
 
-    def within_budget(self):
-        day=time.strftime('%Y-%m-%d',time.gmtime())
-        return self.daily.get(day,0)<self.config.get('daily_gpu_seconds',7200)
+    def idle_expired(self):
+        return self.provider=='yicloud' and bool(self.owned) and self.active is None and time.monotonic()-self.last_work>=3600
 
     def ensure_ready(self):
         if self.blocked_until>time.time():raise RuntimeError(self.blocked_detail)
-        if not self.within_budget():
-            self.set_state('limited','今日GPU运行额度已用完，请联系管理员')
-            raise RuntimeError(self.detail)
         health=self.read_health()
         if health.get('ready'):
             if health.get('engine')!='e4e / StyleGAN2' or health.get('control',{}).get('kind')!='target_age':
@@ -149,7 +145,7 @@ class Agent:
         before=self.receipt().get('job_id')
         logfile=self.run_dir/'platform-start.log'
         with logfile.open('ab') as out:
-            result=subprocess.run([sys.executable,str(ROOT/'integration/deploy_yicloud.py'),'start','--engine','e4e_target_age','--stable-numerics','--max-running-duration','1h'],
+            result=subprocess.run([sys.executable,str(ROOT/'integration/deploy_yicloud.py'),'start','--engine','e4e_target_age','--stable-numerics','--max-running-duration','none'],
                                   cwd=ROOT,stdout=out,stderr=subprocess.STDOUT,timeout=180)
         after=self.receipt().get('job_id')
         if after and after!=before:self.owned=after;self.save()
@@ -158,7 +154,6 @@ class Agent:
         while time.monotonic()<deadline:
             if self.stop.is_set() or self.cancelled.is_set():raise InterruptedError('Task cancelled')
             health=self.read_health();self.account_runtime()
-            if not self.within_budget():raise RuntimeError('今日GPU运行额度已用完')
             if health.get('ready'):
                 self.set_state('ready','模型已就绪',health);return
             if health.get('status') in ('failed','error'):raise RuntimeError('模型启动失败，请联系管理员')
@@ -219,7 +214,6 @@ class Agent:
             self.last_work=time.monotonic();self.account_runtime()
             if self.blocked_until>time.time():
                 self.stop_owned();self.set_state('limited',self.blocked_detail,{})
-            elif not self.within_budget():self.stop_owned()
             else:
                 health=self.read_health()
                 self.set_state('ready' if health.get('ready') else 'sleeping','模型已就绪' if health.get('ready') else '生成时自动准备GPU',health)
@@ -230,8 +224,8 @@ class Agent:
         try:
             while not self.stop.is_set():
                 self.account_runtime()
-                if self.owned and (time.monotonic()-self.last_work>self.config.get('idle_seconds',300) or not self.within_budget()):self.stop_owned()
-                if self.state=='limited' and self.blocked_until<=time.time() and self.within_budget():
+                if self.idle_expired():self.stop_owned()
+                if self.state=='limited' and self.blocked_until<=time.time():
                     self.blocked_until=0;self.save();self.set_state('sleeping','生成时自动准备GPU',{})
                 if self.state in ('ready','sleeping') or self.provider=='suanjia':
                     health=self.read_health()

@@ -87,7 +87,7 @@ def main():
     parser.add_argument('--quality', choices=['original', 'anchor', 'constrained', 'texture', 'texture_robust', 'original_delta'], default='original',
                         help='Explicit opt-in to slower per-photo W+ optimization; original weights stay unchanged')
     parser.add_argument('--max-running-duration', default='24h',
-                        help='Platform GPU runtime cap, e.g. 30m for a bounded quality preview')
+                        help='Platform GPU runtime cap, e.g. 30m; none omits the application runtime cap')
     parser.add_argument('--stable-numerics', action='store_true',
                         help='Explicit deterministic CUDA W+ fitting; model weights and age objective unchanged')
     args = parser.parse_args()
@@ -169,8 +169,10 @@ def main():
                 QuotaGroup='fdj_gpu_taskpool', Priority='3', UsePrivateMachine=False, AutoDeleteDuration='168h',
                 TaskSpecs={'inference':dict(Command=['bash','-c',command], Env={'FACE_AGE_ENGINE':args.engine,'FACE_AGE_QUALITY':args.quality,'FACE_AGE_STABLE_NUMERICS':'1' if args.stable_numerics else '0'}, Image=IMAGE,
                     Replicas=1, CPU='4', Memory='32Gi', GPU='1', Internet=False,
-                    MaxRunningDuration=args.max_running_duration, MaxWaitDuration='10m', RestartPolicy='Never',
+                    MaxWaitDuration='10m', RestartPolicy='Never',
                     MountGPFS='gpfs://gpfs2/haobinzhang:/root')})
+            if args.max_running_duration.lower()!='none':
+                payload['TaskSpecs']['inference']['MaxRunningDuration']=args.max_running_duration
             save(run_dir / 'request.json', payload)
             request = dict(payload)
             request['TaskSpecs'] = {k:job.models.CreateJobReqTaskSpec(**v) for k,v in payload['TaskSpecs'].items()}
