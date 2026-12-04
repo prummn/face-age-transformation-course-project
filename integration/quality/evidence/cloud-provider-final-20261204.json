@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "providers": {
+    "selected": "yicloud",
+    "can_select": false,
+    "scope": "new_sessions",
+    "providers": [
+      {
+        "id": "yicloud",
+        "label": "仪电",
+        "billing": "free",
+        "note": "免费，可能需要排队；仅处理照片时申请一张卡。",
+        "online": true,
+        "state": "sleeping",
+        "ready": false,
+        "detail": "生成时自动准备GPU"
+      },
+      {
+        "id": "suanjia",
+        "label": "算家云",
+        "billing": "paid",
+        "note": "付费，仅使用管理员已开机的 GPU；本服务不自动租卡或关机。",
+        "online": false,
+        "state": "offline",
+        "ready": false,
+        "detail": "计算节点暂未连接。"
+      }
+    ],
+    "automatic_fallback": false
+  },
+  "phone_portrait": {
+    "video_fit": "cover",
+    "app": [
+      390,
+      844
+    ],
+    "stage": [
+      390,
+      640
+    ],
+    "phone_overflow": false,
+    "projection_center_error": 0
+  },
+  "real_camera_hardware_tested": false,
+  "note": "Post-restart read-only check: free Yicloud selected; paid node temporarily offline and platform SSH disconnected after authentication. Earlier real HTTPS inference and session pinning passed. No Android hardware camera claim.",
+  "android_release": "https://github.com/prummn/face-age-transformation-course-project/releases/tag/face-age-android-0.3.0-20261204",
+  "android_apk_sha256": "a28d95a4d1173afb7c7d65c3940aca7e57eb48d99d45cb177034ff5e9b89cc55",
+  "android_fixed_signer_sha256": "9ea051a27270166724cdbe5b5059cc64c4cfcc9e7856ee1fe62fb7146f97278d"
+}
