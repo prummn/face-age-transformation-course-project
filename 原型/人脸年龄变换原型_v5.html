@@ -179,6 +179,16 @@ const strengthMode=()=>adapters().control?.kind==='strength';
 const targetLabel=t=>strengthMode()?`强度 ${t>0?'+':''}${t}`:`${t} 岁`;
 const targetCaption=t=>strengthMode()?(t===0?'模型重建参考':t<0?'年轻化 · 非指定年龄':'老化 · 非指定年龄'):(t<S.age?`比此刻年轻 ${S.age-t} 年`:t>S.age?`比此刻年长 ${t-S.age} 年`:'与此刻同龄');
 const sourceControl=()=>strengthMode()?0:S.age;
+const kioskAutoReset=()=>S.mode==='mirror'&&matchMedia('(min-width:900px) and (pointer:fine)').matches;
+function resultFaceAway(face,now){
+ if(!kioskAutoReset()||S.state!=='s-grid'||!$('#infoSheet').hidden||!$('#clearDialog').hidden)return false;
+ // Only fresh detection after entering results can arm the desktop idle reset.
+ // A decoding pause or resuming a hidden tab must not count as leaving the mirror.
+ if(!S.resultDetectionAt||now-S.resultDetectionAt>=CONFIG.lostMs)S.resultFaceSeenAt=0;
+ S.resultDetectionAt=now;
+ if(face){S.resultFaceSeenAt=now;return false;}
+ return !!S.resultFaceSeenAt&&now-S.resultFaceSeenAt>=CONFIG.lostMs;
+}
 const canvas=(w=FACE,h=FACE)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k);};
@@ -189,6 +199,7 @@ function validInteger(raw,min,max){if(String(raw).trim()==='')return null;const 
 function release(c){if(c?.ageRaw&&c.ageRaw!==c){const raw=c.ageRaw;c.ageRaw=null;release(raw);}if(c instanceof HTMLCanvasElement){c.width=0;c.height=0;}else if(c instanceof ImageBitmap)c.close();}
 function show(id){
  if(id!=='s-grid')stopPlay();
+ if(id==='s-grid'&&S.state!=='s-grid'){S.resultFaceSeenAt=0;S.resultDetectionAt=0;}
  S.state=id;if(id!=='s-overview'){if(typeof stopOverviewPlay==='function')stopOverviewPlay();clearOverviewIntro();}if(id!=='s-grid'){clearTimeout(G.idleTimer);if(S.gestureCamera){stopCamera();S.gestureCamera=false;S.gestureEnabled=false;}syncGestureLabel();}document.body.dataset.experience=S.mode;if(typeof renderMirrorProcessing==='function')renderMirrorProcessing(id);
  $('#bHome').setAttribute('aria-label',id==='s-grid'?'返回主页':id==='s-detail'&&S.detailReturn==='s-overview'?'返回总览':S.results.size?'返回结果':'返回取景');
  $('#journalTools').hidden=!S.results.size;
@@ -500,7 +511,7 @@ function detectLoop(now){
   probe.height=Math.max(1,Math.round(probe.width*v.videoHeight/v.videoWidth));probe.getContext('2d').drawImage(v,0,0,probe.width,probe.height);
   const face=updateTracks(detectFaces(probe),now);renderFaceChoices();if(S.state==='s-mirror')drawFaceOverlay();
   if(liveMirror)drawLiveMirror(v,face,now);
-  if(liveMirror){if(F.lastSeen&&now-F.lastSeen>=CONFIG.lostMs){toWaiting();startCamera();}return;}
+  if(liveMirror){if(resultFaceAway(face,now)){toWaiting();startCamera();}return;}
   if(S.state!=='s-mirror')return;
   if(!$('#infoSheet').hidden||!$('#clearDialog').hidden||!$('#autoCapture').checked){resetAutoCapture();notice('#hudText',face?'轮廓已就绪，可以拍摄。':'请正对镜头，露出完整面部。');return;}
   const gate=autoCaptureReadiness(probe,now);notice('#hudText',gate.message);if(gate.ready)capture();
@@ -765,6 +776,9 @@ function setColorView(view){
  updateColorControls();
 }
 function buildPages(){
+ // Phones retain the captured scene for browsing and saving. Camera gestures
+ // remain available on explicit request, without enabling kiosk auto-clear.
+ if(S.mode==='mirror'&&S.source==='camera'&&!kioskAutoReset()){stopCamera();S.gestureCamera=false;S.gestureEnabled=false;}
  if(!S.face)return;clearMirrorFrames();show('s-grid');S.pageIndex=0;
  S.pages=[{t:null,age:sourceControl(),image:S.referenceFace||S.face,label:'此刻',caption:`${S.age} 岁 · ${ageSourceLabel()}`},...S.targets.filter(t=>S.results.has(t)).sort((a,b)=>a-b).map(t=>({t,age:t,image:resultImage(t),label:targetLabel(t),caption:targetCaption(t)}))];
  if(!strengthMode()&&S.alias!==null)S.pages.push({t:S.alias,age:S.alias,alias:true,image:S.referenceFace||S.face,label:targetLabel(S.alias),caption:'当前照片 · 未生成'});
@@ -937,7 +951,7 @@ function navigateBack(){
 function retake(){const useCamera=S.source==='camera';toWaiting();if(useCamera)startCamera();}
 $('#bStartCamera').onclick=startCamera;$('#bCapture').onclick=capture;$('#bUpload').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.target.files[0];if(f)loadImage(f);e.target.value='';};
 $('#bSwitchCamera').onclick=()=>{S.facing=S.facing==='user'?'environment':'user';startCamera();};$('#faceOverlay').addEventListener('pointerdown',selectFaceAt);
-$('#experienceMode').onchange=e=>{S.mode=e.target.value;if(S.mode!=='mirror'&&S.gestureCamera){stopCamera();S.gestureCamera=false;}resetGestures();document.body.dataset.experience=S.mode;resetAutoCapture();if(S.results.size){buildPages();startPlay();}notice('#hudText',S.mode==='mirror'?'离开镜头 5 秒后清空。':'拍摄后保留结果。');};
+$('#experienceMode').onchange=e=>{S.mode=e.target.value;if(S.mode!=='mirror'&&S.gestureCamera){stopCamera();S.gestureCamera=false;}resetGestures();document.body.dataset.experience=S.mode;resetAutoCapture();if(S.results.size){buildPages();startPlay();}notice('#hudText',kioskAutoReset()?'离开镜头 5 秒后清空。':'拍摄后保留结果，可查看、保存或重新拍摄。');};
 $('#autoCapture').onchange=()=>{resetAutoCapture();};
 $('#bManual').onclick=enableManual;$('#bSelectConfirm').onclick=confirmFace;$('#ageMinus').onclick=()=>adjustAge(-1);$('#agePlus').onclick=()=>adjustAge(1);$('#addTarget').onclick=addTargetFromInput;$('#targetAgeInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addTargetFromInput();}};
 $('#currentAgeInput').oninput=manualAgeEdited;
@@ -960,7 +974,7 @@ $('#bInfo').onclick=()=>{resetAutoCapture();$('#infoSheet').hidden=false;$('#bIn
 document.addEventListener('keydown',e=>{const dialog=!$('#clearDialog').hidden?$('#clearDialog'):!$('#infoSheet').hidden?$('#infoSheet'):null;if(!dialog)return;if(e.key==='Escape'){e.preventDefault();if(dialog.id==='infoSheet')closeOptions();else{$('#clearDialog').hidden=true;$('#bInfo').focus();}}if(e.key==='Tab'){const items=[...dialog.querySelectorAll('button,input,select,summary')].filter(el=>el.getClientRects().length),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 window.addEventListener('resize',()=>{if(S.state==='s-select')drawStaticOverlay();else if(S.state==='s-mirror')drawFaceOverlay();});
 window.addEventListener('pagehide',()=>{toWaiting();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){resetAutoCapture();resetGestures();stopPlay();stopOverviewPlay();}});
+document.addEventListener('visibilitychange',()=>{S.resultFaceSeenAt=0;S.resultDetectionAt=0;if(document.hidden){resetAutoCapture();resetGestures();stopPlay();stopOverviewPlay();}});
 show('s-mirror');requestAnimationFrame(detectLoop);
  requestAnimationFrame(gestureLoop);
 

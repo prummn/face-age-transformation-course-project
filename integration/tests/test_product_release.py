@@ -74,6 +74,14 @@ class ProductReleaseTests(unittest.TestCase):
         with patch.object(release.subprocess,'run',side_effect=RuntimeError('upload failed')) as run:
             with self.assertRaises(RuntimeError):release.publish(out,self.commit,config)
             self.assertEqual(run.call_count,1)
+    def test_failed_mirror_keeps_github_release_draft(self):
+        out=self.root/'release';config=release.stage(self.artifacts,self.commit,out)
+        with patch.object(release.subprocess,'run') as run:
+            with self.assertRaises(RuntimeError):
+                release.publish(out,self.commit,config,before_public=lambda:(_ for _ in ()).throw(RuntimeError('mirror failed')))
+            self.assertEqual(run.call_count,1)
+            self.assertIn('--draft',run.call_args.args[0])
+
     def test_default_product_opens_cloud_without_credentials(self):
         with patch.object(product_launcher.webbrowser,'open',return_value=True) as browser:
             self.assertEqual(product_launcher.main([]),0)

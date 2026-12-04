@@ -12,6 +12,14 @@ import zipfile
 from product_release import ROOT, artifact_name, release_config, PLATFORMS
 
 
+def normalize_macos_zip(source, dest):
+    # ditto writes UTF-8 names without setting ZIP's UTF-8 flag. Re-emit names
+    # using the standard flag while preserving file data, modes and symlinks.
+    with zipfile.ZipFile(source,metadata_encoding='utf-8') as original,zipfile.ZipFile(dest,'w') as output:
+        for item in original.infolist():
+            output.writestr(item,original.read(item))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--platform',required=True,choices=PLATFORMS)
@@ -27,7 +35,12 @@ def main():
             shutil.copyfile(ROOT/'product/使用说明.md',staging/'使用说明.txt')
             if a.platform.startswith('macos'):
                 subprocess.run(['ditto',str(a.dist/'时空镜.app'),str(staging/'时空镜.app')],check=True)
-                subprocess.run(['ditto','-c','-k','--sequesterRsrc',str(staging),str(dest.resolve())],check=True)
+                native=staging.parent/(staging.name+'.zip')
+                try:
+                    subprocess.run(['ditto','-c','-k','--sequesterRsrc',str(staging),str(native)],check=True)
+                    normalize_macos_zip(native,dest)
+                finally:
+                    native.unlink(missing_ok=True)
             elif a.platform=='windows-x64':
                 shutil.copyfile(a.dist/'shikongjing.exe',staging/'时空镜.exe')
                 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:

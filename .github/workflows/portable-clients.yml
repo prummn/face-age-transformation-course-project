@@ -17,6 +17,8 @@ on:
       - 'integration/verify_product_client.py'
       - 'integration/verify_android_product.py'
       - 'integration/tests/test_product*'
+      - 'integration/tests/test_mobile_results_browser.py'
+      - '原型/**'
       - 'integration/receive_product_release.py'
       - 'integration/deploy_product_downloads.py'
       - 'integration/cloud/**'
@@ -38,6 +40,12 @@ jobs:
       - run: python -m pip install -r integration/cloud/requirements.txt
       - run: python -m unittest discover -s integration/tests -p 'test_cloud*.py' -v
       - run: python -m unittest discover -s integration/tests -p 'test_product*.py' -v
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify mobile result retention
+        run: |
+          export CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python -m unittest discover -s integration/tests -p 'test_mobile_results_browser.py' -v
   desktop:
     strategy:
       fail-fast: false
