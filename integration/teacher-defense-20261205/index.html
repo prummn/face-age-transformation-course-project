@@ -254,7 +254,7 @@
         </div>
         <div class="card"><span class="pill">这几个量分别是什么</span><h3 style="margin-top:12px">年龄方向、适配器、属性修正</h3><p><b>s</b> 是编辑强度；<b>d_age</b> 是年龄方向；<b>A</b> 是冻结 e4e/StyleGAN2 上训练的轻量目标年龄分支，让请求年龄对潜变量有更明确的影响。</p><p>−12 是眼镜方向的潜变量修正系数，作用是减弱一部分“老化就新增眼镜”的副作用，不能解释成“减 12 岁”。</p><p class="subtle">结果来自固定开发集的受控对照，说明有局部进步；身份略有代价，不能宣称任意人物都准确控龄。</p></div>
       </div>
-      <div class="board" style="height:min(34vh,285px); margin-top:18px"><img src="assets/05_ffhq_64376_glasses.jpg" alt="眼镜修正前后对比"></div>
+      <div class="two-panels" style="margin-top:18px"><figure><div class="board" style="height:215px"><img src="assets/05_ffhq_64376_glasses.jpg" alt="年轻源图眼镜修正前后对比"></div><figcaption>年轻源图：修正后新增眼镜减少。</figcaption></figure><figure><div class="board" style="height:215px"><img src="assets/06_ffhq_67140_glasses.jpg" alt="年长源图眼镜修正前后对比"></div><figcaption>年长源图：属性仍可能变化，说明去耦合还不彻底。</figcaption></figure></div>
       <details class="notes"><summary>讲解提示</summary><p>公式里的 A 是“目标年龄适配器”，不是重新训练整个生成器。眼镜修正是单独处理属性纠缠的实验；图中能看到新增眼镜减少，但原有眼镜、胡须等属性仍可能变化。</p></details>
       <div class="footer"><span>当前最佳口径：自然度可展示，控龄有局部量化收益，仍未完全解决</span><span>08 / 11</span></div>
     </section>
