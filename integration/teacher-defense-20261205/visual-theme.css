@@ -116,6 +116,28 @@ p, dd { color: #424751; }
 .definitions { padding-top: 22px; margin-top: 24px; border-top: 1px solid var(--hairline); }
 .definitions dt { color: #23262d; font-size: 27px; }
 .definitions dd { font-size: 22px; }
+.foundation-layout {
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 60px;
+  padding-top: 12px;
+}
+.foundation .principle { height: 270px; margin: 0 0 28px; }
+.foundation-explanation p { font-size: 24px; line-height: 1.75; }
+.foundation-explanation p + p { margin-top: 20px; }
+.foundation-explanation .foundation-takeaway {
+  margin-top: 27px;
+  padding-top: 23px;
+  border-top: 1px solid var(--hairline);
+  color: #2d3440;
+  font-weight: 500;
+}
+.model-roles { display: block; margin: 0; padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--hairline); }
+.model-roles > div + div { margin-top: 28px; }
+.model-roles dt { font-size: 27px; margin-bottom: 11px; }
+.model-roles dd { font-size: 23px; line-height: 1.8; }
+.compact { grid-template-columns: 145px repeat(var(--columns), minmax(0, 1fr)); }
+.candidate-grid { grid-template-columns: 165px repeat(3, minmax(0, 1fr)); }
 .equation {
   width: fit-content;
   padding: 13px 0;
@@ -150,7 +172,11 @@ th { color: #292f39; border-top: 1px solid #727e9266; border-bottom: 1px solid #
 td { border-color: #a9b1c133; }
 tbody tr:nth-child(even) { background: #dbe1eb26; }
 .architecture { mix-blend-mode: multiply; }
+.service-intro { margin-top: 18px; font-size: 23px; }
+.service-intro + .architecture { height: 260px; }
 .architecture-copy { padding-top: 24px; border-top: 1px solid var(--hairline); }
+.task-intro { font-size: 23px; margin-top: 18px; }
+.task-intro + .task-timeline { margin: 32px 0 42px; }
 .task-timeline { border-top-color: #96a1b4; margin-top: 50px; }
 .task-timeline li { color: #464f5f; }
 .task-timeline li::before { width: 9px; height: 9px; top: -5px; background: #566478; box-shadow: 0 0 0 5px #dce2ed; }
@@ -190,8 +216,17 @@ tbody tr:nth-child(even) { background: #dbe1eb26; }
   .overview h3 { font-size: 27px; }
   .principle { height: auto; margin-top: 18px; }
   .definitions dt { font-size: 21px; }.definitions dd { font-size: 18px; }
+  .foundation-layout { grid-template-columns: 1fr; gap: 28px; padding-top: 0; }
+  .foundation .principle { height: auto; margin-bottom: 24px; }
+  .foundation-explanation p { font-size: 18px; }
+  .model-roles { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--hairline); }
+  .model-roles > div + div { margin-top: 24px; }
+  .service-intro, .task-intro { font-size: 18px; }
+  .service-intro + .architecture { height: auto; margin-top: 20px; }
   .face-grid .column-label { font-size: 11px; }
   .compact .column-label { font-size: 14px; }
+  .compact { grid-template-columns: 94px repeat(var(--columns), minmax(0, 1fr)); }
+  .candidate-grid { grid-template-columns: 80px repeat(3, minmax(0, 1fr)); }
   .comparison-grid { row-gap: 12px; }
   .face-grid .photo, .candidate-item .photo { border-radius: 2px; }
   .task-timeline { margin-top: 42px; }

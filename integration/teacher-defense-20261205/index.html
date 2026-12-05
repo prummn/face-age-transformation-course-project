@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>时空镜 · 人脸年龄变换</title>
-  <link rel="stylesheet" href="presentation.css?v=3">
-  <link rel="stylesheet" href="visual-theme.css?v=3">
-  <script defer src="faces.js?v=3"></script>
-  <script defer src="presentation.js?v=3"></script>
+  <link rel="stylesheet" href="presentation.css?v=4">
+  <link rel="stylesheet" href="visual-theme.css?v=4">
+  <script defer src="faces.js?v=4"></script>
+  <script defer src="presentation.js?v=4"></script>
 </head>
 <body>
 <main id="presentation" aria-label="时空镜答辩">
@@ -19,38 +19,44 @@
 
   <section class="slide" data-title="项目目标与工作内容">
     <h2>项目目标与工作内容</h2>
-    <p class="intro">实现可指定目标年龄的人脸编辑，兼顾人物特征、图像自然度和年龄变化。</p>
+    <p class="intro">输入一张照片和目标年龄，生成自然、保留本人特征、年龄变化可见的人脸。</p>
     <div class="columns overview">
       <article>
         <h3>模型研究</h3>
-        <p>检查原始 SAM 模型的失真原因，补充和清洗训练数据，调整重建与跨龄训练策略。</p>
-        <p>对比不同 GAN 年龄编辑方法，以 e4e 和 StyleGAN2 为基础，继续改进年龄控制和眼镜等属性变化。</p>
+        <p>先检查原方案为什么失真，改进照片重建、人物特征保持和高龄纹理，再比较其他 GAN 年龄编辑方法。</p>
+        <p>在更自然的生成结果上，继续解决凭空增加眼镜、目标年龄不准确的问题。</p>
       </article>
       <article>
         <h3>公网服务</h3>
-        <p>通过腾讯云提供统一访问入口，完成用户鉴权、任务队列、进度反馈和结果管理。</p>
-        <p>将 GPU 推理封装为可替换的计算服务，让浏览器与客户端通过同一套接口使用不同 GPU 主机。</p>
+        <p>把模型接入浏览器与客户端，让用户完成拍照、选择年龄、生成和查看结果。</p>
+        <p>通过腾讯云统一处理鉴权、任务和进度，将 GPU 推理封装为可替换的服务，方便接入不同计算主机。</p>
       </article>
     </div>
   </section>
 
-  <section class="slide" data-title="GAN 简要工作原理">
+  <section class="slide foundation" data-title="GAN 简要工作原理">
     <h2>GAN 简要工作原理</h2>
-    <img class="principle" src="assets/gan-principle.webp" alt="随机噪声进入生成器，生成人脸与真实样本交给判别器；判别结果作为训练反馈">
-    <p class="body-copy">生成器把一组数字生成人脸，判别器同时学习区分真实人脸和生成人脸。训练时，两者通过对抗不断改进；使用已经训练好的模型生成图像时，只需要生成器。</p>
-    <dl class="definitions">
-      <div><dt>StyleGAN2</dt><dd>负责生成人脸的 GAN 模型。</dd></div>
-      <div><dt>e4e</dt><dd>把真实照片转换为可编辑的潜变量。</dd></div>
-      <div><dt>SAM</dt><dd>接收目标年龄，计算潜变量的年龄变化。</dd></div>
-    </dl>
+    <div class="foundation-layout">
+      <div class="foundation-explanation">
+        <img class="principle" src="assets/gan-principle.webp" alt="随机噪声进入生成器，生成人脸与真实样本交给判别器；判别结果作为训练反馈">
+        <p>GAN 是生成对抗网络：生成器学习生成人脸，判别器学习区分真实与生成图像，两者通过对抗训练共同改进。训练完成后，生成图像只需使用生成器。</p>
+        <p>潜变量是生成人脸所需的一组数字表示。年龄编辑先改变这组数字，再生成人脸，同时尽量保留人物特征。</p>
+        <p class="foundation-takeaway">本项目先改进 SAM，随后转向 e4e；两条路线都使用 StyleGAN2 生成人脸。</p>
+      </div>
+      <dl class="definitions model-roles">
+        <div><dt>StyleGAN2 · 生成人脸</dt><dd>一种 GAN 人脸生成模型。本项目使用它的生成器，将潜变量生成为 1024×1024 人脸，提供生成画质和人脸细节的基础。</dd></div>
+        <div><dt>SAM · 按目标年龄编辑</dt><dd>一种基于 StyleGAN 的年龄编辑方法。编码器结合照片和目标年龄，计算潜变量，再交给生成器。原系统用这条路线实现指定年龄。</dd></div>
+        <div><dt>e4e · 将照片变为可编辑表示</dt><dd>一种编码器，也就是把真实照片转换成潜变量的网络。它本身不控制年龄，还要配合年龄方向或控制器，是后续方案的起点。</dd></div>
+      </dl>
+    </div>
   </section>
 
-  <section class="slide" data-title="原始技术路线与问题">
-    <h2>原始技术路线与问题</h2>
-    <p class="body-copy">照片经过人脸检测、对齐和参考估龄后，先由微调 SAM 编码器生成同龄重建，再加入原始 SAM 从源年龄到目标年龄的潜变量差值，最后由 StyleGAN2 输出人脸。</p>
-    <p class="equation">目标潜变量 = 同龄重建锚点 + 原始 SAM 的年龄差值</p>
+  <section class="slide" data-title="SAM 路线与问题">
+    <h2>SAM 路线与问题</h2>
+    <p class="body-copy">起点是已经支持目标年龄的 SAM 系统：检测、对齐并估龄后，用微调编码器提供同龄重建，再叠加原始 SAM 的年龄差值，由 StyleGAN2 生成图像。同龄重建就是先不改年龄，检查模型能否还原原照。</p>
+    <p class="equation">目标潜变量 = 同龄重建锚点 + SAM 年龄差值</p>
     <div class="face-grid single" data-person="ffhq_64376" data-kind="age" data-routes="wplus_base" data-labels="SAM＋重建" data-cols="0,1,2,3,4,5"></div>
-    <p class="body-copy">高龄结果出现较重的刻画纹理；同龄重建也会改变眼睛、嘴和脸形。源图尚未重建准确，继续改变年龄就更容易偏离本人。</p>
+    <p class="body-copy">图中是已加入逐图重建优化的 SAM 对照，75 岁结果仍有较重的刻画纹理。原方案还存在眼睛、嘴和脸形变化，因此先从还原原照、保留人物特征入手。</p>
   </section>
 
   <section class="slide" data-title="SAM 重建与跨龄约束">
@@ -58,14 +64,14 @@
     <div class="columns research">
       <article class="prose">
         <h3>先优化同龄重建</h3>
-        <p>固定网络权重，只调整当前照片的潜变量。将重建图与原照比较，逐步修正眼睛、嘴和脸形，得到更接近本人的重建锚点。</p>
+        <p>针对还原原照不准的问题，固定模型权重，只调整当前照片的潜变量。不断比较生成图与原照，修正眼睛、嘴和脸形，把优化后的同龄结果作为变龄起点。</p>
         <h3>再限制变龄过程</h3>
-        <p>把原照和变龄图送入同一个人脸识别网络：特征距离越大，训练惩罚越高，再反向调整潜变量。感知特征和低频颜色也分别比较，限制结构与肤色漂移，并固定后部细节层。</p>
-        <p>这能改善部分重建和身份保持，但每张照片都要重新优化，高龄纹理仍有局限。</p>
+        <p>将原照与变龄图送入同一个人脸识别网络；人物特征差得越多，惩罚越大，再据此调整潜变量。同时比较图像结构和大范围颜色，并固定潜变量中控制细节的后部层，减少结构与肤色漂移。</p>
+        <p>这改善了部分人物特征保持，但高龄纹理仍不自然。仅调整单张照片的表示还不够，接着检查数据与生成器本身。</p>
       </article>
       <div>
         <div class="face-grid compact" data-person="ffhq_64376" data-kind="age" data-routes="wplus_base,original_delta_constrained" data-labels="SAM＋重建|原 SAM 差值&#10;＋跨龄约束" data-cols="1,3,5"></div>
-        <p class="body-copy">图中两行都已经优化过重建；第二行改用原始 SAM 年龄差值，并增加跨龄约束。</p>
+        <p class="body-copy">两行共用优化后的重建起点；第二行使用原始 SAM 年龄差值并加入跨龄约束。人物特征更稳定，纹理问题仍然存在。</p>
       </div>
     </div>
   </section>
@@ -75,16 +81,16 @@
     <div class="columns data-layout">
       <article class="prose">
         <h3>原训练集的问题</h3>
-        <p>原训练集有 10,043 张成人脸，年龄主要来自模型伪标签。约 91% 的实际脸区短边小于 256 像素，儿童和高清高龄样本不足。</p>
-        <p>原年龄监督头的最高代表值为 75 岁，历史训练目标却采样到 90 岁，监督范围与生成目标不一致。</p>
+        <p>为追查高龄纹理问题，审计原有 10,043 张成人脸：年龄主要由模型估计，约 91% 的实际脸区短边小于 256 像素，儿童和高清高龄样本不足。</p>
+        <p>训练所用估龄模型的最高代表年龄为 75 岁，历史目标却采样到 90 岁，高龄监督也存在范围不匹配。</p>
         <h3>补充数据后的尝试</h3>
-        <p>审计 FFHQ、AAF 和 MegaAge-Asian，区分可用于年龄识别的照片与可用于纹理训练的高清照片。</p>
-        <p>用筛选后的 712 张高清图，对生成器局部层做两组各 4,000 步训练，检查皮肤纹理能否改善。</p>
+        <p>继续筛选 FFHQ、AAF 和 MegaAge-Asian，区分哪些只能补充年龄标签，哪些能用于皮肤纹理训练。</p>
+        <p>最终用 712 张高清图微调生成器的细节层，做两组各 4,000 步对照。一组增加局部对抗训练，让判别器比较真实与生成的眼周、脸颊和口周，再反馈给生成器。</p>
       </article>
       <article class="prose outcome">
         <h3>训练结果</h3>
         <p>部分刻痕减轻，但出现油亮、偏红，年龄变化幅度也有所下降，因此没有采用这组权重。</p>
-        <p>低分辨率数据可以补年龄标签，难以提供真实的高分辨率皮肤细节。扩大数据量之外，还需要改善数据覆盖、年龄监督和编辑方向。</p>
+        <p>这组实验没有同时改善纹理和变龄幅度，因此转向比较其他 GAN 编辑方法，寻找更自然的生成基础，再解决年龄控制。</p>
         <table><thead><tr><th>诊断项</th><th>结果</th></tr></thead><tbody><tr><td>高清训练图</td><td>712 张</td></tr><tr><td>每组训练步数</td><td>4,000 步</td></tr><tr><td>局部 GAN 方案的年龄跨度保留</td><td>87.3%</td></tr></tbody></table>
       </article>
     </div>
@@ -94,10 +100,11 @@
     <h2>GAN 模型对比</h2>
     <div class="columns research">
       <article class="prose model-list">
+        <p>在保留 GAN 路线的前提下，比较重建细节、变龄幅度和人物特征保持，寻找替代 SAM 的编辑方案。</p>
         <h3>StyleGANEX</h3><p>同龄重建更接近原照，但常规强度的变龄幅度有限。</p>
-        <h3>SFE / e4e</h3><p>SFE 用特征补充重建细节；e4e 直接编辑照片的潜变量。观感较自然，但强老化容易新增眼镜或改变头发。</p>
+        <h3>SFE / e4e</h3><p>SFE 额外补充图像特征以保留细节；e4e 将照片编码后沿年龄方向编辑。观感较自然，但强老化容易新增眼镜。</p>
         <h3>AgeTransGAN</h3><p>用年龄组控制生成，跨度明显；当前测试中脸部细节较柔，部分人物的五官变化较大。</p>
-        <p>后续选择 e4e 作为自然度基线，集中处理属性纠缠和指定年龄。</p>
+        <p>选择 e4e 继续改进，先处理新增眼镜，再补上按目标年龄控制的能力。</p>
       </article>
       <div class="candidate-grid"></div>
     </div>
@@ -105,9 +112,9 @@
 
   <section class="slide" data-title="e4e 年龄方向与眼镜修正">
     <h2>e4e 年龄方向与眼镜修正</h2>
-    <p class="body-copy">e4e 将原照转为潜变量后，沿年龄方向移动即可年轻化或老化。这个方向也带有眼镜等属性：编辑越强，越容易凭空出现眼镜。</p>
+    <p class="body-copy">选定 e4e 后，先解决只想变老、却凭空戴上眼镜的问题。它沿潜变量中的年龄方向移动来变龄，但年龄与眼镜变化混在同一方向中，强老化时会一起出现。</p>
     <div class="face-grid eyewear" data-person="ffhq_64376" data-kind="strength" data-routes="projected_e4e,smooth_minus12" data-labels="年龄方向投影|投影＋渐进&#10;眼镜修正" data-cols="0,1,2,3"></div>
-    <p class="body-copy">先从年龄方向中去掉眼镜分量，再随老化强度逐步加入反向眼镜修正。这样减少了部分新增眼镜，但仍可能改变原有眼镜。图中数值是编辑强度，不是年龄。</p>
+    <p class="body-copy">先从年龄方向中扣除眼镜方向的分量，再随老化强度逐步加入反向修正，减少新增眼镜。图中数值仍是编辑强度：解决外观干扰后，还需要把它变成用户可指定的目标年龄。</p>
   </section>
 
   <section class="slide" data-title="目标年龄控制">
@@ -115,16 +122,16 @@
     <div class="columns control-layout">
       <article class="prose">
         <h3>从编辑强度到目标年龄</h3>
-        <p>同样的编辑强度，对不同人物产生的年龄变化不同，无法直接将强度换算成岁数。</p>
-        <p>固定 e4e 和 StyleGAN2，训练小型控制器：根据源图特征、源年龄和目标年龄，预测各层潜变量应如何移动。再加入低秩分支，让模型从少量可学习方向中组合细节调整。</p>
-        <p>训练时，估龄偏离目标、身份变化过大或年龄次序倒退都会增加损失，再用这些损失更新控制模块，减少相邻目标过近或突然跳变。</p>
-        <p>另一组实验学习混合 e4e 编辑与原始 SAM 年龄差值；两种方案分别评估。</p>
+        <p>应用要求用户选择岁数，但相同编辑强度对不同人的影响不同，不能把强度直接标成年龄。</p>
+        <p>因此固定 e4e 和 StyleGAN2，训练小型控制器。输入照片特征、源年龄和目标年龄，让它预测每层潜变量的移动量；再加入低秩分支，用少量可学习方向补充调整。</p>
+        <p>生成图交给估龄和人脸识别网络检查。偏离目标、人物特征变化过大或年龄次序倒退，都会增加训练损失，再反向更新控制模块。</p>
+        <p>同时测试与原始 SAM 年龄差值混合的方案，比较能否兼顾自然度和变龄幅度。</p>
       </article>
       <article class="prose">
         <h3>对照结果</h3>
         <table><thead><tr><th>方案</th><th>估龄误差 ↓</th><th>身份相似度 ↑</th></tr></thead><tbody><tr><td>前层控制器</td><td>6.733</td><td>0.6190</td></tr><tr><td>全层低秩分支</td><td>5.680</td><td>0.6112</td></tr><tr><td>SAM 差值混合</td><td>5.495</td><td>0.6130</td></tr></tbody></table>
-        <p>同一组 10 人、20 / 40 / 60 / 75 岁目标；用独立的 MiVOLO 估龄和 SFace 身份特征评估。</p>
-        <p>两组都有平均控龄收益，也有身份损失。当前应用采用低秩方案；高龄输入的年轻化、相邻成年年龄差异仍不稳定。</p>
+        <p>同一组 10 人、20 / 40 / 60 / 75 岁目标；MiVOLO 估计外观年龄，SFace 比较人物特征，均未参与本项训练。</p>
+        <p>两种改进都降低了平均估龄误差，同时略损失身份相似度。应用采用低秩方案；接着用同一人的年龄谱图检查这些数值对应的实际外观。</p>
       </article>
     </div>
   </section>
@@ -132,46 +139,48 @@
   <section class="slide comparison" data-title="路线对比 · 年轻人像">
     <h2>路线对比 · 年轻人像</h2>
     <div class="face-grid comparison-grid" data-person="ffhq_64376" data-kind="age" data-routes="wplus_base,original_delta_constrained,lowrank_adapter" data-labels="SAM＋重建|原 SAM 差值&#10;＋跨龄约束|e4e&#10;低秩控龄" data-cols="0,1,2,3,4,5"></div>
-    <p class="body-copy">按原照、同龄重建和请求年龄比较。e4e 的纹理观感更自然，但青年至中年的变化仍偏小。</p>
+    <p class="body-copy">先看年轻输入：从 SAM 重建、跨龄约束到 e4e 低秩控龄，纹理逐步更自然；20 至 40 岁的外观区分仍偏小。</p>
   </section>
 
   <section class="slide comparison" data-title="路线对比 · 年长女性">
     <h2>路线对比 · 年长女性</h2>
     <div class="face-grid comparison-grid" data-person="ffhq_67140" data-kind="age" data-routes="wplus_base,original_delta_constrained,lowrank_adapter" data-labels="SAM＋重建|原 SAM 差值&#10;＋跨龄约束|e4e&#10;低秩控龄" data-cols="0,1,2,3,4,5"></div>
-    <p class="body-copy">原路线的青年阶段较模糊；e4e 增强了年轻化，但 20 岁目标仍偏幼，成年阶段存在跳变。</p>
+    <p class="body-copy">再看年长输入的年轻化：e4e 减轻了青年结果的模糊，但这位女性的 20 岁目标仍偏幼，青年到中年的变化也不够连续。</p>
   </section>
 
   <section class="slide comparison" data-title="路线对比 · 年长男性">
     <h2>路线对比 · 年长男性</h2>
     <div class="face-grid comparison-grid" data-person="ffhq_60764" data-kind="age" data-routes="wplus_base,original_delta_constrained,lowrank_adapter" data-labels="SAM＋重建|原 SAM 差值&#10;＋跨龄约束|e4e&#10;低秩控龄" data-cols="0,1,2,3,4,5"></div>
-    <p class="body-copy">青年、中年和高龄的外观跨度有所改善；白发、面部细节与人物特征的同步变化仍需继续优化。</p>
+    <p class="body-copy">年长男性也出现更清楚的年龄跨度，白发和五官仍有偏移。三组对照说明自然度与部分控龄已有收益，后续重点是成年年龄区分与人物特征保持。</p>
   </section>
 
   <section class="slide" data-title="公网服务架构">
     <h2>公网服务架构</h2>
+    <p class="body-copy service-intro">模型形成可用演示后，第二部分工作是让用户直接拍照、选年龄并查看结果。客户端负责交互，腾讯云负责统一入口，GPU 主机负责生成。</p>
     <img class="architecture" src="assets/service-architecture.svg" alt="浏览器或客户端通过 HTTPS 连接腾讯云；GPU 代理主动连接腾讯云领取任务，调用本地模型后回传结果">
     <div class="columns architecture-copy">
       <article><h3>腾讯云统一入口</h3><p>负责登录与激活、任务队列、进度查询和结果管理。用户始终访问同一服务地址。</p></article>
       <article><h3>GPU 计算代理</h3><p>主动通过 HTTPS 领取任务，调用本地模型并回传结果。实现同一套代理协议后，可接入其他 GPU 主机。</p></article>
     </div>
-    <p class="body-copy">GPU 主机不需要将推理端口暴露到公网；客户端不持有 SSH 私钥、平台凭据或机器令牌。</p>
+    <p class="body-copy">更换 GPU 主机时，只需接入同一代理协议；用户入口保持一致，也无需在客户端配置 SSH 或 GPU 平台凭据。</p>
   </section>
 
   <section class="slide" data-title="任务调度与用户体验">
     <h2>任务调度与用户体验</h2>
+    <p class="body-copy task-intro">跨服务器生成会经历排队、启动和传输，因此将一次请求拆成可查询进度、可取消的异步任务，避免用户等待时不知道后台在做什么。</p>
     <ol class="task-timeline"><li>提交任务</li><li>排队与资源准备</li><li>模型加载</li><li>对齐与生成</li><li>查看结果</li></ol>
     <div class="columns operational">
       <article class="prose">
         <h3>异步任务</h3>
-        <p>用户提交后即可查询状态，网页显示当前阶段和已完成的年龄。冷启动、排队和生成分别呈现，失败后保留照片与重试入口。</p>
+        <p>提交后立即返回任务编号，网页持续查询阶段和已完成的年龄。排队、模型加载与生成分别显示，失败后保留照片和重试入口。</p>
         <h3>队列与资源复用</h3>
-        <p>当前单个 GPU 节点串行推理，全局最多 8 个等待或执行请求。复用同一照片的对齐结果和潜变量；空闲后释放计算资源。</p>
+        <p>同一 GPU 节点按队列逐项生成，全局最多 8 个等待或执行请求。多个年龄复用同一照片的对齐结果和潜变量，减少重复计算。</p>
       </article>
       <article class="prose">
         <h3>身份与结果隔离</h3>
-        <p>个人登录凭据和 GPU 代理凭据分别管理。每个任务、照片会话与结果都校验账号归属，代理只能领取分配给自己的任务。</p>
+        <p>腾讯云校验任务和结果的账号归属；GPU 代理使用单独凭据，只领取分配给自己的任务，避免用户之间混用照片和结果。</p>
         <h3>取消与清除</h3>
-        <p>清除会立即使当前会话失效，随后通知模型服务释放数据。已经取消的任务即使晚到结果，也不能重新出现在页面。</p>
+        <p>清除照片时立即使会话失效，再通知模型服务释放数据。已取消任务即使稍后生成完毕，结果也不能重新出现在页面。</p>
       </article>
     </div>
   </section>
@@ -181,15 +190,15 @@
     <div class="columns conclusion">
       <article class="prose">
         <h3>模型研究</h3>
-        <p>完成原数据与模型审计、SAM 重建和跨龄约束、高清数据补充及生成器训练，并完成多种 GAN 方法的真实对照。</p>
-        <p>确定 e4e 自然度基线，加入渐进眼镜修正，训练目标年龄控制模块并接入应用。</p>
+        <p>从 SAM 的重建与老化失真出发，完成约束优化、数据审计和生成器训练；本轮改进仍未解决高龄自然度问题。</p>
+        <p>进一步选择 e4e，减少新增眼镜并训练目标年龄控制模块，改善生成观感和部分控龄表现，接入应用演示。</p>
         <h3>公网服务</h3>
-        <p>建立统一 HTTPS 入口和 GPU 代理协议，完成鉴权、异步任务、进度反馈与结果管理，支持替换 GPU 计算来源。</p>
+        <p>将这套推理方案封装为统一 HTTPS 服务，通过鉴权、异步队列与进度反馈支持用户使用，并保留替换 GPU 主机的接口。</p>
       </article>
       <article class="prose next-work">
         <h3>后续方向</h3>
-        <p>补充高清亚洲高龄样本和可靠年龄标签，改善年长输入的年轻化与成年阶段区分。</p>
-        <p>继续约束眼镜、胡须与人物身份变化，用未参与调参的人像验证泛化效果。</p>
+        <p>围绕仍未解决的成年年龄区分和高龄纹理，补充高清亚洲高龄样本与可靠年龄标签，继续改进年龄控制。</p>
+        <p>同时限制眼镜、胡须和人物特征变化，用未参与调参的人像检查效果，兼顾自然度、变龄幅度与身份保持。</p>
       </article>
     </div>
   </section>

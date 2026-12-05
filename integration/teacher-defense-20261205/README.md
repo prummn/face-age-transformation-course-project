@@ -30,6 +30,10 @@ python3 -m http.server 18081 --bind 127.0.0.1 --directory integration/teacher-de
 | 10–12 | 年轻、年长女性、年长男性的逐图路线对比 |
 | 13–15 | 公网服务架构、任务与权限、成果及后续方向 |
 
+讲述从“按目标年龄生成自然且保留本人特征的人脸”开始：先说明 GAN 如何生成人脸，以及 StyleGAN2、SAM、e4e 的不同分工；再依次说明 SAM 为什么失真、重建和跨龄约束改善了什么、高清数据与生成器训练为什么未采用，进而引出更自然的 e4e。e4e 部分先处理新增眼镜，再解释从编辑强度转为目标年龄控制的方法，最后用三组同人年龄谱图检查成果与剩余问题。服务部分承接“让用户用上这套推理方案”，说明统一入口、可替换 GPU 代理和可查询进度的任务流程。
+
+第三页按“GAN 原理与潜变量 / 三个模型的分工”排版，明确 e4e 是编码器、SAM 是年龄编辑方法，StyleGAN2 提供二者共用的生成器。各页将问题、具体改动和所得结论写进正文，过渡不依赖折叠讲解提示。
+
 `assets/faces/` 是单张展示预览，`assets/native/` 保留逐字节一致的 1024 PNG。页面没有使用 PDF 截图或预先合成的年龄谱图。每张照片独立嵌入，预览等比缩小，大图和下载均读取原生 PNG。
 
 原图、生成图、作者与许可逐项记录在 `image-sources.json`。照片来自已经核验的 FFHQ 研究样例，原照许可与 FFHQ 衍生条款分别保留。完整复现实验见：
@@ -59,7 +63,7 @@ python3 integration/teacher-defense-20261205/build_assets.py
 deployment/control-venv/bin/python integration/teacher-defense-20261205/verify_browser.py
 ```
 
-检查 1600×900、1366×768、1920×1080 的全部页面边界、逐图原生尺寸、四方向浏览、原图下载 SHA256 和手机版。新版验收记录与截图位于 `deployment/teacher-defense-polish/`。
+检查 1600×900、1366×768、1920×1080 的全部页面边界、逐图原生尺寸、四方向浏览、原图下载 SHA256 和手机版。当前内容版验收记录与截图位于 `deployment/teacher-defense-narrative/`。
 
 ## 视觉素材
 
