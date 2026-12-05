@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>时空镜｜人脸年龄变换项目答辩</title>
+  <style>
+    :root {
+      --ink: #162426;
+      --muted: #687579;
+      --paper: #f7f6f1;
+      --panel: #fffefa;
+      --line: #d9dfdc;
+      --teal: #13766f;
+      --teal-dark: #0b4946;
+      --orange: #e38c49;
+      --orange-soft: #fff0df;
+      --blue-soft: #e7f1f0;
+      --shadow: 0 20px 70px rgba(21, 41, 43, .13);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #dfe7e4; color: var(--ink); }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    button { font: inherit; }
+    .deck { min-height: 100vh; display: grid; place-items: center; padding: 34px 34px 72px; }
+    .slide {
+      display: none; position: relative; width: min(1440px, 100%); min-height: min(810px, calc(100vh - 106px));
+      padding: clamp(32px, 5vw, 72px); background: var(--paper); border-radius: 22px; box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .slide.active { display: block; animation: enter .28s ease-out; }
+    @keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .slide::before { content: ""; position: absolute; top: 0; left: 0; width: 120px; height: 5px; background: var(--teal); }
+    .slide.cover { background: linear-gradient(135deg, #123f3d 0%, #0b5550 57%, #e88d4f 150%); color: #fff; }
+    .slide.cover::before { background: #fff; }
+    .slide.cover::after { content: "01 / 11"; position: absolute; right: 48px; bottom: 32px; color: rgba(255,255,255,.63); font-size: 13px; letter-spacing: .16em; }
+    .eyebrow { color: var(--teal); font-size: 13px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 18px; }
+    .cover .eyebrow { color: #bde5dd; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 880px; font-size: clamp(42px, 6vw, 88px); line-height: 1.06; letter-spacing: -.055em; margin-bottom: 25px; }
+    h2 { font-size: clamp(30px, 4vw, 54px); line-height: 1.1; letter-spacing: -.04em; margin-bottom: 13px; color: var(--teal-dark); }
+    h3 { font-size: 19px; line-height: 1.25; margin-bottom: 8px; }
+    .lead { max-width: 760px; font-size: clamp(18px, 2vw, 26px); line-height: 1.55; color: var(--muted); }
+    .cover .lead { color: #dcf0ea; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 14px; }
+    .cover .meta { color: #c3e0db; }
+    .cover-grid { display: grid; grid-template-columns: 1.2fr .8fr; align-items: end; gap: 45px; min-height: 100%; }
+    .cover-mark { justify-self: end; display: grid; place-items: center; width: min(330px, 90%); aspect-ratio: 1; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; position: relative; }
+    .cover-mark::before, .cover-mark::after { content: ""; position: absolute; inset: 16%; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; }
+    .cover-mark::after { inset: 32%; border-color: rgba(255,255,255,.42); }
+    .cover-mark span { font-size: 76px; font-weight: 800; letter-spacing: -.1em; }
+    .cover-note { margin-top: 72px; font-size: 15px; color: rgba(255,255,255,.74); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card p { color: var(--muted); line-height: 1.52; margin-bottom: 0; }
+    .card strong { color: var(--teal-dark); font-size: 21px; display: block; margin-bottom: 7px; }
+    .pill { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--teal-dark); font-size: 13px; font-weight: 700; }
+    .pill.orange { background: var(--orange-soft); color: #985319; }
+    .number { color: var(--orange); font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -.06em; }
+    .subtle { color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .quote { border-left: 4px solid var(--orange); padding: 4px 0 4px 17px; font-size: 22px; line-height: 1.45; color: var(--teal-dark); }
+    .flow { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 22px 0; }
+    .flow .node { min-width: 145px; flex: 1; text-align: center; padding: 17px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-weight: 750; }
+    .flow .arrow { color: var(--orange); font-size: 24px; font-weight: 800; }
+    .flow .node small { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .formula { background: #102f31; color: #d8f2e8; border-radius: 14px; padding: 18px 20px; font: 14px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+    .formula .accent { color: #ffba78; }
+    .diagram { background: #eff5f2; border: 1px solid #d5e4de; border-radius: 17px; padding: 17px; }
+    .diagram svg { width: 100%; height: auto; display: block; }
+    .score { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center; }
+    .metric-list { display: grid; gap: 10px; }
+    .metric { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 13px 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    .metric span { color: var(--muted); font-size: 14px; }
+    .metric b { color: var(--teal-dark); font-size: 21px; }
+    .bar { height: 10px; background: #dfe9e5; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar i { height: 100%; display: block; border-radius: inherit; background: var(--orange); }
+    .board { display: grid; place-items: center; height: min(60vh, 540px); margin-top: 12px; background: #fff; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+    .board img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .image-caption { display: flex; justify-content: space-between; gap: 18px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .two-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .two-panels figure { margin: 0; min-width: 0; }
+    .two-panels .board { height: min(49vh, 430px); }
+    figcaption { color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 7px; }
+    .network { display: grid; grid-template-columns: .95fr 1.05fr; gap: 26px; align-items: center; }
+    .network-steps { display: grid; gap: 9px; }
+    .network-step { display: grid; grid-template-columns: 35px 1fr; gap: 12px; align-items: start; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    .network-step > b { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: var(--teal); color: white; }
+    .network-step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .status { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 17px; }
+    .status span { padding: 7px 10px; border-radius: 7px; background: #edf2ef; color: var(--teal-dark); font: 12px ui-monospace, monospace; }
+    .notes { margin-top: 21px; border-top: 1px dashed var(--line); padding-top: 10px; color: var(--muted); font-size: 13px; }
+    .notes summary { cursor: pointer; color: var(--teal); font-weight: 700; }
+    .notes p { max-width: 940px; line-height: 1.5; margin: 8px 0 0; }
+    .footer { position: absolute; left: clamp(32px, 5vw, 72px); right: clamp(32px, 5vw, 72px); bottom: 22px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .cover .footer { color: rgba(255,255,255,.62); }
+    .controls { position: fixed; z-index: 4; left: 50%; bottom: 17px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid rgba(19,65,63,.16); border-radius: 99px; background: rgba(255,255,255,.91); box-shadow: 0 8px 30px rgba(20,45,44,.15); backdrop-filter: blur(9px); }
+    .controls button { border: 0; background: transparent; color: var(--teal-dark); width: 29px; height: 29px; border-radius: 50%; cursor: pointer; }
+    .controls button:hover { background: var(--blue-soft); }
+    .counter { min-width: 50px; text-align: center; color: var(--muted); font: 12px ui-monospace, monospace; }
+    .help { position: fixed; top: 16px; right: 18px; z-index: 5; border: 1px solid rgba(19,65,63,.18); border-radius: 99px; padding: 7px 12px; color: var(--teal-dark); background: rgba(255,255,255,.9); font-size: 12px; cursor: pointer; }
+    .toast { position: fixed; z-index: 9; left: 50%; top: 18px; transform: translateX(-50%) translateY(-12px); padding: 10px 15px; color: #fff; background: #163f3e; border-radius: 9px; opacity: 0; pointer-events: none; transition: .2s; font-size: 13px; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+    .small-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--panel); border-radius: 12px; overflow: hidden; }
+    .small-table th, .small-table td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line); }
+    .small-table th { color: var(--teal-dark); background: #eff5f2; }
+    .small-table td { color: var(--muted); }
+    .small-table tr:last-child td { border-bottom: 0; }
+    .closing { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .closing .card { min-height: 150px; }
+    .source { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    @media (max-width: 900px) {
+      .deck { padding: 0 0 60px; display: block; }
+      .slide { width: 100%; min-height: 100vh; border-radius: 0; padding: 36px 22px 76px; overflow: auto; }
+      .cover-grid, .two-col, .score, .network, .closing { grid-template-columns: 1fr; }
+      .cover-mark { justify-self: start; width: 150px; margin-top: 12px; }
+      .cover-mark span { font-size: 38px; }
+      .cover-note { margin-top: 30px; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .three-col { grid-template-columns: 1fr; }
+      .two-panels { grid-template-columns: 1fr; }
+      .two-panels .board { height: 310px; }
+      .board { height: 42vh; min-height: 240px; }
+      .flow .node { min-width: 125px; }
+      .footer { left: 22px; right: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .slide.active { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide cover active" data-title="封面">
+      <div class="cover-grid">
+        <div>
+          <div class="eyebrow">工程实践课程项目 · 阶段答辩</div>
+          <h1>时空镜<br>同一个你，不同时刻</h1>
+          <p class="lead">我们负责两件事：把年龄编辑模型调到能解释、能比较；把 GPU 推理整理成可以被不同终端调用的公网服务。</p>
+          <div class="meta"><span>约 7–8 分钟</span><span>模型研究 × 服务工程</span><span>2026.12</span></div>
+          <p class="cover-note">本汇报展示真实实验结果，同时明确当前仍未解决的控龄与泛化问题。</p>
+        </div>
+        <div class="cover-mark" aria-hidden="true"><span>年<br>龄</span></div>
+      </div>
+      <div class="footer"><span>face-age-transformation-course-project</span><span>按 ← → 翻页 · F 全屏</span></div>
+    </section>
+
+    <section class="slide" data-title="我们到底在做什么">
+      <div class="eyebrow">01 · 项目任务</div>
+      <h2>先把问题说成人话</h2>
+      <p class="lead">给一张人脸和一个目标年龄，生成“还是这个人”的年轻或年老人脸。</p>
+      <div class="flow">
+        <div class="node">输入照片<small>上传 / 摄像头定格</small></div><div class="arrow">→</div>
+        <div class="node">找到并摆正脸<small>YuNet + FFHQ 对齐</small></div><div class="arrow">→</div>
+        <div class="node">估计参考年龄<small>FairFace / 独立估龄</small></div><div class="arrow">→</div>
+        <div class="node">编辑生成<small>StyleGAN2 系列模型</small></div><div class="arrow">→</div>
+        <div class="node">展示结果<small>1024 图、对比、镜子</small></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><span class="pill">负责一：调模型</span><h3>从 SAM 出发，比较并改进 GAN 路线</h3><p>先查清楚哪里失真，再做重建、年龄方向、身份与局部属性的受控实验；每一步都用同一组年龄谱图看变化。</p></div>
+        <div class="card"><span class="pill orange">负责二：公网链路</span><h3>让浏览器不需要知道 GPU 在哪里</h3><p>终端只连接统一 HTTPS 入口；入口负责鉴权、队列和结果，GPU 主机通过受限代理主动领取任务。</p></div>
+      </div>
+      <details class="notes"><summary>讲解提示</summary><p>先说明这是“照片到多年龄结果”的系统，不是逐帧实时生成。镜子模式先拍一张，再把已经生成的结果跟随脸部位置回贴。</p></details>
+      <div class="footer"><span>目标是可解释的工程闭环</span><span>02 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="GAN 和几个名字">
+      <div class="eyebrow">02 · 基础概念</div>
+      <h2>GAN 是怎么“学会画脸”的？</h2>
+      <div class="two-col">
+        <div class="diagram">
+          <svg viewBox="0 0 720 360" role="img" aria-label="生成器和判别器的简单示意图">
+            <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#13766f"/></marker></defs>
+            <rect x="28" y="133" width="155" height="94" rx="16" fill="#fffefa" stroke="#a7c7bf" stroke-width="2"/><text x="105" y="172" text-anchor="middle" fill="#0b4946" font-size="22" font-weight="700">随机噪声</text><text x="105" y="201" text-anchor="middle" fill="#687579" font-size="15">或照片的内部表示</text>
+            <rect x="271" y="89" width="177" height="182" rx="18" fill="#e7f1f0" stroke="#13766f" stroke-width="2"/><text x="359" y="157" text-anchor="middle" fill="#0b4946" font-size="24" font-weight="700">生成器 G</text><text x="359" y="190" text-anchor="middle" fill="#687579" font-size="15">把潜变量画成脸</text><text x="359" y="220" text-anchor="middle" fill="#687579" font-size="14">StyleGAN2</text>
+            <rect x="536" y="133" width="155" height="94" rx="16" fill="#fff0df" stroke="#e38c49" stroke-width="2"/><text x="613" y="172" text-anchor="middle" fill="#985319" font-size="22" font-weight="700">判别器 D</text><text x="613" y="201" text-anchor="middle" fill="#687579" font-size="15">判断像不像真实脸</text>
+            <path d="M184 180 H265" stroke="#13766f" stroke-width="3" marker-end="url(#arr)"/><path d="M449 180 H530" stroke="#13766f" stroke-width="3" marker-end="url(#arr)"/>
+            <path d="M613 235 C560 328 242 328 182 235" fill="none" stroke="#e38c49" stroke-width="3" stroke-dasharray="8 8" marker-end="url(#arr)"/><text x="397" y="322" text-anchor="middle" fill="#985319" font-size="15">训练时用反馈更新 G；推理时只保留 G</text>
+          </svg>
+        </div>
+        <div>
+          <div class="cards">
+            <div class="card"><strong>StyleGAN2</strong><p>真正负责把内部潜变量“画成”高分辨率人脸的生成器。</p></div>
+            <div class="card"><strong>e4e</strong><p>把一张真实照片反演成 StyleGAN 能继续编辑的潜变量。</p></div>
+            <div class="card"><strong>SAM</strong><p>原项目的变龄方法，把源年龄和目标年龄作为条件生成差值。</p></div>
+            <div class="card"><strong>FairFace</strong><p>提供参考年龄的估计值；它是辅助信号，不是真实年龄证明。</p></div>
+          </div>
+          <p class="quote" style="margin-top:18px">我们不是从零训练一套 GAN，而是在预训练生成器上研究“怎样改年龄还像本人”。</p>
+        </div>
+      </div>
+      <details class="notes"><summary>讲解提示</summary><p>强调 GAN 是训练框架：生成器负责画，判别器负责在训练阶段挑错。e4e 是“照片 → 可编辑潜变量”的入口，StyleGAN2 是“潜变量 → 人脸”的画笔，SAM 是原方案中负责变龄的编码器和方向。</p></details>
+      <div class="footer"><span>名词先讲清，后面每次换路线都有对应含义</span><span>03 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="最初路线和症状">
+      <div class="eyebrow">03 · 起点</div>
+      <h2>原路线能跑，但问题不是一个</h2>
+      <div class="two-col">
+        <div>
+          <div class="formula"><span class="accent">z_same</span> = pSp(x) + 微调 SAM 编码器(x, 源年龄)<br><span class="accent">z_target</span> = z_same + [原 SAM(x, 目标年龄) − 原 SAM(x, 源年龄)]<br><span class="accent">image</span> = StyleGAN2(z_target)</div>
+          <p class="subtle" style="margin-top:12px">先用微调编码器把“这个人”重建成一个锚点，再加上原始 SAM 的年龄差值。这样做是为了同时保住身份和年龄变化。</p>
+        </div>
+        <div class="card"><h3>我们从输出里看到的症状</h3><div class="metric-list"><div class="metric"><span>相邻成年目标差异小</span><b>20≈40</b></div><div class="metric"><span>年长输入年轻化过头</span><b>跳到幼态</b></div><div class="metric"><span>年龄方向带出别的属性</span><b>眼镜 / 胡须</b></div><div class="metric"><span>输出尺寸大于真实细节</span><b>1024≠高清</b></div></div></div>
+      </div>
+      <div class="cards" style="margin-top:20px"><div class="card"><span class="number">10,043</span><p>训练脸；另有 431 张评估脸。</p></div><div class="card"><span class="number">91%</span><p>实际脸区短边小于 256 像素，放大后不等于新增纹理。</p></div><div class="card"><span class="number">75</span><p>原年龄监督头的最高代表值，却曾采样到 90 岁目标。</p></div><div class="card"><span class="number">少</span><p>儿童和 70+ 高清亚洲样本，导致高龄端难学。</p></div></div>
+      <p class="quote" style="margin-top:19px">结论：不能只把锅甩给“数据少”。源图重建、年龄监督和属性纠缠同时在影响结果。</p>
+      <details class="notes"><summary>讲解提示</summary><p>这页回答“为什么第一版效果差”。公式只说明实际推理路线；训练数据审计说明 1024 输出的细节上限。特别指出原年龄头代表值最高 75，历史目标到 90 是结构性不匹配。</p></details>
+      <div class="footer"><span>第一阶段的任务是把失败拆开，而不是盲目长训</span><span>04 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="SAM 改进和年龄谱图">
+      <div class="eyebrow">04 · 第一轮实验</div>
+      <h2>先修同龄重建，再谈跨龄变化</h2>
+      <p class="subtle">图中每一列是同一张照片的不同请求年龄；三行分别是早期 SAM、中期约束版、最新控龄候选。列标题是请求年龄，不代表模型一定准确到该岁数。</p>
+      <div class="board"><img src="assets/01_ffhq_64376_timeline.jpg" alt="年轻源图的三条技术路线年龄谱图"></div>
+      <div class="image-caption"><span>可见收益：同龄重建更稳，高龄纹理不再完全“涂上去”</span><span>仍有问题：中间年龄变化不总是连续</span></div>
+      <div class="three-col" style="margin-top:14px"><div class="card"><strong>重建锚点</strong><p>先让源照片的眼睛、嘴和脸型尽量回到本人，再做年龄编辑。</p></div><div class="card"><strong>跨龄身份约束</strong><p>同一个输入生成多个年龄，身份特征要保持；用人脸特征和感知特征比较。</p></div><div class="card"><strong>颜色约束</strong><p>限制低频色调漂移，避免把保色后处理误当成模型能力。</p></div></div>
+      <details class="notes"><summary>讲解提示</summary><p>这里把“加约束”讲清：身份约束比较源图和生成图的人脸嵌入，感知约束比较网络特征，跨龄约束要求同一个人的不同年龄仍共享稳定特征，颜色约束只限制整体色调。它们改善了部分案例，但无法自动补足训练数据和年龄方向。</p></details>
+      <div class="footer"><span>年龄谱图比单张“最好看的结果”更能暴露问题</span><span>05 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="高龄输入暴露的限制">
+      <div class="eyebrow">05 · 诊断</div>
+      <h2>高龄输入最能看出：年龄控制还不连续</h2>
+      <div class="two-panels">
+        <figure><div class="board"><img src="assets/02_ffhq_67140_timeline.jpg" alt="年长源图A三路线年龄谱图"></div><figcaption>年长源图 A：早期路线容易把 20/40 岁拉到相近的幼态；新路线更自然，但仍存在跳档。</figcaption></figure>
+        <figure><div class="board"><img src="assets/03_ffhq_60764_timeline.jpg" alt="年长源图B三路线年龄谱图"></div><figcaption>年长源图 B：白发与脸部纹理可以保留，但目标年龄和本人特征并非始终同步。</figcaption></figure>
+      </div>
+      <div class="two-col" style="margin-top:14px"><div class="card"><span class="pill orange">暴露的问题</span><p>目标年龄是条件输入，不是年龄真值；模型可能只学到“年轻化/老化方向”，没有学到连续的岁数刻度。</p></div><div class="card"><span class="pill">下一步选择</span><p>转向更自然的 e4e 反演与 StyleGAN2 编辑，再单独训练目标年龄适配器，而不是继续把一个 SAM 方向硬拉到所有人。</p></div></div>
+      <details class="notes"><summary>讲解提示</summary><p>这页是从问题引出下一路线。重点不是说 SAM 完全失败，而是它在高龄输入上暴露了“同一个年龄方向不适合所有人”的限制：青年阶段挤在一起、老年阶段跳变、属性随年龄一起漂移。</p></details>
+      <div class="footer"><span>问题定位：重建、年龄跨度、属性解耦需要分开处理</span><span>06 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="多模型比较到 e4e">
+      <div class="eyebrow">06 · 第二轮实验</div>
+      <h2>换路线的理由：先保自然度，再补控龄</h2>
+      <div class="cards">
+        <div class="card"><strong>StyleGANEX</strong><p>反演很像本人，但常规编辑强度带来的年龄变化有限；“重建好”不等于“能到 75 岁”。</p></div>
+        <div class="card"><strong>SFE / e4e</strong><p>轻编辑更自然，适合真实照片；大跨度时眼镜、头发和身份仍会纠缠。</p></div>
+        <div class="card"><strong>AgeTransGAN</strong><p>年龄组响应明显，但脸部演化和身份变化不够稳定，作为对照保留。</p></div>
+        <div class="card"><strong>StyleFlow / HRFAE</strong><p>有条件接口或高龄方向，但在当前数据和环境中没有通过统一的自然度检查。</p></div>
+      </div>
+      <div class="two-col" style="margin-top:18px; align-items:center"><div><p class="quote">最终把 e4e 当作自然度主线：照片先进入 StyleGAN 的可编辑空间，再沿年龄方向编辑。</p><p class="subtle">注意：e4e 的原始编辑量是 <b>strength</b>，不是岁数。+10 只能表示“沿老化方向走得更远”，不能直接说成 60 岁。</p></div><div class="board" style="height:310px"><img src="assets/04_ffhq_65817_timeline.jpg" alt="戴镜源图年龄谱图"></div></div>
+      <details class="notes"><summary>讲解提示</summary><p>这里把模型比较说得克制：没有把“能填年龄”当成“年龄可信”，也没有声称某个公开模型全面 SOTA。e4e 的优势是自然度和可编辑性，所以选择它做基线，再补目标年龄控制。</p></details>
+      <div class="footer"><span>路线更迭不是换名字，而是换取舍</span><span>07 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="当前模型方案">
+      <div class="eyebrow">07 · 当前研究方案</div>
+      <h2>e4e + StyleGAN2：自然度基线，再加目标年龄控制</h2>
+      <div class="two-col">
+        <div>
+          <div class="formula">w+ = <span class="accent">E_e4e(x)</span><br>w_edit = w+ + <span class="accent">s · d_age</span> + <span class="accent">A(w+, target_age)</span><br>若出现新增眼镜：w_edit ← w_edit − <span class="accent">12 · d_glasses</span></div>
+          <div class="metric-list" style="margin-top:14px"><div class="metric"><span>全目标外观估龄 MAE（10人 × 4目标）</span><b>6.733 → 5.495</b></div><div class="metric"><span>全目标身份余弦</span><b>0.6190 → 0.6130</b></div><div class="metric"><span>60 → 75 平均外观年龄差</span><b>11.195 → 11.289</b></div></div>
+        </div>
+        <div class="card"><span class="pill">这几个量分别是什么</span><h3 style="margin-top:12px">年龄方向、适配器、属性修正</h3><p><b>s</b> 是编辑强度；<b>d_age</b> 是年龄方向；<b>A</b> 是冻结 e4e/StyleGAN2 上训练的轻量目标年龄分支，让请求年龄对潜变量有更明确的影响。</p><p>−12 是眼镜方向的潜变量修正系数，作用是减弱一部分“老化就新增眼镜”的副作用，不能解释成“减 12 岁”。</p><p class="subtle">结果来自固定开发集的受控对照，说明有局部进步；身份略有代价，不能宣称任意人物都准确控龄。</p></div>
+      </div>
+      <div class="board" style="height:min(34vh,285px); margin-top:18px"><img src="assets/05_ffhq_64376_glasses.jpg" alt="眼镜修正前后对比"></div>
+      <details class="notes"><summary>讲解提示</summary><p>公式里的 A 是“目标年龄适配器”，不是重新训练整个生成器。眼镜修正是单独处理属性纠缠的实验；图中能看到新增眼镜减少，但原有眼镜、胡须等属性仍可能变化。</p></details>
+      <div class="footer"><span>当前最佳口径：自然度可展示，控龄有局部量化收益，仍未完全解决</span><span>08 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="最终年龄谱图">
+      <div class="eyebrow">08 · 结果对照</div>
+      <h2>把“改进”放回同一张图里看</h2>
+      <p class="subtle">以下三组来自同一份研究对照：同一个人、同一组请求年龄、三条路线。它们用于展示趋势和失败模式，不是人群盲测，也不代表每个人都得到同样结果。</p>
+      <div class="board" style="height:min(63vh,560px)"><img src="assets/01_ffhq_64376_timeline.jpg" alt="三条技术路线最终年龄谱图"></div>
+      <div class="two-col" style="margin-top:13px"><div class="card"><strong>看到了什么</strong><p>早期 SAM 的高龄纹理更激进；约束版同龄锚点更稳；e4e 控龄的观感更自然，目标年龄跨度更容易保持。</p></div><div class="card"><strong>还不能说什么</strong><p>请求 75 不等于真实 75 岁；图中改善不能外推为所有亚洲人脸都稳定，也不能把保色后处理当成模型能力。</p></div></div>
+      <details class="notes"><summary>讲解提示</summary><p>这一页可以停留久一点，让老师先看图。先说“同一人、同请求”，再说三行差异。最后主动承认限制，避免把示例图包装成人群结论。</p></details>
+      <div class="footer"><span>年龄谱图：从“能生成”走向“能解释”</span><span>09 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="公网调用链路">
+      <div class="eyebrow">09 · 服务工程</div>
+      <h2>第二部分：把 GPU 做成可替换的服务</h2>
+      <div class="network">
+        <div class="diagram">
+          <svg viewBox="0 0 760 490" role="img" aria-label="终端、腾讯云统一入口和GPU代理的调用链路">
+            <defs><marker id="netarr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#13766f"/></marker></defs>
+            <rect x="36" y="45" width="180" height="100" rx="17" fill="#fffefa" stroke="#a7c7bf" stroke-width="2"/><text x="126" y="86" text-anchor="middle" fill="#0b4946" font-size="22" font-weight="700">浏览器 / App</text><text x="126" y="116" text-anchor="middle" fill="#687579" font-size="15">登录、上传、看进度</text>
+            <rect x="285" y="45" width="190" height="100" rx="17" fill="#e7f1f0" stroke="#13766f" stroke-width="2"/><text x="380" y="86" text-anchor="middle" fill="#0b4946" font-size="22" font-weight="700">统一 HTTPS 入口</text><text x="380" y="116" text-anchor="middle" fill="#687579" font-size="15">鉴权、队列、结果</text>
+            <rect x="544" y="45" width="180" height="100" rx="17" fill="#fff0df" stroke="#e38c49" stroke-width="2"/><text x="634" y="86" text-anchor="middle" fill="#985319" font-size="22" font-weight="700">GPU 代理</text><text x="634" y="116" text-anchor="middle" fill="#687579" font-size="15">主动拉任务、回传</text>
+            <path d="M216 95 H277" stroke="#13766f" stroke-width="3" marker-end="url(#netarr)"/><path d="M475 95 H536" stroke="#13766f" stroke-width="3" marker-end="url(#netarr)"/>
+            <rect x="285" y="246" width="190" height="100" rx="17" fill="#fffefa" stroke="#a7c7bf" stroke-width="2"/><text x="380" y="286" text-anchor="middle" fill="#0b4946" font-size="21" font-weight="700">可替换 GPU 主机</text><text x="380" y="316" text-anchor="middle" fill="#687579" font-size="15">任意可注册的计算来源</text>
+            <path d="M634 145 C634 211 511 229 467 266" fill="none" stroke="#13766f" stroke-width="3" marker-end="url(#netarr)"/><path d="M293 266 C244 229 126 211 126 145" fill="none" stroke="#e38c49" stroke-width="3" stroke-dasharray="8 8" marker-end="url(#netarr)"/>
+            <text x="380" y="421" text-anchor="middle" fill="#687579" font-size="16">GPU 在哪里可以更换，用户入口都不变</text>
+          </svg>
+        </div>
+        <div class="network-steps">
+          <div class="network-step"><b>1</b><p><strong>用户 → 入口：</strong>只走 HTTPS，会话和任务归属由入口校验；客户端不保存 SSH、平台密钥或 GPU 地址。</p></div>
+          <div class="network-step"><b>2</b><p><strong>入口 → 代理：</strong>代理通过长轮询主动领取自己租约内的任务，模型端口不暴露到公网。</p></div>
+          <div class="network-step"><b>3</b><p><strong>代理 → 模型：</strong>复用已有 prepare / transform 推理接口，生成原生 1024 输出，再把结果回传。</p></div>
+          <div class="network-step"><b>4</b><p><strong>状态可见：</strong>用户看到 queued、starting、loading、running、succeeded / failed，而不是黑屏等待。</p></div>
+          <div class="status"><span>鉴权</span><span>队列</span><span>租约</span><span>结果隔离</span><span>清除失效</span></div>
+        </div>
+      </div>
+      <details class="notes"><summary>讲解提示</summary><p>这里不强调某一个 GPU 平台。腾讯云只做统一入口和调度，任何能运行模型、能主动出站连接的 GPU 主机都可以注册成代理。换算力来源不需要改客户端。</p></details>
+      <div class="footer"><span>云端入口是稳定层，GPU 是可替换层</span><span>10 / 11</span></div>
+    </section>
+
+    <section class="slide" data-title="工程结果与结论">
+      <div class="eyebrow">10 · 交付与边界</div>
+      <h2>我们交付了一个能运行、能复现、能继续研究的闭环</h2>
+      <div class="closing">
+        <div class="card"><span class="pill">模型侧</span><h3>从失败模式出发做受控迭代</h3><p>完成 SAM 重建与年龄差值诊断、多模型真实对照、e4e 自然度基线、目标年龄适配器和眼镜方向修正；固定谱图和独立估龄用于验证。</p></div>
+        <div class="card"><span class="pill orange">工程侧</span><h3>从本机演示变成统一服务</h3><p>完成浏览器 / Android 客户端接入、用户鉴权、异步任务队列、代理租约、进度反馈、结果隔离、清除和可替换 GPU 来源。</p></div>
+        <div class="card"><span class="pill">当前结论</span><h3>自然度提升了，准确控龄还没完成</h3><p>最佳方案适合展示“同一个人的年龄变化趋势”，但不能保证任意目标岁数、所有人物和所有亚洲高龄输入都准确。</p></div>
+        <div class="card"><span class="pill orange">下一步</span><h3>补数据和监督，再做独立验证</h3><p>优先补高龄亚洲高清样本、真实年龄可信的监督和眼镜 / 胡须属性保护；冻结配方后用未参与调参的人像做盲测。</p></div>
+      </div>
+      <table class="small-table" style="margin-top:19px"><thead><tr><th>老师问“你们主要做了什么”</th><th>一句话回答</th></tr></thead><tbody><tr><td>模型调研与训练</td><td>沿 GAN 路线把 SAM、e4e、StyleGAN2 等方案拆开比较，并用谱图定位问题。</td></tr><tr><td>工程部署</td><td>把 GPU 推理封装到统一 HTTPS 调用链路，计算来源可替换，用户不需要知道机器位置。</td></tr></tbody></table>
+      <details class="notes"><summary>讲解提示</summary><p>结尾明确贡献和边界。最稳妥的表述是“完成受控比较、确定自然度演示基线、训练目标年龄适配器并形成可复现工程闭环”，不要说已经解决所有亚洲人脸和任意年龄。</p></details>
+      <div class="footer"><span>谢谢，现场可继续打开年龄谱图或服务演示</span><span>11 / 11</span></div>
+    </section>
+  </div>
+
+  <button class="help" id="help" type="button">操作说明</button>
+  <div class="controls" aria-label="演示控制"><button id="prev" type="button" aria-label="上一页">←</button><span class="counter" id="counter">01 / 11</span><button id="next" type="button" aria-label="下一页">→</button><button id="full" type="button" aria-label="全屏">⛶</button></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const counter = document.getElementById('counter');
+      let index = 0;
+      const pad = n => String(n + 1).padStart(2, '0');
+      function show(n, push = true) {
+        index = (n + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        counter.textContent = `${pad(index)} / ${pad(slides.length - 1)}`;
+        document.title = `时空镜｜${slides[index].dataset.title}`;
+        if (push) history.replaceState(null, '', `#${index + 1}`);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      function move(delta) { show(index + delta); }
+      document.getElementById('prev').onclick = () => move(-1);
+      document.getElementById('next').onclick = () => move(1);
+      document.getElementById('full').onclick = async () => {
+        try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
+        catch { toast('浏览器未允许全屏，请使用 F11'); }
+      };
+      function toast(message) { const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300); }
+      document.getElementById('help').onclick = () => toast('← / → 翻页；Home / End 跳到首尾；F 全屏；Esc 退出全屏');
+      document.addEventListener('keydown', e => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); move(1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); move(-1); }
+        else if (e.key === 'Home') { e.preventDefault(); show(0); }
+        else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+        else if (e.key.toLowerCase() === 'f') document.getElementById('full').click();
+      });
+      let startX = null;
+      document.addEventListener('touchstart', e => { startX = e.changedTouches[0].clientX; }, { passive: true });
+      document.addEventListener('touchend', e => { if (startX == null) return; const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 55) move(dx < 0 ? 1 : -1); startX = null; }, { passive: true });
+      const hash = Number(location.hash.slice(1));
+      show(Number.isFinite(hash) && hash > 0 ? hash - 1 : 0, false);
+    })();
+  </script>
+</body>
+</html>
