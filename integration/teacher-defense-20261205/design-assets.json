@@ -1,0 +1,38 @@
+{
+  "generated_on": "2026-12-05",
+  "assets": [
+    {
+      "asset": "assets/gan-principle.png",
+      "web_preview": "assets/gan-principle.webp",
+      "prompt": "image-prompts/gan-principle.txt",
+      "model": "gpt-image-2",
+      "endpoint": "https://spacetimeai.cc/v1/images/generations",
+      "mode": "imagegen skill bundled CLI / explicit API fallback",
+      "requested_size": "2304x768",
+      "actual_size": [
+        2172,
+        724
+      ],
+      "quality": "high",
+      "sha256": "09c9ad7557a1a65cc8b645ea16a07e0e3f82ab0678724eed0f5adb59d0b8807a",
+      "purpose": "conceptual diagram"
+    },
+    {
+      "asset": "assets/mirror-cover.png",
+      "web_preview": "assets/mirror-cover.webp",
+      "prompt": "image-prompts/mirror-cover.txt",
+      "model": "gpt-image-2",
+      "endpoint": "https://spacetimeai.cc/v1/images/generations",
+      "mode": "imagegen skill bundled CLI / explicit API fallback",
+      "requested_size": "1024x1024",
+      "actual_size": [
+        1254,
+        1254
+      ],
+      "quality": "high",
+      "sha256": "14eec7a8f6adf2edbde6832222e27ab65ac83260ac77e46f6d53d56f3e3d36ea",
+      "purpose": "decorative cover sculpture"
+    }
+  ],
+  "experimental_faces_generated_or_modified": false
+}

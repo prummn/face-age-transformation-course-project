@@ -20,7 +20,7 @@
     const image = document.createElement('img');
     image.src = asset.preview;
     image.alt = title;
-    image.loading = 'lazy';
+    image.loading = 'eager';
     image.decoding = 'async';
     button.append(image);
     const record = { ...asset, title, row, column, button };

@@ -1,6 +1,6 @@
 # 时空镜答辩汇报
 
-黑白 HTML 演示，共 15 页。正文直接显示模型改进方法、实验结果和公网服务结构；不含折叠讲解提示。按模型研究约 5 分钟、服务工程约 2 分钟、开场与结尾约半分钟安排。
+黑白与银灰色的 HTML 演示，共 15 页。使用柔和渐变、镜面雕塑、细线和轻微阴影组织内容，结尾使用石墨色背景。正文直接显示模型改进方法、实验结果和公网服务结构；不含折叠讲解提示。按模型研究约 5 分钟、服务工程约 2 分钟、开场与结尾约半分钟安排。
 
 ## 查看
 
@@ -59,6 +59,14 @@ python3 integration/teacher-defense-20261205/build_assets.py
 deployment/control-venv/bin/python integration/teacher-defense-20261205/verify_browser.py
 ```
 
-检查 1600×900、1366×768、1920×1080 的全部页面边界、逐图原生尺寸、四方向浏览、原图下载 SHA256 和手机版。验收记录与截图位于 `deployment/teacher-defense-redesign/`。
+检查 1600×900、1366×768、1920×1080 的全部页面边界、逐图原生尺寸、四方向浏览、原图下载 SHA256 和手机版。新版验收记录与截图位于 `deployment/teacher-defense-polish/`。
 
-GAN 原理图与架构图本次使用可编辑黑白 SVG。当前会话没有可调用的生图工具，未通过图像生成 API 制作位图。
+## 视觉素材
+
+`visual-theme.css` 提供银灰渐变、细线、图片层次和封面排版；`presentation.css` 保留布局与响应式规则。所有人脸预览提前加载，减少翻页时等待图片的情况。
+
+封面雕塑 `assets/mirror-cover.png` 与 GAN 原理图 `assets/gan-principle.png` 由 `gpt-image-2` 生成。按用户指定，使用 imagegen 技能自带 CLI 调用 `https://spacetimeai.cc/v1/images/generations`，质量为 high，分别请求 1024×1024 与 2304×768。实际尺寸与 SHA256 见 `design-assets.json`；完整提示词保存在 `image-prompts/`。网页读取相应 WebP，PNG 原稿保存在同一目录。
+
+GAN 图核对了生成器、判别器、真实样本分支和训练反馈方向。两张生成素材仅用于概念说明和封面装饰，实验照片与模型结果仍使用原有真实单图。架构图保留可编辑 SVG，并统一了线条与银灰材质。
+
+生成环境使用独立的 `deployment/imagegen-venv`，密钥只从现有环境变量读取，不写入源码、提示词、交付包或文档。

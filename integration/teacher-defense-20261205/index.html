@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>时空镜 · 人脸年龄变换</title>
-  <link rel="stylesheet" href="presentation.css?v=2">
-  <script defer src="faces.js?v=2"></script>
-  <script defer src="presentation.js?v=2"></script>
+  <link rel="stylesheet" href="presentation.css?v=3">
+  <link rel="stylesheet" href="visual-theme.css?v=3">
+  <script defer src="faces.js?v=3"></script>
+  <script defer src="presentation.js?v=3"></script>
 </head>
 <body>
 <main id="presentation" aria-label="时空镜答辩">
   <section class="slide cover active" data-title="时空镜">
+    <img class="cover-art" src="assets/mirror-cover.webp" alt="" aria-hidden="true">
     <h1>时空镜</h1>
     <p>人脸年龄变换</p>
   </section>
@@ -34,7 +36,7 @@
 
   <section class="slide" data-title="GAN 简要工作原理">
     <h2>GAN 简要工作原理</h2>
-    <img class="principle" src="assets/gan-principle.svg" alt="随机噪声进入生成器，生成人脸与真实样本交给判别器；判别结果作为训练反馈">
+    <img class="principle" src="assets/gan-principle.webp" alt="随机噪声进入生成器，生成人脸与真实样本交给判别器；判别结果作为训练反馈">
     <p class="body-copy">生成器把一组数字生成人脸，判别器同时学习区分真实人脸和生成人脸。训练时，两者通过对抗不断改进；使用已经训练好的模型生成图像时，只需要生成器。</p>
     <dl class="definitions">
       <div><dt>StyleGAN2</dt><dd>负责生成人脸的 GAN 模型。</dd></div>
@@ -174,7 +176,7 @@
     </div>
   </section>
 
-  <section class="slide" data-title="工作成果与后续方向">
+  <section class="slide closing" data-title="工作成果与后续方向">
     <h2>工作成果与后续方向</h2>
     <div class="columns conclusion">
       <article class="prose">

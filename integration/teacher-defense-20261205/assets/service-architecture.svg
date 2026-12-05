@@ -1,17 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="350" viewBox="0 0 1440 350">
-<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="none" stroke="#222" stroke-width="1"/></marker></defs>
-<g stroke="#222" stroke-width="1.5" fill="none">
- <path d="M106 89h106v67H106zM91 169h136M142 157v12M178 157v12"/>
- <path d="M676 86h92v25h-92zM676 121h92v25h-92zM676 156h92v25h-92z"/><path d="M688 98h4M688 133h4M688 168h4" stroke-width="3"/>
- <path d="M1205 86h72v72h-72zM1217 98h48v48h-48zM1217 79V66M1233 79V66M1249 79V66M1265 79V66M1217 166v13M1233 166v13M1249 166v13M1265 166v13M1197 98h-13M1197 114h-13M1197 130h-13M1197 146h-13M1285 98h13M1285 114h13M1285 130h13M1285 146h13"/>
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e0e5ee"/><stop offset="1" stop-color="#b7c0d0"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#7e8a9f"/><stop offset=".5" stop-color="#c5cddb"/><stop offset="1" stop-color="#68768d"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#d0d9e8" stop-opacity=".6"/><stop offset="1" stop-color="#e0e5ee" stop-opacity="0"/></radialGradient>
+ <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="none" stroke="#68768a" stroke-width="1"/></marker>
+</defs>
+<g fill="url(#halo)"><ellipse cx="160" cy="155" rx="145" ry="100"/><ellipse cx="722" cy="155" rx="145" ry="100"/><ellipse cx="1240" cy="155" rx="145" ry="100"/></g>
+<g stroke="url(#edge)" stroke-width="1.5" stroke-linejoin="round">
+ <path d="M100 75h120v88H100z" fill="url(#metal)"/><path d="M108 84h104v69H108z" fill="#ffffffb3"/>
+ <path d="M148 163v18h24v-18M125 182h70" fill="none"/>
+ <path d="M117 140l23-24 21 13 23-28 18 15" fill="none" stroke="#a4afc2"/>
+ <path d="M677 74h91v27h-91zM677 113h91v27h-91zM677 152h91v27h-91z" fill="url(#metal)"/>
+ <path d="M687 88h5M687 127h5M687 166h5" stroke="#6e7f99" stroke-width="3"/>
+ <path d="M710 88h45M710 127h45M710 166h45" stroke="#b0bbce"/>
+ <path d="M1190 110l50-32 63 38-51 33z" fill="url(#metal)"/>
+ <path d="M1190 125l62 38 51-33M1190 140l62 38 51-33" fill="none"/>
+ <path d="M1215 111l26-16 32 20-26 16z" fill="#aebbd1"/>
+ <g stroke="#8c9ab1"><path d="M1197 151v10M1210 159v10M1223 167v10M1236 175v10M1269 175v10M1282 167v10M1295 159v10"/></g>
+</g>
+<g stroke="#8290a6" stroke-width="1.15" fill="none">
  <path d="M267 100H611" marker-end="url(#a)"/>
  <path d="M611 154H267" marker-end="url(#a)"/>
  <path d="M1144 100H830" marker-end="url(#a)"/>
  <path d="M830 154H1144" marker-end="url(#a)"/>
 </g>
-<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle" fill="#111">
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle" fill="#2c3441">
  <text x="160" y="239" font-size="29">浏览器 / 客户端</text><text x="722" y="239" font-size="29">腾讯云</text><text x="1240" y="239" font-size="29">GPU 主机</text>
- <text x="438" y="80" font-size="22">HTTPS 提交任务</text><text x="438" y="190" font-size="22">进度与结果</text><text x="988" y="80" font-size="22">领取任务 / 回传结果</text><text x="988" y="190" font-size="22">分配任务</text>
- <text x="160" y="287" font-size="23" fill="#555">拍照与展示</text><text x="722" y="287" font-size="23" fill="#555">鉴权与调度</text><text x="1240" y="287" font-size="23" fill="#555">本地模型推理</text>
+ <g font-size="22" fill="#626e81"><text x="438" y="80">HTTPS 提交任务</text><text x="438" y="190">进度与结果</text><text x="988" y="80">领取任务 / 回传结果</text><text x="988" y="190">分配任务</text></g>
+ <g font-size="23" fill="#697589"><text x="160" y="287">拍照与展示</text><text x="722" y="287">鉴权与调度</text><text x="1240" y="287">本地模型推理</text></g>
 </g>
 </svg>
