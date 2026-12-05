@@ -1,0 +1,457 @@
+{
+  "passed": true,
+  "layouts": [
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 1,
+      "title": "时空镜",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 2,
+      "title": "项目目标与工作内容",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 3,
+      "title": "GAN 简要工作原理",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 4,
+      "title": "原始技术路线与问题",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 5,
+      "title": "SAM 重建与跨龄约束",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 6,
+      "title": "数据与生成器训练",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 7,
+      "title": "GAN 模型对比",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 8,
+      "title": "e4e 年龄方向与眼镜修正",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 9,
+      "title": "目标年龄控制",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 10,
+      "title": "路线对比 · 年轻人像",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 11,
+      "title": "路线对比 · 年长女性",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 12,
+      "title": "路线对比 · 年长男性",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 13,
+      "title": "公网服务架构",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 14,
+      "title": "任务调度与用户体验",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1600,
+        900
+      ],
+      "slide": 15,
+      "title": "工作成果与后续方向",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 1,
+      "title": "时空镜",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 2,
+      "title": "项目目标与工作内容",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 3,
+      "title": "GAN 简要工作原理",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 4,
+      "title": "原始技术路线与问题",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 5,
+      "title": "SAM 重建与跨龄约束",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 6,
+      "title": "数据与生成器训练",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 7,
+      "title": "GAN 模型对比",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 8,
+      "title": "e4e 年龄方向与眼镜修正",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 9,
+      "title": "目标年龄控制",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 10,
+      "title": "路线对比 · 年轻人像",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 11,
+      "title": "路线对比 · 年长女性",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 12,
+      "title": "路线对比 · 年长男性",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 13,
+      "title": "公网服务架构",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 14,
+      "title": "任务调度与用户体验",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1366,
+        768
+      ],
+      "slide": 15,
+      "title": "工作成果与后续方向",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 1,
+      "title": "时空镜",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 2,
+      "title": "项目目标与工作内容",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 3,
+      "title": "GAN 简要工作原理",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 4,
+      "title": "原始技术路线与问题",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 5,
+      "title": "SAM 重建与跨龄约束",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 6,
+      "title": "数据与生成器训练",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 7,
+      "title": "GAN 模型对比",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 8,
+      "title": "e4e 年龄方向与眼镜修正",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 9,
+      "title": "目标年龄控制",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 10,
+      "title": "路线对比 · 年轻人像",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 11,
+      "title": "路线对比 · 年长女性",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 12,
+      "title": "路线对比 · 年长男性",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 13,
+      "title": "公网服务架构",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 14,
+      "title": "任务调度与用户体验",
+      "bad": []
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "slide": 15,
+      "title": "工作成果与后续方向",
+      "bad": []
+    }
+  ],
+  "galleries": [
+    {
+      "slide": 4,
+      "photos": 6,
+      "native_1024": true,
+      "keyboard": true
+    },
+    {
+      "slide": 5,
+      "photos": 6,
+      "native_1024": true,
+      "keyboard": true
+    },
+    {
+      "slide": 7,
+      "photos": 9,
+      "native_1024": true,
+      "keyboard": true
+    },
+    {
+      "slide": 8,
+      "photos": 8,
+      "native_1024": true,
+      "keyboard": true
+    },
+    {
+      "slide": 10,
+      "photos": 18,
+      "native_1024": true,
+      "keyboard": true
+    },
+    {
+      "slide": 11,
+      "photos": 18,
+      "native_1024": true,
+      "keyboard": true
+    },
+    {
+      "slide": 12,
+      "photos": 18,
+      "native_1024": true,
+      "keyboard": true
+    }
+  ],
+  "errors": [],
+  "http_failures": [],
+  "gpu_jobs": 0
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="355" viewBox="0 0 1440 355">
+<defs>
+ <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6" fill="none" stroke="#222" stroke-width="1"/></marker>
+ <pattern id="noise" width="13" height="17" patternUnits="userSpaceOnUse"><rect width="13" height="17" fill="white"/><path d="M1 1h3v4H1zM7 8h5v3H7zM1 13h2v3H1z" fill="#333"/></pattern>
+</defs>
+<g fill="none" stroke="#aaa" stroke-width="1">
+ <path d="M364 103L411 79L459 103L411 127zM364 136L411 112L459 136L411 160zM364 169L411 145L459 169L411 193z"/>
+ <path d="M374 98v76M386 92v76M399 85v76M412 80v76M425 86v76M439 93v76M451 100v76" stroke="#333"/>
+</g>
+<rect x="106" y="105" width="76" height="76" fill="url(#noise)"/>
+<path d="M220 143H330M490 143H602M743 143H925M1065 143H1200" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#a)"/>
+<g fill="none" stroke="#222" stroke-width="1.7">
+ <path d="M638 110Q667 70 702 112L698 161Q670 201 642 161z"/><path d="M643 130Q652 120 661 130M679 130Q689 120 698 130M670 130L666 151L676 151M658 164Q671 171 685 163"/>
+</g>
+<g stroke="#333" stroke-width="1.1" fill="none">
+ <path d="M963 100L1039 122L1039 168L963 189zM963 100v89M979 105v80M995 110v70M1011 114v61M1026 118v53"/>
+</g>
+<g fill="#222"><rect x="1232" y="115" width="80" height="6"/><rect x="1232" y="135" width="48" height="6"/><rect x="1232" y="155" width="66" height="6"/></g>
+<path d="M815 49H1001V91" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1000 213V288H412V230" fill="none" stroke="#666" stroke-dasharray="5 5" stroke-width="1.2" marker-end="url(#a)"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#111" text-anchor="middle" font-size="23">
+ <text x="144" y="227">随机噪声</text><text x="412" y="227">生成器 G</text><text x="670" y="227">生成人脸</text><text x="1000" y="227">判别器 D</text><text x="1270" y="227">真假判断</text><text x="744" y="56">真实样本</text><text x="709" y="324" fill="#555" font-size="21">训练反馈</text>
+</g>
+</svg>
